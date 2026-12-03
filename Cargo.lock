@@ -236,6 +236,7 @@ version = "0.0.0"
 dependencies = [
  "bevy",
  "clap",
+ "coil",
  "engine",
  "rally",
  "rubble",
@@ -2073,6 +2074,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681"
 dependencies = [
  "unicode-width",
+]
+
+[[package]]
+name = "coil"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]

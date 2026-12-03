@@ -38,5 +38,25 @@
     "description": "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
     "name": "Rubble",
     "slug": "rubble"
+  },
+  {
+    "controls": [
+      {
+        "action": "Steer",
+        "input": "W A S D"
+      },
+      {
+        "action": "Start",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/coil.png",
+    "description": "Eat, grow, and keep out of your own way. Every berry makes you longer and faster.",
+    "name": "Coil",
+    "slug": "coil"
   }
 ]

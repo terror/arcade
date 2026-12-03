@@ -18,7 +18,7 @@ export class Cabinet {
   readonly errors: string[] = [];
 
   constructor(
-    private readonly page: Page,
+    readonly page: Page,
     root: Page | FrameLocator = page
   ) {
     this.canvas = root.locator('#arcade');
@@ -90,6 +90,23 @@ export class Cabinet {
   async start() {
     await this.press('Space');
     await this.watch('phase').toBe('playing');
+  }
+
+  async swipe(x: number, y: number) {
+    const box = await this.canvas.boundingBox();
+
+    if (!box) {
+      throw new Error('canvas is not visible');
+    }
+
+    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+    await this.page.mouse.move(start.x, start.y);
+    await this.page.mouse.down();
+    await this.page.waitForTimeout(100);
+    await this.page.mouse.move(start.x + x, start.y + y, { steps: 8 });
+    await this.page.waitForTimeout(100);
+    await this.page.mouse.up();
   }
 
   async status(key: string) {

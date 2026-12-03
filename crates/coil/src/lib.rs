@@ -1,0 +1,33 @@
+use {
+  self::{
+    berry::Berry, coil::Coil, hud::Hud, piece::Piece, pit::Pit, pulse::Pulse,
+    skin::Skin, snake::Snake, step::Step,
+  },
+  bevy::{math::I16Vec2, prelude::*},
+  engine::{
+    Art, Bitmap, Controls, Direction, Game, Grid, Ink, Label, Outcome, Phase,
+    Result, Rng, Screen, Status,
+  },
+  std::{collections::VecDeque, f32::consts::FRAC_PI_2, time::Duration},
+};
+
+mod berry;
+mod coil;
+mod hud;
+mod piece;
+mod pit;
+mod pulse;
+mod skin;
+mod snake;
+mod step;
+
+pub const GAME: Game = Game {
+  controls: &[("W A S D", "Steer"), ("Space", "Start"), ("Esc", "Pause")],
+  cover: Pit::cover,
+  description: "Eat, grow, and keep out of your own way. Every berry makes you longer and faster.",
+  name: "Coil",
+  plugin: |app| {
+    app.add_plugins(Coil);
+  },
+  slug: "coil",
+};
