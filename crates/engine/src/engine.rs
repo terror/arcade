@@ -24,6 +24,7 @@ impl Plugin for Engine {
       .insert_resource(Time::<Fixed>::from_hz(120.0))
       .insert_resource(self.0)
       .insert_resource(Rng::new(1))
+      .insert_resource(Save::open(self.0.slug))
       .init_resource::<Controls>()
       .init_resource::<Outcome>()
       .init_resource::<Shake>()
@@ -52,6 +53,7 @@ impl Plugin for Engine {
           Phase::advance.run_if(not(in_state(Phase::Playing))),
           Phase::pause.run_if(in_state(Phase::Playing)),
           Phase::report.run_if(state_changed::<Phase>),
+          Save::report.run_if(resource_changed::<Save>),
           Shake::tremble,
         ),
       )
@@ -61,13 +63,16 @@ impl Plugin for Engine {
           .in_set(Motion)
           .run_if(in_state(Phase::Playing)),
       )
-      .add_systems(OnEnter(Phase::Over), Overlay::over)
+      .add_systems(OnEnter(Phase::Over), (Save::record, Overlay::over).chain())
       .add_systems(OnEnter(Phase::Title), Overlay::title);
 
     #[cfg(target_arch = "wasm32")]
     app.add_systems(
       PostUpdate,
-      Status::publish.run_if(resource_changed::<Status>),
+      (
+        Save::flush.run_if(resource_changed::<Save>),
+        Status::publish.run_if(resource_changed::<Status>),
+      ),
     );
 
     (self.0.plugin)(app);

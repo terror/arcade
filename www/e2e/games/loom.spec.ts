@@ -1,10 +1,8 @@
-import { test } from '../support/arcade';
+import { type Cabinet, expect, test } from '../support/arcade';
 
 test.use({ slug: 'loom' });
 
-test('catches the first shuttle', async ({ cabinet }) => {
-  await cabinet.start();
-
+async function weave(cabinet: Cabinet) {
   let due = await cabinet.status('due');
 
   while (!due || due === 'none') {
@@ -14,6 +12,11 @@ test('catches the first shuttle', async ({ cabinet }) => {
 
   await cabinet.press(`Arrow${due.charAt(0).toUpperCase()}${due.slice(1)}`);
   await cabinet.count('rows').toBe(1);
+}
+
+test('catches the first shuttle', async ({ cabinet }) => {
+  await cabinet.start();
+  await weave(cabinet);
   await cabinet.count('tangles').toBe(0);
 });
 
@@ -31,4 +34,22 @@ test('tangles out when left alone and restarts', async ({ cabinet }) => {
   await cabinet.start();
   await cabinet.count('tangles').toBe(0);
   await cabinet.count('rows').toBe(0);
+});
+
+test('remembers the best score', async ({ cabinet }) => {
+  await cabinet.start();
+  await weave(cabinet);
+  await cabinet.watch('phase', 40_000).toBe('over');
+
+  const score = await cabinet.status('score');
+
+  expect(Number(score)).toBeGreaterThan(0);
+
+  await cabinet.watch('best').toBe(score);
+  await cabinet.count('plays').toBe(1);
+
+  await cabinet.page.reload();
+  await cabinet.ready();
+  await cabinet.watch('best').toBe(score);
+  await cabinet.count('plays').toBe(1);
 });

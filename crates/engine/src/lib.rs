@@ -26,7 +26,8 @@ pub use self::{
   canvas::Canvas, controls::Controls, direction::Direction, engine::Engine,
   error::Error, game::Game, glide::Glide, grid::Grid, ink::Ink, label::Label,
   lifetime::Lifetime, motion::Motion, outcome::Outcome, phase::Phase,
-  readout::Readout, rng::Rng, screen::Screen, shake::Shake, status::Status,
+  readout::Readout, rng::Rng, save::Save, screen::Screen, shake::Shake,
+  status::Status,
 };
 
 mod animation;
@@ -56,6 +57,7 @@ mod phase;
 mod readout;
 mod repeat;
 mod rng;
+mod save;
 mod screen;
 mod shake;
 mod status;
