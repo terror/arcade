@@ -7,19 +7,8 @@ impl Field {
 
   pub(crate) const WIDTH: f32 = 312.0;
 
-  fn bitmap() -> Bitmap {
-    let mut bitmap = Art::frame();
-
-    for (wall, trim) in [(0, 3), (317, 316)] {
-      bitmap.fill(wall, 16, 3, 208, Ink::Slate);
-      bitmap.fill(trim, 19, 1, 202, Ink::Mist);
-    }
-
-    bitmap
-  }
-
   pub(crate) fn cover() -> Result<Bitmap> {
-    let mut cover = Self::bitmap();
+    let mut cover = Art::arena();
 
     for (x, y, ink) in Level::bricks(1)? {
       cover.stamp(&Brick::bitmap(ink), x, y);
@@ -39,7 +28,7 @@ impl Field {
   ) -> Result<(), BevyError> {
     let progress = Progress::default();
 
-    commands.spawn(Self::bitmap().sprite(&mut images));
+    commands.spawn(Art::arena().sprite(&mut images));
 
     commands.spawn((
       Ball::default(),
