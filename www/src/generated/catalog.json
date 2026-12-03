@@ -222,6 +222,26 @@
   {
     "controls": [
       {
+        "action": "Drift",
+        "input": "A / D"
+      },
+      {
+        "action": "Rain",
+        "input": "Release"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/nimbus.png",
+    "description": "A little raincloud can only rain while it holds still. Water the windowsill before the sun parches it, and never linger over a cactus.",
+    "name": "Nimbus",
+    "slug": "nimbus"
+  },
+  {
+    "controls": [
+      {
         "action": "Move",
         "input": "A / D"
       },

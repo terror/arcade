@@ -246,6 +246,7 @@ dependencies = [
  "loom",
  "moth",
  "murmur",
+ "nimbus",
  "rally",
  "rubble",
  "shove",
@@ -3619,6 +3620,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
+]
+
+[[package]]
+name = "nimbus"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]
