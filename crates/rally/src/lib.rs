@@ -8,7 +8,8 @@ use {
     shape::{Aabb2d, IntersectsVolume},
   },
   engine::{
-    Bitmap, Controls, Game, Ink, Label, Outcome, Phase, Result, Rng, Screen,
+    Art, Bitmap, Controls, Game, Ink, Label, Outcome, Phase, Result, Rng,
+    Screen, Status,
   },
 };
 

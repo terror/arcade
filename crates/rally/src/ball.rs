@@ -18,19 +18,6 @@ impl Ball {
 
   const SPREAD: f32 = 0.4;
 
-  pub(crate) fn bitmap() -> Result<Bitmap> {
-    Bitmap::parse(
-      "
-      .8888.
-      858888
-      888888
-      888887
-      888877
-      .8877.
-      ",
-    )
-  }
-
   fn deflect(offset: f32, speed: f32, side: Side) -> Vec2 {
     let angle = offset.clamp(-1.0, 1.0) * Self::ANGLE;
     Vec2::new(-side.sign() * angle.cos(), angle.sin()) * speed
@@ -62,7 +49,7 @@ impl Ball {
     let mut position =
       transform.translation.xy() + ball.velocity * time.delta_secs();
 
-    let limit = Court::EDGE - Self::SIZE / 2.0;
+    let limit = Screen::EDGE - Self::SIZE / 2.0;
 
     if position.y.abs() > limit {
       ball.velocity.y = -position.y.signum() * ball.velocity.y.abs();
