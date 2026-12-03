@@ -23,7 +23,7 @@ pub use self::{
   animation::Animation, art::Art, bitmap::Bitmap, controls::Controls,
   direction::Direction, engine::Engine, error::Error, game::Game, grid::Grid,
   ink::Ink, label::Label, lifetime::Lifetime, outcome::Outcome, phase::Phase,
-  rng::Rng, screen::Screen, status::Status,
+  readout::Readout, rng::Rng, screen::Screen, status::Status,
 };
 
 mod animation;
@@ -45,6 +45,7 @@ mod outcome;
 mod overlay;
 mod paused;
 mod phase;
+mod readout;
 mod rng;
 mod screen;
 mod status;

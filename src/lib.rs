@@ -46,16 +46,9 @@ mod tests {
 
   #[test]
   fn find_known_game() {
-    #[track_caller]
-    fn case(slug: &str, expected: &str) {
-      assert_eq!(find(slug).unwrap().name, expected);
+    for game in GAMES {
+      assert_eq!(find(game.slug).unwrap().name, game.name);
     }
-
-    case("rally", "Rally");
-    case("rubble", "Rubble");
-    case("coil", "Coil");
-    case("barrage", "Barrage");
-    case("tumble", "Tumble");
   }
 
   #[test]

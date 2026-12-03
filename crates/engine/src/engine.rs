@@ -35,7 +35,11 @@ impl Plugin for Engine {
         (
           Animation::tick,
           Blink::tick,
-          Label::render,
+          (
+            Readout::sync.run_if(resource_changed::<Status>),
+            Label::render,
+          )
+            .chain(),
           Lifetime::expire,
           Overlay::paused,
           Phase::advance.run_if(not(in_state(Phase::Playing))),
