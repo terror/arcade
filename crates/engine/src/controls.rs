@@ -6,6 +6,7 @@ pub struct Controls {
   pub held: bool,
   pub pause: bool,
   pub pointer: Option<Vec2>,
+  pub step: Option<Direction>,
   pub tap: bool,
   pub turn: Option<Direction>,
 }
@@ -57,6 +58,7 @@ impl Controls {
         || touches.iter().next().is_some(),
       pause: keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyP]),
       pointer,
+      step: None,
       tap: tap || keys.any_just_pressed([KeyCode::Space, KeyCode::Enter]),
       turn: Direction::ALL
         .into_iter()
@@ -64,11 +66,28 @@ impl Controls {
         .or(swipe),
     };
   }
+
+  pub(crate) fn repeat(
+    keys: Res<ButtonInput<KeyCode>>,
+    time: Res<Time<Real>>,
+    mut repeat: Local<Repeat>,
+    mut controls: ResMut<Controls>,
+  ) {
+    let pressed = |direction: &Direction| keys.any_pressed(direction.keys());
+
+    let held = Direction::ALL
+      .into_iter()
+      .find(|direction| keys.any_just_pressed(direction.keys()))
+      .or_else(|| repeat.direction.filter(pressed))
+      .or_else(|| Direction::ALL.into_iter().find(pressed));
+
+    controls.step = repeat.update(held, time.delta());
+  }
 }
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, bevy::ecs::system::RunSystemOnce};
 
   #[test]
   fn read() {
@@ -101,9 +120,26 @@ mod tests {
         held: true,
         pause: true,
         pointer: None,
+        step: None,
         tap: true,
         turn: Some(Direction::Left),
       },
     );
+  }
+
+  #[test]
+  fn repeat() {
+    let mut world = World::new();
+
+    let mut keys = ButtonInput::<KeyCode>::default();
+    keys.press(KeyCode::ArrowLeft);
+
+    world.insert_resource(keys);
+    world.init_resource::<Controls>();
+    world.init_resource::<Time<Real>>();
+
+    world.run_system_once(Controls::repeat).unwrap();
+
+    assert_eq!(world.resource::<Controls>().step, Some(Direction::Left));
   }
 }

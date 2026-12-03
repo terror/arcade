@@ -1,7 +1,7 @@
 use {
   self::{
     blink::Blink, font::Font, gesture::Gesture, overlay::Overlay,
-    paused::Paused,
+    paused::Paused, repeat::Repeat,
   },
   bevy::{
     asset::RenderAssetUsages,
@@ -16,6 +16,7 @@ use {
   std::{
     collections::BTreeMap,
     fmt::{self, Display, Formatter},
+    time::Duration,
   },
 };
 
@@ -46,6 +47,7 @@ mod overlay;
 mod paused;
 mod phase;
 mod readout;
+mod repeat;
 mod rng;
 mod screen;
 mod status;

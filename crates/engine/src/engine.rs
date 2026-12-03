@@ -29,7 +29,12 @@ impl Plugin for Engine {
       .init_resource::<Status>()
       .init_state::<Phase>()
       .add_systems(Startup, (Screen::setup, Overlay::setup))
-      .add_systems(PreUpdate, Controls::read.after(InputSystems))
+      .add_systems(
+        PreUpdate,
+        (Controls::read, Controls::repeat)
+          .chain()
+          .after(InputSystems),
+      )
       .add_systems(
         Update,
         (
