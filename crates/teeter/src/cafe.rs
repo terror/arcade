@@ -99,8 +99,11 @@ impl Cafe {
 
     commands.spawn(Self::bitmap()?.sprite(&mut images));
 
-    commands
-      .spawn((Waiter::default(), Transform::from_xyz(0.0, Waiter::Y, 2.0)));
+    commands.spawn((
+      Waiter::default(),
+      Sprite::from_image(skin.waiter[0].clone()),
+      Transform::from_xyz(0.0, Waiter::Y, 2.0),
+    ));
 
     for index in 0..Tower::FULL {
       commands.spawn((Tier(index), Visibility::Hidden));
