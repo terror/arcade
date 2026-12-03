@@ -242,5 +242,21 @@
     "description": "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
     "name": "Glint",
     "slug": "glint"
+  },
+  {
+    "controls": [
+      {
+        "action": "Ride",
+        "input": "A / D"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/teeter.png",
+    "description": "Ride a unicycle under a teetering tower of crockery and catch whatever the kitchen lobs. Drive under the lean before it all comes down.",
+    "name": "Teeter",
+    "slug": "teeter"
   }
 ]
