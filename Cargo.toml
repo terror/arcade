@@ -13,6 +13,9 @@ crate-type = ["cdylib", "rlib"]
 [lints]
 workspace = true
 
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["--strip-debug", "--strip-producers"]
+
 [profile.dev]
 opt-level = 1
 
@@ -22,11 +25,7 @@ opt-level = 3
 [profile.release]
 codegen-units = 1
 lto = true
-
-[profile.web]
-inherits = "release"
 opt-level = "s"
-strip = "debuginfo"
 
 [workspace]
 members = [".", "crates/*"]

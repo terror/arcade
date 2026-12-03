@@ -9,3 +9,4 @@
 Thumbs.db
 /.vercel
 /target
+/www/src/lib/arcade-wasm

@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './generated/palette.css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: var(--ink-void);
+  --foreground: var(--ink-bone);
+  --card: var(--ink-night);
+  --card-foreground: var(--ink-bone);
+  --popover: var(--ink-night);
+  --popover-foreground: var(--ink-bone);
+  --primary: var(--ink-gold);
+  --primary-foreground: var(--ink-void);
+  --secondary: var(--ink-dusk);
+  --secondary-foreground: var(--ink-bone);
+  --muted: var(--ink-dusk);
+  --muted-foreground: var(--ink-mist);
+  --accent: var(--ink-dusk);
+  --accent-foreground: var(--ink-bone);
+  --destructive: var(--ink-cherry);
+  --border: var(--ink-dusk);
+  --input: var(--ink-slate);
+  --ring: var(--ink-gold);
+}
+
+@theme inline {
+  --color-void: var(--ink-void);
+  --color-night: var(--ink-night);
+  --color-dusk: var(--ink-dusk);
+  --color-slate: var(--ink-slate);
+  --color-mist: var(--ink-mist);
+  --color-bone: var(--ink-bone);
+  --color-cherry: var(--ink-cherry);
+  --color-ember: var(--ink-ember);
+  --color-gold: var(--ink-gold);
+  --color-lime: var(--ink-lime);
+  --color-jade: var(--ink-jade);
+  --color-aqua: var(--ink-aqua);
+  --color-azure: var(--ink-azure);
+  --color-violet: var(--ink-violet);
+  --color-orchid: var(--ink-orchid);
+  --color-wine: var(--ink-wine);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-display: 'Silkscreen', ui-monospace, monospace;
+  --font-sans: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --animate-blink: blink 1s steps(1) infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+
+    background-image:
+      linear-gradient(var(--ink-night) 1px, transparent 1px),
+      linear-gradient(90deg, var(--ink-night) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  ::selection {
+    background-color: var(--ink-gold);
+    color: var(--ink-void);
+  }
+}
+
+@utility pixelated {
+  image-rendering: pixelated;
+}
+
+@utility scanlines {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      rgb(0 0 0 / 0.14) 2px 3px
+    );
+    content: '';
+    pointer-events: none;
+  }
+}
