@@ -202,6 +202,26 @@
   {
     "controls": [
       {
+        "action": "Run",
+        "input": "W A S D"
+      },
+      {
+        "action": "Bark",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/muster.png",
+    "description": "Round up a flock with opinions and drive it through the gate before dusk. Bark to shift the sulkers, lure the goat, and see off the wolf.",
+    "name": "Muster",
+    "slug": "muster"
+  },
+  {
+    "controls": [
+      {
         "action": "Skate",
         "input": "W A S D"
       },

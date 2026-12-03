@@ -60,6 +60,7 @@ glint = { version = "0.0.0", path = "crates/glint" }
 loom = { version = "0.0.0", path = "crates/loom" }
 moth = { version = "0.0.0", path = "crates/moth" }
 murmur = { version = "0.0.0", path = "crates/murmur" }
+muster = { version = "0.0.0", path = "crates/muster" }
 nimbus = { version = "0.0.0", path = "crates/nimbus" }
 rally = { version = "0.0.0", path = "crates/rally" }
 rubble = { version = "0.0.0", path = "crates/rubble" }

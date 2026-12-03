@@ -247,6 +247,7 @@ dependencies = [
  "loom",
  "moth",
  "murmur",
+ "muster",
  "nimbus",
  "rally",
  "rubble",
@@ -3550,6 +3551,14 @@ dependencies = [
 
 [[package]]
 name = "murmur"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
+]
+
+[[package]]
+name = "muster"
 version = "0.0.0"
 dependencies = [
  "bevy",
