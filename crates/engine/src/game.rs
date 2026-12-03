@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Clone, Copy, Resource)]
+#[derive(Clone, Copy, Debug, Resource)]
 pub struct Game {
   pub controls: &'static [(&'static str, &'static str)],
   pub cover: fn() -> Result<Bitmap>,
