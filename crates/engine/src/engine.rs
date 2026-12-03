@@ -33,8 +33,10 @@ impl Plugin for Engine {
       .add_systems(
         Update,
         (
+          Animation::tick,
           Blink::tick,
           Label::render,
+          Lifetime::expire,
           Overlay::paused,
           Phase::advance.run_if(not(in_state(Phase::Playing))),
           Phase::pause.run_if(in_state(Phase::Playing)),

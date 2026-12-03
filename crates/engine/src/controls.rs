@@ -4,6 +4,7 @@ use super::*;
 pub struct Controls {
   pub action: bool,
   pub axis: Vec2,
+  pub held: bool,
   pub pause: bool,
   pub pointer: Option<Vec2>,
   pub turn: Option<Direction>,
@@ -54,6 +55,9 @@ impl Controls {
           - Self::axis(&keys, Direction::Left),
         Self::axis(&keys, Direction::Up) - Self::axis(&keys, Direction::Down),
       ),
+      held: keys.any_pressed([KeyCode::Space, KeyCode::Enter])
+        || mouse.pressed(MouseButton::Left)
+        || touches.iter().next().is_some(),
       pause: keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyP]),
       pointer,
       turn: Direction::ALL
@@ -97,6 +101,7 @@ mod tests {
       Controls {
         action: true,
         axis: Vec2::new(-1.0, 1.0),
+        held: true,
         pause: true,
         pointer: None,
         turn: Some(Direction::Left),
