@@ -122,5 +122,25 @@
     "description": "Four shuttles cross the loom, each on a beat of its own. Catch them in the ring to weave your scarf before the threads tangle.",
     "name": "Loom",
     "slug": "loom"
+  },
+  {
+    "controls": [
+      {
+        "action": "Hop / Shove",
+        "input": "W A S D"
+      },
+      {
+        "action": "Wait",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/shove.png",
+    "description": "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
+    "name": "Shove",
+    "slug": "shove"
   }
 ]

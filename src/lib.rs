@@ -18,6 +18,7 @@ pub const GAMES: &[Game] = &[
   barrage::GAME,
   tumble::GAME,
   loom::GAME,
+  shove::GAME,
 ];
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
