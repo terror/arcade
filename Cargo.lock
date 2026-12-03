@@ -242,6 +242,7 @@ dependencies = [
  "rally",
  "rubble",
  "snafu",
+ "tumble",
  "wasm-bindgen",
 ]
 
@@ -5001,6 +5002,14 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "tumble"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]

@@ -78,5 +78,29 @@
     "description": "Hold the line against a weaving swarm. Keep firing, keep moving, and never let them land.",
     "name": "Barrage",
     "slug": "barrage"
+  },
+  {
+    "controls": [
+      {
+        "action": "Move",
+        "input": "A / D"
+      },
+      {
+        "action": "Turn",
+        "input": "W"
+      },
+      {
+        "action": "Drop",
+        "input": "S"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/tumble.png",
+    "description": "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
+    "name": "Tumble",
+    "slug": "tumble"
   }
 ]
