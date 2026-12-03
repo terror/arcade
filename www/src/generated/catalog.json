@@ -2,51 +2,11 @@
   {
     "controls": [
       {
-        "action": "Move",
-        "input": "W / S"
-      },
-      {
-        "action": "Start",
-        "input": "Space"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/rally.png",
-    "description": "Keep the ball in play and outlast the machine. First to seven takes the match.",
-    "name": "Rally",
-    "slug": "rally"
-  },
-  {
-    "controls": [
-      {
-        "action": "Move",
-        "input": "A / D"
-      },
-      {
-        "action": "Start",
-        "input": "Space"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/rubble.png",
-    "description": "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
-    "name": "Rubble",
-    "slug": "rubble"
-  },
-  {
-    "controls": [
-      {
-        "action": "Steer",
+        "action": "Fly",
         "input": "W A S D"
       },
       {
-        "action": "Start",
+        "action": "Scatter",
         "input": "Space"
       },
       {
@@ -54,114 +14,10 @@
         "input": "Esc"
       }
     ],
-    "cover": "/covers/coil.png",
-    "description": "Eat, grow, and keep out of your own way. Every berry makes you longer and faster.",
-    "name": "Coil",
-    "slug": "coil"
-  },
-  {
-    "controls": [
-      {
-        "action": "Move",
-        "input": "A / D"
-      },
-      {
-        "action": "Fire",
-        "input": "Space"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/barrage.png",
-    "description": "Hold the line against a weaving swarm. Keep firing, keep moving, and never let them land.",
-    "name": "Barrage",
-    "slug": "barrage"
-  },
-  {
-    "controls": [
-      {
-        "action": "Move",
-        "input": "A / D"
-      },
-      {
-        "action": "Turn",
-        "input": "W"
-      },
-      {
-        "action": "Drop",
-        "input": "S"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/tumble.png",
-    "description": "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
-    "name": "Tumble",
-    "slug": "tumble"
-  },
-  {
-    "controls": [
-      {
-        "action": "Catch",
-        "input": "W A S D"
-      },
-      {
-        "action": "Tie knot",
-        "input": "Space"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/loom.png",
-    "description": "Four shuttles cross the loom, each on a beat of its own. Catch them in the ring to weave your scarf before the threads tangle.",
-    "name": "Loom",
-    "slug": "loom"
-  },
-  {
-    "controls": [
-      {
-        "action": "Hop / Shove",
-        "input": "W A S D"
-      },
-      {
-        "action": "Wait",
-        "input": "Space"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/shove.png",
-    "description": "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
-    "name": "Shove",
-    "slug": "shove"
-  },
-  {
-    "controls": [
-      {
-        "action": "Skate",
-        "input": "W A S D"
-      },
-      {
-        "action": "Belly-slide",
-        "input": "Space"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/floe.png",
-    "description": "Skate a slippery penguin across ice that cracks behind every step. Belly-slide through fish for combos before the floe melts away.",
-    "name": "Floe",
-    "slug": "floe"
+    "cover": "/covers/murmur.png",
+    "description": "Lead a murmuration of starlings through a sky full of diving hawks. Gather strays, scatter at the last moment, and bring the flock home to roost.",
+    "name": "Murmur",
+    "slug": "murmur"
   },
   {
     "controls": [
@@ -186,22 +42,22 @@
   {
     "controls": [
       {
-        "action": "Run",
+        "action": "Aim",
         "input": "W A S D"
       },
       {
-        "action": "Whirl",
-        "input": "Circle"
+        "action": "Flip mirror",
+        "input": "Space"
       },
       {
         "action": "Pause",
         "input": "Esc"
       }
     ],
-    "cover": "/covers/conker.png",
-    "description": "Run rings around the yard to whip your conker up to speed. Only a fast conker cracks the wasps and spiky husks closing in.",
-    "name": "Conker",
-    "slug": "conker"
+    "cover": "/covers/glint.png",
+    "description": "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
+    "name": "Glint",
+    "slug": "glint"
   },
   {
     "controls": [
@@ -226,11 +82,11 @@
   {
     "controls": [
       {
-        "action": "Aim",
+        "action": "Hop / Shove",
         "input": "W A S D"
       },
       {
-        "action": "Flip mirror",
+        "action": "Wait",
         "input": "Space"
       },
       {
@@ -238,26 +94,10 @@
         "input": "Esc"
       }
     ],
-    "cover": "/covers/glint.png",
-    "description": "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
-    "name": "Glint",
-    "slug": "glint"
-  },
-  {
-    "controls": [
-      {
-        "action": "Ride",
-        "input": "A / D"
-      },
-      {
-        "action": "Pause",
-        "input": "Esc"
-      }
-    ],
-    "cover": "/covers/teeter.png",
-    "description": "Ride a unicycle under a teetering tower of crockery and catch whatever the kitchen lobs. Drive under the lean before it all comes down.",
-    "name": "Teeter",
-    "slug": "teeter"
+    "cover": "/covers/shove.png",
+    "description": "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
+    "name": "Shove",
+    "slug": "shove"
   },
   {
     "controls": [
@@ -286,11 +126,47 @@
   {
     "controls": [
       {
-        "action": "Fly",
+        "action": "Run",
         "input": "W A S D"
       },
       {
-        "action": "Scatter",
+        "action": "Whirl",
+        "input": "Circle"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/conker.png",
+    "description": "Run rings around the yard to whip your conker up to speed. Only a fast conker cracks the wasps and spiky husks closing in.",
+    "name": "Conker",
+    "slug": "conker"
+  },
+  {
+    "controls": [
+      {
+        "action": "Ride",
+        "input": "A / D"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/teeter.png",
+    "description": "Ride a unicycle under a teetering tower of crockery and catch whatever the kitchen lobs. Drive under the lean before it all comes down.",
+    "name": "Teeter",
+    "slug": "teeter"
+  },
+  {
+    "controls": [
+      {
+        "action": "Skate",
+        "input": "W A S D"
+      },
+      {
+        "action": "Belly-slide",
         "input": "Space"
       },
       {
@@ -298,9 +174,133 @@
         "input": "Esc"
       }
     ],
-    "cover": "/covers/murmur.png",
-    "description": "Lead a murmuration of starlings through a sky full of diving hawks. Gather strays, scatter at the last moment, and bring the flock home to roost.",
-    "name": "Murmur",
-    "slug": "murmur"
+    "cover": "/covers/floe.png",
+    "description": "Skate a slippery penguin across ice that cracks behind every step. Belly-slide through fish for combos before the floe melts away.",
+    "name": "Floe",
+    "slug": "floe"
+  },
+  {
+    "controls": [
+      {
+        "action": "Catch",
+        "input": "W A S D"
+      },
+      {
+        "action": "Tie knot",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/loom.png",
+    "description": "Four shuttles cross the loom, each on a beat of its own. Catch them in the ring to weave your scarf before the threads tangle.",
+    "name": "Loom",
+    "slug": "loom"
+  },
+  {
+    "controls": [
+      {
+        "action": "Move",
+        "input": "A / D"
+      },
+      {
+        "action": "Turn",
+        "input": "W"
+      },
+      {
+        "action": "Drop",
+        "input": "S"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/tumble.png",
+    "description": "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
+    "name": "Tumble",
+    "slug": "tumble"
+  },
+  {
+    "controls": [
+      {
+        "action": "Move",
+        "input": "A / D"
+      },
+      {
+        "action": "Fire",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/barrage.png",
+    "description": "Hold the line against a weaving swarm. Keep firing, keep moving, and never let them land.",
+    "name": "Barrage",
+    "slug": "barrage"
+  },
+  {
+    "controls": [
+      {
+        "action": "Steer",
+        "input": "W A S D"
+      },
+      {
+        "action": "Start",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/coil.png",
+    "description": "Eat, grow, and keep out of your own way. Every berry makes you longer and faster.",
+    "name": "Coil",
+    "slug": "coil"
+  },
+  {
+    "controls": [
+      {
+        "action": "Move",
+        "input": "A / D"
+      },
+      {
+        "action": "Start",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/rubble.png",
+    "description": "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
+    "name": "Rubble",
+    "slug": "rubble"
+  },
+  {
+    "controls": [
+      {
+        "action": "Move",
+        "input": "W / S"
+      },
+      {
+        "action": "Start",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/rally.png",
+    "description": "Keep the ball in play and outlast the machine. First to seven takes the match.",
+    "name": "Rally",
+    "slug": "rally"
   }
 ]

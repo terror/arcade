@@ -12,21 +12,21 @@ pub use self::error::Error;
 mod error;
 
 pub const GAMES: &[Game] = &[
-  rally::GAME,
-  rubble::GAME,
-  coil::GAME,
-  barrage::GAME,
-  tumble::GAME,
-  loom::GAME,
-  shove::GAME,
-  floe::GAME,
-  fuse::GAME,
-  conker::GAME,
-  moth::GAME,
-  glint::GAME,
-  teeter::GAME,
-  toggle::GAME,
   murmur::GAME,
+  fuse::GAME,
+  glint::GAME,
+  moth::GAME,
+  shove::GAME,
+  toggle::GAME,
+  conker::GAME,
+  teeter::GAME,
+  floe::GAME,
+  loom::GAME,
+  tumble::GAME,
+  barrage::GAME,
+  coil::GAME,
+  rubble::GAME,
+  rally::GAME,
 ];
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
