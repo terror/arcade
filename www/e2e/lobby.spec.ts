@@ -34,6 +34,35 @@ for (const game of catalog) {
   });
 }
 
+test('shows the best score on a tile', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('arcade.loom.best', '120')
+  );
+  await page.goto('/');
+
+  await expect(page.getByRole('link', { name: 'Play Loom' })).toContainText(
+    'Best 120'
+  );
+});
+
+test('replays the tutorial on request', async ({ page }) => {
+  await page.goto('/play/tumble');
+
+  const cabinet = new Cabinet(page, page.frameLocator('iframe'));
+
+  await cabinet.ready();
+  await page.evaluate(() => localStorage.setItem('arcade.tumble.lesson', '99'));
+  await page.getByRole('button', { name: 'Restart' }).click();
+  await cabinet.ready();
+  await cabinet.start();
+  await cabinet.watch('lesson').toBe('');
+
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await cabinet.ready();
+  await cabinet.start();
+  await cabinet.watch('lesson').toBe('1');
+});
+
 test('rejects an unknown game', async ({ page }) => {
   await page.goto('/play/foo');
 

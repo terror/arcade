@@ -5,9 +5,12 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import type { Game } from '@/lib/games';
+import { best } from '@/lib/save';
 import { Link } from 'react-router';
 
 export function GameTile({ game }: { game: Game }) {
+  const record = best(game.slug);
+
   return (
     <Link
       to={`/play/${game.slug}`}
@@ -28,9 +31,16 @@ export function GameTile({ game }: { game: Game }) {
           </span>
         </div>
         <CardHeader className='gap-2 p-4'>
-          <CardTitle className='font-display text-lg uppercase'>
-            {game.name}
-          </CardTitle>
+          <div className='flex items-baseline justify-between gap-2'>
+            <CardTitle className='font-display text-lg uppercase'>
+              {game.name}
+            </CardTitle>
+            {record > 0 && (
+              <span className='font-display text-gold text-xs uppercase'>
+                Best {record}
+              </span>
+            )}
+          </div>
           <CardDescription>{game.description}</CardDescription>
         </CardHeader>
       </Card>

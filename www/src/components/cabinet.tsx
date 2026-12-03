@@ -1,7 +1,13 @@
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import type { Game } from '@/lib/games';
-import { ArrowLeft, Maximize, RotateCcw } from 'lucide-react';
+import { relearn } from '@/lib/save';
+import {
+  ArrowLeft,
+  CircleQuestionMark,
+  Maximize,
+  RotateCcw,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -22,6 +28,17 @@ export function Cabinet({ game }: { game: Game }) {
           {game.name}
         </h1>
         <div className='flex gap-2'>
+          <Button
+            variant='outline'
+            size='icon-sm'
+            aria-label='How to play'
+            onClick={() => {
+              relearn(game.slug);
+              setSession((session) => session + 1);
+            }}
+          >
+            <CircleQuestionMark />
+          </Button>
           <Button
             variant='outline'
             size='icon-sm'
@@ -59,6 +76,11 @@ export function Cabinet({ game }: { game: Game }) {
           </li>
         ))}
       </ul>
+      <ol className='font-display text-muted-foreground mx-auto flex list-decimal flex-col gap-1 pl-6 text-xs uppercase'>
+        {game.lessons.map((lesson) => (
+          <li key={lesson.text}>{lesson.text.replace('\n', ' ')}</li>
+        ))}
+      </ol>
     </section>
   );
 }
