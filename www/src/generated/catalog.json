@@ -162,6 +162,26 @@
   {
     "controls": [
       {
+        "action": "Move shears",
+        "input": "W A S D"
+      },
+      {
+        "action": "Snip",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/topiary.png",
+    "description": "Trim a hedge that will not stop growing into the shape the snail judge has commissioned. Match the outline before the snail arrives or be sacked.",
+    "name": "Topiary",
+    "slug": "topiary"
+  },
+  {
+    "controls": [
+      {
         "action": "Skate",
         "input": "W A S D"
       },
