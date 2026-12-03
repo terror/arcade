@@ -71,6 +71,12 @@ web-dev: web-install
 
 [group: 'web']
 [working-directory: 'www']
+web-e2e *args: web-build
+  bunx playwright install chromium
+  bun run e2e {{ args }}
+
+[group: 'web']
+[working-directory: 'www']
 web-fmt:
   bun run format
 

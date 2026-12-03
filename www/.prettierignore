@@ -1,3 +1,5 @@
 node_modules
 arcade-wasm
+playwright-report
 src/generated
+test-results

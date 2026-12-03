@@ -55,3 +55,18 @@ jobs:
     - name: Build
       working-directory: ./www
       run: bun run build
+
+    - name: Install browsers
+      working-directory: ./www
+      run: bunx playwright install --with-deps chromium
+
+    - name: End-to-end
+      working-directory: ./www
+      run: bun run e2e
+
+    - name: Upload report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-report
+        path: www/playwright-report

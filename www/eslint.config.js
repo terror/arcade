@@ -6,7 +6,14 @@ import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 
 export default defineConfig([
-  { ignores: ['dist/**', 'src/lib/arcade-wasm/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'playwright-report/**',
+      'src/lib/arcade-wasm/**',
+      'test-results/**',
+    ],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
