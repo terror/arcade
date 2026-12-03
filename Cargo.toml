@@ -52,6 +52,7 @@ barrage = { version = "0.0.0", path = "crates/barrage" }
 bevy = { version = "0.20.1", default-features = false }
 coil = { version = "0.0.0", path = "crates/coil" }
 engine = { version = "0.0.0", path = "crates/engine" }
+floe = { version = "0.0.0", path = "crates/floe" }
 loom = { version = "0.0.0", path = "crates/loom" }
 rally = { version = "0.0.0", path = "crates/rally" }
 rubble = { version = "0.0.0", path = "crates/rubble" }

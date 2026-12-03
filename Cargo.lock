@@ -239,6 +239,7 @@ dependencies = [
  "clap",
  "coil",
  "engine",
+ "floe",
  "loom",
  "rally",
  "rubble",
@@ -2564,6 +2565,14 @@ dependencies = [
  "crc32fast",
  "miniz_oxide 0.9.1",
  "zlib-rs",
+]
+
+[[package]]
+name = "floe"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]

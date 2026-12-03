@@ -19,6 +19,7 @@ pub const GAMES: &[Game] = &[
   tumble::GAME,
   loom::GAME,
   shove::GAME,
+  floe::GAME,
 ];
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;

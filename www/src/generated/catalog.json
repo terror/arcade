@@ -142,5 +142,25 @@
     "description": "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
     "name": "Shove",
     "slug": "shove"
+  },
+  {
+    "controls": [
+      {
+        "action": "Skate",
+        "input": "W A S D"
+      },
+      {
+        "action": "Belly-slide",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/floe.png",
+    "description": "Skate a slippery penguin across ice that cracks behind every step. Belly-slide through fish for combos before the floe melts away.",
+    "name": "Floe",
+    "slug": "floe"
   }
 ]
