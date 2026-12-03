@@ -15,7 +15,7 @@ impl Phase {
     mut next: ResMut<NextState<Phase>>,
     mut rng: ResMut<Rng>,
   ) {
-    if controls.action {
+    if controls.tap {
       *rng = Rng::new(time.elapsed().subsec_nanos());
       next.set(Self::Playing);
     }
@@ -75,7 +75,7 @@ mod tests {
   }
 
   #[test]
-  fn action_starts_game() {
+  fn tap_starts_game() {
     let mut app = app();
 
     press(&mut app, Controls::default());
@@ -85,7 +85,7 @@ mod tests {
     press(
       &mut app,
       Controls {
-        action: true,
+        tap: true,
         ..default()
       },
     );

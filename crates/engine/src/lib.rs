@@ -1,5 +1,8 @@
 use {
-  self::{blink::Blink, font::Font, overlay::Overlay, paused::Paused},
+  self::{
+    blink::Blink, font::Font, gesture::Gesture, overlay::Overlay,
+    paused::Paused,
+  },
   bevy::{
     asset::RenderAssetUsages,
     camera::ScalingMode,
@@ -33,6 +36,7 @@ mod engine;
 mod error;
 mod font;
 mod game;
+mod gesture;
 mod grid;
 mod ink;
 mod label;

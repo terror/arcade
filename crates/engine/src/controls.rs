@@ -2,11 +2,11 @@ use super::*;
 
 #[derive(Debug, Default, PartialEq, Resource)]
 pub struct Controls {
-  pub action: bool,
   pub axis: Vec2,
   pub held: bool,
   pub pause: bool,
   pub pointer: Option<Vec2>,
+  pub tap: bool,
   pub turn: Option<Direction>,
 }
 
@@ -25,7 +25,7 @@ impl Controls {
     mouse: Res<ButtonInput<MouseButton>>,
     touches: Res<Touches>,
     window: Single<&Window>,
-    mut anchor: Local<Option<Vec2>>,
+    mut gesture: Local<Gesture>,
     mut controls: ResMut<Controls>,
   ) {
     let (camera, transform) = *camera;
@@ -44,12 +44,9 @@ impl Controls {
           camera.viewport_to_world_2d(transform, position).ok()
         });
 
-    let swipe = Direction::drag(&mut anchor, pointer);
+    let (swipe, tap) = gesture.update(pointer);
 
     *controls = Self {
-      action: keys.any_just_pressed([KeyCode::Space, KeyCode::Enter])
-        || mouse.just_pressed(MouseButton::Left)
-        || touches.any_just_pressed(),
       axis: Vec2::new(
         Self::axis(&keys, Direction::Right)
           - Self::axis(&keys, Direction::Left),
@@ -60,6 +57,7 @@ impl Controls {
         || touches.iter().next().is_some(),
       pause: keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyP]),
       pointer,
+      tap: tap || keys.any_just_pressed([KeyCode::Space, KeyCode::Enter]),
       turn: Direction::ALL
         .into_iter()
         .find(|direction| keys.any_just_pressed(direction.keys()))
@@ -99,11 +97,11 @@ mod tests {
     assert_eq!(
       *app.world().resource::<Controls>(),
       Controls {
-        action: true,
         axis: Vec2::new(-1.0, 1.0),
         held: true,
         pause: true,
         pointer: None,
+        tap: true,
         turn: Some(Direction::Left),
       },
     );

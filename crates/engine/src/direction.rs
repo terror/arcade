@@ -13,23 +13,6 @@ impl Direction {
 
   const SWIPE: f32 = 12.0;
 
-  pub(crate) fn drag(
-    anchor: &mut Option<Vec2>,
-    pointer: Option<Vec2>,
-  ) -> Option<Self> {
-    let swipe = pointer
-      .zip(*anchor)
-      .and_then(|(current, start)| Self::swipe(current - start));
-
-    *anchor = if swipe.is_some() {
-      pointer
-    } else {
-      pointer.and(anchor.or(pointer))
-    };
-
-    swipe
-  }
-
   pub(crate) fn keys(self) -> [KeyCode; 2] {
     match self {
       Self::Down => [KeyCode::KeyS, KeyCode::ArrowDown],
@@ -49,7 +32,7 @@ impl Direction {
     }
   }
 
-  fn swipe(delta: Vec2) -> Option<Self> {
+  pub(crate) fn swipe(delta: Vec2) -> Option<Self> {
     if delta.abs().max_element() < Self::SWIPE {
       return None;
     }
@@ -93,36 +76,6 @@ mod tests {
   #[test]
   fn display() {
     assert_eq!(Direction::Up.to_string(), "up");
-  }
-
-  #[test]
-  fn drag() {
-    #[track_caller]
-    fn case(
-      anchor: &mut Option<Vec2>,
-      pointer: Option<Vec2>,
-      expected: (Option<Direction>, Option<Vec2>),
-    ) {
-      assert_eq!((Direction::drag(anchor, pointer), *anchor), expected);
-    }
-
-    let mut anchor = None;
-
-    case(&mut anchor, None, (None, None));
-    case(&mut anchor, Some(Vec2::ZERO), (None, Some(Vec2::ZERO)));
-    case(
-      &mut anchor,
-      Some(Vec2::new(5.0, 0.0)),
-      (None, Some(Vec2::ZERO)),
-    );
-
-    case(
-      &mut anchor,
-      Some(Vec2::new(20.0, 0.0)),
-      (Some(Direction::Right), Some(Vec2::new(20.0, 0.0))),
-    );
-
-    case(&mut anchor, None, (None, None));
   }
 
   #[test]
