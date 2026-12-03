@@ -10,5 +10,6 @@ try {
   status.remove();
   document.getElementById('arcade')?.focus();
 } catch (error) {
+  status.removeAttribute('aria-label');
   status.textContent = error instanceof Error ? error.message : String(error);
 }

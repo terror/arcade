@@ -9,7 +9,9 @@
     <div class="screen">
       <canvas id="arcade" tabindex="0"></canvas>
     </div>
-    <p id="status">Loading</p>
+    <div id="status" role="status" aria-label="Loading">
+      <span class="spinner"></span>
+    </div>
     <script type="module" src="/src/player.ts"></script>
   </body>
 </html>
