@@ -26,6 +26,7 @@ impl Plugin for Engine {
       .insert_resource(Rng::new(1))
       .init_resource::<Controls>()
       .init_resource::<Outcome>()
+      .init_resource::<Shake>()
       .init_resource::<Status>()
       .init_state::<Phase>()
       .add_systems(Startup, (Screen::setup, Overlay::setup))
@@ -51,7 +52,14 @@ impl Plugin for Engine {
           Phase::advance.run_if(not(in_state(Phase::Playing))),
           Phase::pause.run_if(in_state(Phase::Playing)),
           Phase::report.run_if(state_changed::<Phase>),
+          Shake::tremble,
         ),
+      )
+      .add_systems(
+        FixedUpdate,
+        (Body::step, Glide::step)
+          .in_set(Motion)
+          .run_if(in_state(Phase::Playing)),
       )
       .add_systems(OnEnter(Phase::Over), Overlay::over)
       .add_systems(OnEnter(Phase::Title), Overlay::title);

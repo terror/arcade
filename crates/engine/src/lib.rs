@@ -15,23 +15,26 @@ use {
   snafu::{Snafu, ensure},
   std::{
     collections::BTreeMap,
+    f32::consts::TAU,
     fmt::{self, Display, Formatter},
     time::Duration,
   },
 };
 
 pub use self::{
-  animation::Animation, art::Art, bitmap::Bitmap, canvas::Canvas,
-  controls::Controls, direction::Direction, engine::Engine, error::Error,
-  game::Game, grid::Grid, ink::Ink, label::Label, lifetime::Lifetime,
-  outcome::Outcome, phase::Phase, readout::Readout, rng::Rng, screen::Screen,
-  status::Status,
+  animation::Animation, art::Art, bitmap::Bitmap, body::Body, burst::Burst,
+  canvas::Canvas, controls::Controls, direction::Direction, engine::Engine,
+  error::Error, game::Game, glide::Glide, grid::Grid, ink::Ink, label::Label,
+  lifetime::Lifetime, motion::Motion, outcome::Outcome, phase::Phase,
+  readout::Readout, rng::Rng, screen::Screen, shake::Shake, status::Status,
 };
 
 mod animation;
 mod art;
 mod bitmap;
 mod blink;
+mod body;
+mod burst;
 mod canvas;
 mod controls;
 mod direction;
@@ -40,10 +43,12 @@ mod error;
 mod font;
 mod game;
 mod gesture;
+mod glide;
 mod grid;
 mod ink;
 mod label;
 mod lifetime;
+mod motion;
 mod outcome;
 mod overlay;
 mod paused;
@@ -52,6 +57,7 @@ mod readout;
 mod repeat;
 mod rng;
 mod screen;
+mod shake;
 mod status;
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
