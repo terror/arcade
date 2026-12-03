@@ -182,5 +182,25 @@
     "description": "Turn the arrow rockets before the fuse burns down, then watch the chain reaction you set up. Every round the crowd demands a longer chain.",
     "name": "Fuse",
     "slug": "fuse"
+  },
+  {
+    "controls": [
+      {
+        "action": "Run",
+        "input": "W A S D"
+      },
+      {
+        "action": "Whirl",
+        "input": "Circle"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/conker.png",
+    "description": "Run rings around the yard to whip your conker up to speed. Only a fast conker cracks the wasps and spiky husks closing in.",
+    "name": "Conker",
+    "slug": "conker"
   }
 ]

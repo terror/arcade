@@ -51,6 +51,7 @@ unreachable_pub = "deny"
 barrage = { version = "0.0.0", path = "crates/barrage" }
 bevy = { version = "0.20.1", default-features = false }
 coil = { version = "0.0.0", path = "crates/coil" }
+conker = { version = "0.0.0", path = "crates/conker" }
 engine = { version = "0.0.0", path = "crates/engine" }
 floe = { version = "0.0.0", path = "crates/floe" }
 fuse = { version = "0.0.0", path = "crates/fuse" }

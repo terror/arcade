@@ -238,6 +238,7 @@ dependencies = [
  "bevy",
  "clap",
  "coil",
+ "conker",
  "engine",
  "floe",
  "fuse",
@@ -2122,6 +2123,14 @@ checksum = "4ca0197aee26d1ae37445ee532fefce43251d24cc7c166799f4d46817f1d3973"
 dependencies = [
  "crossbeam-utils",
  "portable-atomic",
+]
+
+[[package]]
+name = "conker"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]
