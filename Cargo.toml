@@ -63,6 +63,7 @@ rubble = { version = "0.0.0", path = "crates/rubble" }
 shove = { version = "0.0.0", path = "crates/shove" }
 snafu = "0.9.2"
 teeter = { version = "0.0.0", path = "crates/teeter" }
+toggle = { version = "0.0.0", path = "crates/toggle" }
 tumble = { version = "0.0.0", path = "crates/tumble" }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
