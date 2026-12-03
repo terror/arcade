@@ -11,6 +11,7 @@ impl Tally {
   ) {
     status.set("player", score.left);
     status.set("cpu", score.right);
+    status.set("score", score.left);
 
     for (tally, mut label) in &mut tallies {
       label.text = score.get(tally.0).to_string();
