@@ -57,12 +57,35 @@ pub fn run(slug: &str) -> Result {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {
+    super::*,
+    engine::{Bitmap, Ink},
+  };
 
   #[test]
   fn find_known_game() {
     for game in GAMES {
       assert_eq!(find(game.slug).unwrap().name, game.name);
+    }
+  }
+
+  #[test]
+  fn lessons_fit_the_card() {
+    for game in GAMES {
+      assert_ne!((game.slug, game.lessons.len()), (game.slug, 0));
+
+      for lesson in game.lessons {
+        assert_eq!(
+          (
+            game.slug,
+            lesson.text.lines().count() <= 2,
+            lesson.text.lines().all(|line| {
+              line.len() <= 28 && Bitmap::text(line, Ink::Bone).is_ok()
+            }),
+          ),
+          (game.slug, true, true),
+        );
+      }
     }
   }
 

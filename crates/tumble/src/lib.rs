@@ -5,8 +5,8 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Art, Bitmap, Controls, Direction, Game, Grid, Ink, Label, Lifetime,
-    Outcome, Phase, Readout, Result, Rng, Screen, Status,
+    Art, Bitmap, Controls, Direction, Game, Goal, Grid, Ink, Label, Lesson,
+    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Status,
   },
   std::{
     collections::{HashMap, HashSet},
@@ -35,6 +35,20 @@ pub const GAME: Game = Game {
   ],
   cover: Board::cover,
   description: "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Changed("column"),
+      text: "MOVE THE TRIO\nWITH A AND D",
+    },
+    Lesson {
+      goal: Goal::Above("tiles", 0),
+      text: "W TURNS IT. S DROPS IT",
+    },
+    Lesson {
+      goal: Goal::Above("score", 0),
+      text: "LINK FOUR OF A COLOUR\nTO POP THEM",
+    },
+  ],
   name: "Tumble",
   plugin: |app| {
     app.add_plugins(Tumble);

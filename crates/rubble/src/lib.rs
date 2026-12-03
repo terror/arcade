@@ -8,8 +8,8 @@ use {
     shape::{Aabb2d, IntersectsVolume},
   },
   engine::{
-    Art, Bitmap, Controls, Game, Ink, Outcome, Phase, Readout, Result, Rng,
-    Screen, Status,
+    Art, Bitmap, Controls, Game, Goal, Ink, Lesson, Outcome, Phase, Readout,
+    Result, Rng, Screen, Status,
   },
   std::collections::HashMap,
 };
@@ -28,6 +28,16 @@ pub const GAME: Game = Game {
   controls: &[("A / D", "Move"), ("Space", "Start"), ("Esc", "Pause")],
   cover: Field::cover,
   description: "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Wait(4.0),
+      text: "SLIDE THE PADDLE\nWITH A AND D",
+    },
+    Lesson {
+      goal: Goal::Above("score", 0),
+      text: "KEEP THE BALL UP AND\nKNOCK OUT EVERY BRICK",
+    },
+  ],
   name: "Rubble",
   plugin: |app| {
     app.add_plugins(Rubble);

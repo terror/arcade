@@ -7,9 +7,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Grid, Ink,
-    Label, Lifetime, Motion, Outcome, Phase, Readout, Result, Rng, Screen,
-    Shake, Status,
+    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Goal,
+    Grid, Ink, Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout,
+    Result, Rng, Screen, Shake, Status,
   },
   std::{
     collections::{HashMap, VecDeque},
@@ -46,6 +46,20 @@ pub const GAME: Game = Game {
   ],
   cover: Board::cover,
   description: "Drop gumballs through a lattice of flip-flop paddles to feed the matching monsters. Every paddle reverses after a pass, so read the machine before the timer runs out.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Changed("chute"),
+      text: "MOVE THE HOPPER\nWITH A AND D",
+    },
+    Lesson {
+      goal: Goal::Above("drops", 0),
+      text: "SPACE DROPS A GUMBALL",
+    },
+    Lesson {
+      goal: Goal::Above("score", 0),
+      text: "PADDLES FLIP AFTER A PASS.\nFEED THE MATCHING MONSTER",
+    },
+  ],
   name: "Toggle",
   plugin: |app| {
     app.add_plugins(Toggle);

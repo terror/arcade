@@ -1,7 +1,7 @@
 use {
   self::{
-    blink::Blink, font::Font, gesture::Gesture, overlay::Overlay,
-    paused::Paused, repeat::Repeat,
+    blink::Blink, card::Card, coach::Coach, font::Font, gesture::Gesture,
+    overlay::Overlay, paused::Paused, repeat::Repeat,
   },
   bevy::{
     asset::RenderAssetUsages,
@@ -24,10 +24,10 @@ use {
 pub use self::{
   animation::Animation, art::Art, bitmap::Bitmap, body::Body, burst::Burst,
   canvas::Canvas, controls::Controls, direction::Direction, engine::Engine,
-  error::Error, game::Game, glide::Glide, grid::Grid, ink::Ink, label::Label,
-  lifetime::Lifetime, motion::Motion, outcome::Outcome, phase::Phase,
-  readout::Readout, rng::Rng, save::Save, screen::Screen, shake::Shake,
-  status::Status,
+  error::Error, game::Game, glide::Glide, goal::Goal, grid::Grid, ink::Ink,
+  label::Label, lesson::Lesson, lifetime::Lifetime, motion::Motion,
+  outcome::Outcome, phase::Phase, readout::Readout, rng::Rng, save::Save,
+  screen::Screen, shake::Shake, status::Status,
 };
 
 mod animation;
@@ -37,6 +37,8 @@ mod blink;
 mod body;
 mod burst;
 mod canvas;
+mod card;
+mod coach;
 mod controls;
 mod direction;
 mod engine;
@@ -45,9 +47,11 @@ mod font;
 mod game;
 mod gesture;
 mod glide;
+mod goal;
 mod grid;
 mod ink;
 mod label;
+mod lesson;
 mod lifetime;
 mod motion;
 mod outcome;

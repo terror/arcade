@@ -8,8 +8,8 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Burst, Canvas, Controls, Direction, Game, Glide,
-    Grid, Ink, Label, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen,
-    Shake, Status,
+    Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result,
+    Rng, Screen, Shake, Status,
   },
   std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -40,6 +40,20 @@ pub const GAME: Game = Game {
   controls: &[("W A S D", "Select"), ("Space", "Turn"), ("Esc", "Pause")],
   cover: Yard::cover,
   description: "Turn the arrow rockets before the fuse burns down, then watch the chain reaction you set up. Every round the crowd demands a longer chain.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Changed("cursor"),
+      text: "PICK A ROCKET\nWITH W A S D",
+    },
+    Lesson {
+      goal: Goal::Above("round", 1),
+      text: "SPACE TURNS IT. THE GOLD\nROCKET STARTS THE CHAIN",
+    },
+    Lesson {
+      goal: Goal::Wait(2.0),
+      text: "EVERY CHAIN MUST BEAT\nTHE CROWD'S QUOTA",
+    },
+  ],
   name: "Fuse",
   plugin: |app| {
     app.add_plugins(Fuse);

@@ -6,9 +6,9 @@ use {
   },
   bevy::prelude::*,
   engine::{
-    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Game, Ink, Label,
-    Lifetime, Motion, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Status,
+    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Game, Goal, Ink,
+    Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout, Result, Rng,
+    Screen, Shake, Status,
   },
 };
 
@@ -32,6 +32,20 @@ pub const GAME: Game = Game {
   controls: &[("A / D", "Drift"), ("Release", "Rain"), ("Esc", "Pause")],
   cover: Sill::cover,
   description: "A little raincloud can only rain while it holds still. Water the windowsill before the sun parches it, and never linger over a cactus.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Changed("x"),
+      text: "DRIFT WITH A AND D",
+    },
+    Lesson {
+      goal: Goal::Wait(4.0),
+      text: "HOLD STILL TO RAIN\nON A PLANTER",
+    },
+    Lesson {
+      goal: Goal::Wait(3.0),
+      text: "REFILL OVER THE POND.\nNEVER SOAK A CACTUS",
+    },
+  ],
   name: "Nimbus",
   plugin: |app| {
     app.add_plugins(Nimbus);

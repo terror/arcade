@@ -1,5 +1,5 @@
 use {
-  self::{control::Control, entry::Entry, error::Error},
+  self::{control::Control, entry::Entry, error::Error, step::Step},
   engine::{Game, Ink},
   serde::Serialize,
   snafu::{ErrorCompat, ResultExt, Snafu},
@@ -15,6 +15,7 @@ use {
 mod control;
 mod entry;
 mod error;
+mod step;
 
 type Result<T = (), E = Error> = std::result::Result<T, E>;
 
@@ -98,12 +99,21 @@ fn write(path: &Path, contents: &str) -> Result {
 
 #[cfg(test)]
 mod tests {
-  use {super::*, engine::Bitmap, indoc::indoc, std::io::BufReader};
+  use {
+    super::*,
+    engine::{Bitmap, Goal, Lesson},
+    indoc::indoc,
+    std::io::BufReader,
+  };
 
   const GAME: Game = Game {
     controls: &[("foo", "bar")],
     cover: || Bitmap::parse("05"),
     description: "baz",
+    lessons: &[Lesson {
+      goal: Goal::Above("foo", 1),
+      text: "bar",
+    }],
     name: "Bob",
     plugin: |_| {},
     slug: "bob",
@@ -149,6 +159,12 @@ mod tests {
             ],
             "cover": "/covers/bob.png",
             "description": "baz",
+            "lessons": [
+              {
+                "goal": "foo",
+                "text": "bar"
+              }
+            ],
             "name": "Bob",
             "slug": "bob"
           }

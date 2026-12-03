@@ -16,6 +16,20 @@
     ],
     "cover": "/covers/murmur.png",
     "description": "Lead a murmuration of starlings through a sky full of diving hawks. Gather strays, scatter at the last moment, and bring the flock home to roost.",
+    "lessons": [
+      {
+        "goal": "x",
+        "text": "FLY WITH W A S D"
+      },
+      {
+        "goal": "recruits",
+        "text": "SWEEP UP WHITE STRAYS\nTO GROW THE FLOCK"
+      },
+      {
+        "goal": null,
+        "text": "HAWKS DIVE FROM THE MARKER.\nSPACE SCATTERS THE FLOCK"
+      }
+    ],
     "name": "Murmur",
     "slug": "murmur"
   },
@@ -36,6 +50,20 @@
     ],
     "cover": "/covers/fuse.png",
     "description": "Turn the arrow rockets before the fuse burns down, then watch the chain reaction you set up. Every round the crowd demands a longer chain.",
+    "lessons": [
+      {
+        "goal": "cursor",
+        "text": "PICK A ROCKET\nWITH W A S D"
+      },
+      {
+        "goal": "round",
+        "text": "SPACE TURNS IT. THE GOLD\nROCKET STARTS THE CHAIN"
+      },
+      {
+        "goal": null,
+        "text": "EVERY CHAIN MUST BEAT\nTHE CROWD'S QUOTA"
+      }
+    ],
     "name": "Fuse",
     "slug": "fuse"
   },
@@ -56,6 +84,16 @@
     ],
     "cover": "/covers/glint.png",
     "description": "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
+    "lessons": [
+      {
+        "goal": "beam",
+        "text": "AIM WITH W A S D.\nSPACE FLIPS A MIRROR"
+      },
+      {
+        "goal": "bloomed",
+        "text": "KEEP A SEEDLING IN THE\nBEAM UNTIL IT BLOOMS"
+      }
+    ],
     "name": "Glint",
     "slug": "glint"
   },
@@ -76,6 +114,20 @@
     ],
     "cover": "/covers/moth.png",
     "description": "A hopeless moth climbs the night by circling lanterns and flinging itself at the next one. Let go at the right moment, and never trust a light that flickers.",
+    "lessons": [
+      {
+        "goal": "held",
+        "text": "HOLD SPACE TO ORBIT\nA LANTERN"
+      },
+      {
+        "goal": "flights",
+        "text": "LET GO TO FLING YOURSELF\nAT THE NEXT LIGHT"
+      },
+      {
+        "goal": "height",
+        "text": "CLIMB. LANTERNS BURN OUT\nSO KEEP MOVING"
+      }
+    ],
     "name": "Moth",
     "slug": "moth"
   },
@@ -96,6 +148,16 @@
     ],
     "cover": "/covers/shove.png",
     "description": "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
+    "lessons": [
+      {
+        "goal": "frog",
+        "text": "HOP WITH W A S D"
+      },
+      {
+        "goal": "splashed",
+        "text": "WALK INTO A CRITTER TO\nSHOVE IT OVERBOARD"
+      }
+    ],
     "name": "Shove",
     "slug": "shove"
   },
@@ -120,6 +182,20 @@
     ],
     "cover": "/covers/toggle.png",
     "description": "Drop gumballs through a lattice of flip-flop paddles to feed the matching monsters. Every paddle reverses after a pass, so read the machine before the timer runs out.",
+    "lessons": [
+      {
+        "goal": "chute",
+        "text": "MOVE THE HOPPER\nWITH A AND D"
+      },
+      {
+        "goal": "drops",
+        "text": "SPACE DROPS A GUMBALL"
+      },
+      {
+        "goal": "score",
+        "text": "PADDLES FLIP AFTER A PASS.\nFEED THE MATCHING MONSTER"
+      }
+    ],
     "name": "Toggle",
     "slug": "toggle"
   },
@@ -140,6 +216,20 @@
     ],
     "cover": "/covers/conker.png",
     "description": "Run rings around the yard to whip your conker up to speed. Only a fast conker cracks the wasps and spiky husks closing in.",
+    "lessons": [
+      {
+        "goal": "x",
+        "text": "RUN WITH W A S D"
+      },
+      {
+        "goal": "speed",
+        "text": "RUN IN CIRCLES TO\nWHIRL THE CONKER"
+      },
+      {
+        "goal": "score",
+        "text": "ONLY A FAST CONKER\nCRACKS A WASP"
+      }
+    ],
     "name": "Conker",
     "slug": "conker"
   },
@@ -156,6 +246,20 @@
     ],
     "cover": "/covers/teeter.png",
     "description": "Ride a unicycle under a teetering tower of crockery and catch whatever the kitchen lobs. Drive under the lean before it all comes down.",
+    "lessons": [
+      {
+        "goal": "x",
+        "text": "RIDE WITH A AND D"
+      },
+      {
+        "goal": null,
+        "text": "DRIVE UNDER THE LEAN TO\nKEEP THE TOWER UP"
+      },
+      {
+        "goal": "score",
+        "text": "CATCH WHAT THE KITCHEN\nLOBS ON TOP"
+      }
+    ],
     "name": "Teeter",
     "slug": "teeter"
   },
@@ -176,6 +280,20 @@
     ],
     "cover": "/covers/topiary.png",
     "description": "Trim a hedge that will not stop growing into the shape the snail judge has commissioned. Match the outline before the snail arrives or be sacked.",
+    "lessons": [
+      {
+        "goal": null,
+        "text": "MOVE THE SHEARS\nWITH W A S D"
+      },
+      {
+        "goal": "snips",
+        "text": "HOLD SPACE TO SNIP"
+      },
+      {
+        "goal": null,
+        "text": "TRIM TO THE DOTTED SHAPE\nBEFORE THE SNAIL ARRIVES"
+      }
+    ],
     "name": "Topiary",
     "slug": "topiary"
   },
@@ -196,6 +314,20 @@
     ],
     "cover": "/covers/bellhop.png",
     "description": "Run the only lift in a hotel for monsters. Carry every guest to their floor before they lose patience and storm off.",
+    "lessons": [
+      {
+        "goal": "goal",
+        "text": "W AND S SEND THE LIFT\nUP AND DOWN"
+      },
+      {
+        "goal": "riding",
+        "text": "STOP AT A FLOOR TO\nPICK UP A GUEST"
+      },
+      {
+        "goal": "delivered",
+        "text": "TAKE THEM TO THE FLOOR\nABOVE THEIR HEAD"
+      }
+    ],
     "name": "Bellhop",
     "slug": "bellhop"
   },
@@ -216,6 +348,20 @@
     ],
     "cover": "/covers/muster.png",
     "description": "Round up a flock with opinions and drive it through the gate before dusk. Bark to shift the sulkers, lure the goat, and see off the wolf.",
+    "lessons": [
+      {
+        "goal": "x",
+        "text": "RUN WITH W A S D"
+      },
+      {
+        "goal": "round",
+        "text": "SHEEP FLEE FROM YOU.\nDRIVE THEM INTO THE PEN"
+      },
+      {
+        "goal": "barks",
+        "text": "SPACE BARKS TO SHIFT\nA STUBBORN ONE"
+      }
+    ],
     "name": "Muster",
     "slug": "muster"
   },
@@ -236,6 +382,16 @@
     ],
     "cover": "/covers/floe.png",
     "description": "Skate a slippery penguin across ice that cracks behind every step. Belly-slide through fish for combos before the floe melts away.",
+    "lessons": [
+      {
+        "goal": "cracked",
+        "text": "SKATE WITH W A S D.\nICE CRACKS BEHIND YOU"
+      },
+      {
+        "goal": "fish",
+        "text": "GRAB FISH. STAY OFF\nCRACKS AND OPEN WATER"
+      }
+    ],
     "name": "Floe",
     "slug": "floe"
   },
@@ -256,6 +412,16 @@
     ],
     "cover": "/covers/loom.png",
     "description": "Four shuttles cross the loom, each on a beat of its own. Catch them in the ring to weave your scarf before the threads tangle.",
+    "lessons": [
+      {
+        "goal": "rows",
+        "text": "PRESS A SHUTTLE'S ARROW AS\nIT CROSSES THE RING"
+      },
+      {
+        "goal": "rows",
+        "text": "A MISS OR A STRAY PRESS\nTANGLES THE THREAD"
+      }
+    ],
     "name": "Loom",
     "slug": "loom"
   },
@@ -276,6 +442,20 @@
     ],
     "cover": "/covers/nimbus.png",
     "description": "A little raincloud can only rain while it holds still. Water the windowsill before the sun parches it, and never linger over a cactus.",
+    "lessons": [
+      {
+        "goal": "x",
+        "text": "DRIFT WITH A AND D"
+      },
+      {
+        "goal": null,
+        "text": "HOLD STILL TO RAIN\nON A PLANTER"
+      },
+      {
+        "goal": null,
+        "text": "REFILL OVER THE POND.\nNEVER SOAK A CACTUS"
+      }
+    ],
     "name": "Nimbus",
     "slug": "nimbus"
   },
@@ -296,6 +476,16 @@
     ],
     "cover": "/covers/parcel.png",
     "description": "A pelican postal clerk flings each parcel down the chute that shows its shape. Management keeps reissuing the signs, so read every memo.",
+    "lessons": [
+      {
+        "goal": "sorted",
+        "text": "FLING EACH PARCEL TO THE\nSIGN WITH ITS SHAPE"
+      },
+      {
+        "goal": "memos",
+        "text": "MEMOS SWAP THE SIGNS.\nREAD THEM"
+      }
+    ],
     "name": "Parcel",
     "slug": "parcel"
   },
@@ -320,6 +510,20 @@
     ],
     "cover": "/covers/tumble.png",
     "description": "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
+    "lessons": [
+      {
+        "goal": "column",
+        "text": "MOVE THE TRIO\nWITH A AND D"
+      },
+      {
+        "goal": "tiles",
+        "text": "W TURNS IT. S DROPS IT"
+      },
+      {
+        "goal": "score",
+        "text": "LINK FOUR OF A COLOUR\nTO POP THEM"
+      }
+    ],
     "name": "Tumble",
     "slug": "tumble"
   },
@@ -340,6 +544,16 @@
     ],
     "cover": "/covers/barrage.png",
     "description": "Hold the line against a weaving swarm. Keep firing, keep moving, and never let them land.",
+    "lessons": [
+      {
+        "goal": null,
+        "text": "MOVE WITH A AND D"
+      },
+      {
+        "goal": "score",
+        "text": "SPACE FIRES. CLEAR THE\nSWARM BEFORE IT LANDS"
+      }
+    ],
     "name": "Barrage",
     "slug": "barrage"
   },
@@ -360,6 +574,16 @@
     ],
     "cover": "/covers/coil.png",
     "description": "Eat, grow, and keep out of your own way. Every berry makes you longer and faster.",
+    "lessons": [
+      {
+        "goal": "heading",
+        "text": "STEER WITH W A S D"
+      },
+      {
+        "goal": "score",
+        "text": "EAT BERRIES TO GROW.\nDON'T HIT YOURSELF"
+      }
+    ],
     "name": "Coil",
     "slug": "coil"
   },
@@ -380,6 +604,16 @@
     ],
     "cover": "/covers/rubble.png",
     "description": "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
+    "lessons": [
+      {
+        "goal": null,
+        "text": "SLIDE THE PADDLE\nWITH A AND D"
+      },
+      {
+        "goal": "score",
+        "text": "KEEP THE BALL UP AND\nKNOCK OUT EVERY BRICK"
+      }
+    ],
     "name": "Rubble",
     "slug": "rubble"
   },
@@ -400,6 +634,16 @@
     ],
     "cover": "/covers/rally.png",
     "description": "Keep the ball in play and outlast the machine. First to seven takes the match.",
+    "lessons": [
+      {
+        "goal": null,
+        "text": "MOVE YOUR PADDLE\nWITH W AND S"
+      },
+      {
+        "goal": "player",
+        "text": "GET THE BALL PAST THE\nMACHINE. FIRST TO SEVEN"
+      }
+    ],
     "name": "Rally",
     "slug": "rally"
   }

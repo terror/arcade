@@ -25,6 +25,35 @@ for (const game of catalog) {
       await cabinet.watch('phase').toBe('playing');
     });
 
+    test.describe('on first use', () => {
+      test.use({ tutored: false });
+
+      test('teaches step by step and remembers', async ({ cabinet }) => {
+        await cabinet.start();
+        await cabinet.watch('lesson').toBe('1');
+        await cabinet.watch('card').toBe('true');
+
+        for (const lesson of game.lessons) {
+          if (lesson.goal) {
+            expect(
+              await cabinet.status(lesson.goal),
+              lesson.goal
+            ).not.toBeNull();
+          }
+        }
+
+        await cabinet.press('Escape');
+        await cabinet.watch('card').toBe('false');
+        await cabinet.watch('lesson').toBe('');
+
+        await cabinet.page.reload();
+        await cabinet.ready();
+        await cabinet.start();
+        await cabinet.watch('lesson').toBe('');
+        await cabinet.watch('card').toBe('false');
+      });
+    });
+
     test('has its own spec', () => {
       expect(
         existsSync(new URL(`games/${game.slug}.spec.ts`, import.meta.url))

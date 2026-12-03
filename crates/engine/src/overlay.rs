@@ -3,7 +3,7 @@ use super::*;
 pub(crate) struct Overlay;
 
 impl Overlay {
-  const PROMPT: &str = "PRESS START";
+  pub(crate) const PROMPT: &str = "PRESS START";
 
   const RECORD: &str = "NEW BEST!";
 
@@ -48,7 +48,7 @@ impl Overlay {
       });
   }
 
-  fn panel(images: &mut Assets<Image>) -> impl Bundle {
+  pub(crate) fn panel(images: &mut Assets<Image>) -> impl Bundle {
     let mut bitmap = Bitmap::new(176, 72);
     bitmap.fill(0, 0, 176, 72, Ink::Slate);
     bitmap.fill(1, 1, 174, 70, Ink::Void);
@@ -60,10 +60,11 @@ impl Overlay {
   }
 
   pub(crate) fn paused(
+    coach: Res<Coach>,
     time: Res<Time<Virtual>>,
     mut query: Query<&mut Visibility, With<Paused>>,
   ) {
-    let visibility = if time.is_paused() {
+    let visibility = if time.is_paused() && !coach.card {
       Visibility::Inherited
     } else {
       Visibility::Hidden
@@ -164,6 +165,36 @@ mod tests {
   }
 
   #[test]
+  fn paused() {
+    #[track_caller]
+    fn case(card: bool, paused: bool, expected: Visibility) {
+      let mut world = World::new();
+
+      let mut time = Time::<Virtual>::default();
+
+      if paused {
+        time.pause();
+      }
+
+      let mut coach = Coach::default();
+      coach.card = card;
+
+      world.insert_resource(coach);
+      world.insert_resource(time);
+
+      let panel = world.spawn((Paused, Visibility::Visible)).id();
+
+      world.run_system_once(Overlay::paused).unwrap();
+
+      assert_eq!(*world.get::<Visibility>(panel).unwrap(), expected);
+    }
+
+    case(false, false, Visibility::Hidden);
+    case(false, true, Visibility::Inherited);
+    case(true, true, Visibility::Hidden);
+  }
+
+  #[test]
   fn title() {
     #[track_caller]
     fn case(best: u32, expected: &[&str]) {
@@ -173,6 +204,7 @@ mod tests {
         controls: &[],
         cover: || Bitmap::parse("0"),
         description: "bar",
+        lessons: &[],
         name: "Baz",
         plugin: |_| {},
         slug: "baz",

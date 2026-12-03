@@ -7,8 +7,8 @@ use {
   },
   bevy::prelude::*,
   engine::{
-    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Ink,
-    Label, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Status,
+    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Goal, Ink,
+    Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Status,
   },
   std::collections::HashMap,
 };
@@ -36,6 +36,16 @@ pub const GAME: Game = Game {
   controls: &[("W A S D", "Fling"), ("Space", "Stamp"), ("Esc", "Pause")],
   cover: Depot::cover,
   description: "A pelican postal clerk flings each parcel down the chute that shows its shape. Management keeps reissuing the signs, so read every memo.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Above("sorted", 0),
+      text: "FLING EACH PARCEL TO THE\nSIGN WITH ITS SHAPE",
+    },
+    Lesson {
+      goal: Goal::Above("memos", 0),
+      text: "MEMOS SWAP THE SIGNS.\nREAD THEM",
+    },
+  ],
   name: "Parcel",
   plugin: |app| {
     app.add_plugins(Parcel);

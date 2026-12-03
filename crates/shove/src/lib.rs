@@ -6,9 +6,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Grid, Ink,
-    Label, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Status,
+    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Goal,
+    Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng,
+    Screen, Shake, Status,
   },
   std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -39,6 +39,16 @@ pub const GAME: Game = Game {
   ],
   cover: Board::cover,
   description: "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Changed("frog"),
+      text: "HOP WITH W A S D",
+    },
+    Lesson {
+      goal: Goal::Above("splashed", 0),
+      text: "WALK INTO A CRITTER TO\nSHOVE IT OVERBOARD",
+    },
+  ],
   name: "Shove",
   plugin: |app| {
     app.add_plugins(Shove);

@@ -27,3 +27,27 @@ test('fills the well and restarts', async ({ cabinet }) => {
   await cabinet.count('tiles').toBe(0);
   await cabinet.count('score').toBe(0);
 });
+
+test.describe('on first use', () => {
+  test.use({ tutored: false });
+
+  test('walks through every lesson', async ({ cabinet }) => {
+    await cabinet.start();
+    await cabinet.watch('lesson').toBe('1');
+    await cabinet.watch('card').toBe('true');
+    await cabinet.press('Space');
+    await cabinet.watch('card').toBe('false');
+
+    await cabinet.press('ArrowLeft');
+    await cabinet.watch('lesson').toBe('2');
+    await cabinet.watch('card').toBe('true');
+    await cabinet.press('Space');
+
+    await cabinet.holding('ArrowDown', () => cabinet.watch('lesson').toBe('3'));
+    await cabinet.watch('card').toBe('true');
+    await cabinet.press('Space');
+
+    await cabinet.holding('ArrowDown', () => cabinet.watch('lesson').toBe(''));
+    await cabinet.count('score').toBe(60);
+  });
+});

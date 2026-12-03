@@ -6,9 +6,9 @@ use {
   },
   bevy::prelude::*,
   engine::{
-    Animation, Art, Bitmap, Body, Burst, Controls, Direction, Game, Glide, Ink,
-    Label, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Status,
+    Animation, Art, Bitmap, Body, Burst, Controls, Direction, Game, Glide,
+    Goal, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng,
+    Screen, Shake, Status,
   },
   std::collections::HashMap,
 };
@@ -36,6 +36,20 @@ pub const GAME: Game = Game {
   ],
   cover: Hotel::cover,
   description: "Run the only lift in a hotel for monsters. Carry every guest to their floor before they lose patience and storm off.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Changed("goal"),
+      text: "W AND S SEND THE LIFT\nUP AND DOWN",
+    },
+    Lesson {
+      goal: Goal::Above("riding", 0),
+      text: "STOP AT A FLOOR TO\nPICK UP A GUEST",
+    },
+    Lesson {
+      goal: Goal::Above("delivered", 0),
+      text: "TAKE THEM TO THE FLOOR\nABOVE THEIR HEAD",
+    },
+  ],
   name: "Bellhop",
   plugin: |app| {
     app.add_plugins(Bellhop);

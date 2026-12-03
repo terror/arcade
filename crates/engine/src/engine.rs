@@ -25,6 +25,7 @@ impl Plugin for Engine {
       .insert_resource(self.0)
       .insert_resource(Rng::new(1))
       .insert_resource(Save::open(self.0.slug))
+      .init_resource::<Coach>()
       .init_resource::<Controls>()
       .init_resource::<Outcome>()
       .init_resource::<Shake>()
@@ -33,7 +34,11 @@ impl Plugin for Engine {
       .add_systems(Startup, (Screen::setup, Overlay::setup))
       .add_systems(
         PreUpdate,
-        (Controls::read, Controls::repeat)
+        (
+          Controls::read,
+          Controls::repeat,
+          Coach::guide.run_if(in_state(Phase::Playing)),
+        )
           .chain()
           .after(InputSystems),
       )
@@ -43,6 +48,9 @@ impl Plugin for Engine {
           Animation::tick,
           Blink::tick,
           Canvas::paint,
+          Coach::draw.run_if(
+            resource_changed::<Coach>.or_eager(resource_changed::<Save>),
+          ),
           (
             Readout::sync.run_if(resource_changed::<Status>),
             Label::render,
@@ -64,6 +72,7 @@ impl Plugin for Engine {
           .run_if(in_state(Phase::Playing)),
       )
       .add_systems(OnEnter(Phase::Over), (Save::record, Overlay::over).chain())
+      .add_systems(OnEnter(Phase::Playing), Coach::open)
       .add_systems(OnEnter(Phase::Title), Overlay::title);
 
     #[cfg(target_arch = "wasm32")]

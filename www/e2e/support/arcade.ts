@@ -4,10 +4,21 @@ import { Cabinet } from './cabinet';
 
 export { catalog } from './catalog';
 
-export const test = base.extend<{ cabinet: Cabinet; slug: string }>({
-  cabinet: async ({ page, slug }, provide) => {
+export const test = base.extend<{
+  cabinet: Cabinet;
+  slug: string;
+  tutored: boolean;
+}>({
+  cabinet: async ({ page, slug, tutored }, provide) => {
     if (!slug) {
       throw new Error("no game selected: add `test.use({ slug: 'foo' })`");
+    }
+
+    if (tutored) {
+      await page.addInitScript(
+        (key) => localStorage.setItem(key, '99'),
+        `arcade.${slug}.lesson`
+      );
     }
 
     const cabinet = new Cabinet(page);
@@ -19,6 +30,7 @@ export const test = base.extend<{ cabinet: Cabinet; slug: string }>({
     expect(cabinet.errors).toEqual([]);
   },
   slug: ['', { option: true }],
+  tutored: [true, { option: true }],
 });
 
 export { Cabinet, expect };

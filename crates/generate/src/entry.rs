@@ -5,6 +5,7 @@ pub(crate) struct Entry {
   controls: Vec<Control>,
   cover: String,
   description: &'static str,
+  lessons: Vec<Step>,
   name: &'static str,
   slug: &'static str,
 }
@@ -19,6 +20,14 @@ impl From<&Game> for Entry {
         .collect(),
       cover: format!("/covers/{}.png", game.slug),
       description: game.description,
+      lessons: game
+        .lessons
+        .iter()
+        .map(|lesson| Step {
+          goal: lesson.goal.key(),
+          text: lesson.text,
+        })
+        .collect(),
       name: game.name,
       slug: game.slug,
     }

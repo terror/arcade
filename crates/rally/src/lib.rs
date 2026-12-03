@@ -8,8 +8,8 @@ use {
     shape::{Aabb2d, IntersectsVolume},
   },
   engine::{
-    Art, Bitmap, Controls, Game, Ink, Label, Outcome, Phase, Result, Rng,
-    Screen, Status,
+    Art, Bitmap, Controls, Game, Goal, Ink, Label, Lesson, Outcome, Phase,
+    Result, Rng, Screen, Status,
   },
 };
 
@@ -26,6 +26,16 @@ pub const GAME: Game = Game {
   controls: &[("W / S", "Move"), ("Space", "Start"), ("Esc", "Pause")],
   cover: Court::cover,
   description: "Keep the ball in play and outlast the machine. First to seven takes the match.",
+  lessons: &[
+    Lesson {
+      goal: Goal::Wait(4.0),
+      text: "MOVE YOUR PADDLE\nWITH W AND S",
+    },
+    Lesson {
+      goal: Goal::Above("player", 0),
+      text: "GET THE BALL PAST THE\nMACHINE. FIRST TO SEVEN",
+    },
+  ],
   name: "Rally",
   plugin: |app| {
     app.add_plugins(Rally);
