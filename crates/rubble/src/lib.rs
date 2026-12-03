@@ -8,7 +8,7 @@ use {
     shape::{Aabb2d, IntersectsVolume},
   },
   engine::{
-    Art, Bitmap, Controls, Game, Ink, Label, Outcome, Phase, Result, Rng,
+    Art, Bitmap, Controls, Game, Ink, Outcome, Phase, Readout, Result, Rng,
     Screen, Status,
   },
   std::collections::HashMap,

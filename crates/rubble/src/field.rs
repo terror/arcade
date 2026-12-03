@@ -42,14 +42,13 @@ impl Field {
       Transform::from_xyz(0.0, Paddle::Y.into(), 2.0),
     ));
 
-    for (hud, ink, x, y) in [
-      (Hud::Score, Ink::Bone, Self::SCORE, Screen::BAND),
-      (Hud::Level, Ink::Mist, -Self::SCORE, Screen::BAND),
-      (Hud::Lives, Ink::Slate, 0, -Screen::BAND),
+    for (title, key, width, ink, x, y) in [
+      ("SCORE", "score", 5, Ink::Bone, Self::SCORE, Screen::BAND),
+      ("LEVEL", "level", 2, Ink::Mist, -Self::SCORE, Screen::BAND),
+      ("BALLS", "lives", 1, Ink::Slate, 0, -Screen::BAND),
     ] {
       commands.spawn((
-        hud,
-        Label::new(hud.text(progress), ink, 1),
+        Readout::bundle(title, key, width, ink),
         Transform::from_xyz(x.into(), y.into(), 1.0),
       ));
     }

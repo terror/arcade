@@ -80,20 +80,17 @@ impl Board {
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
   ) {
-    let round = Round::default();
-
     commands.insert_resource(Skin::new(&mut images));
 
     commands.spawn(Self::bitmap().sprite(&mut images));
 
-    for (hud, ink, x) in [
-      (Hud::Score, Ink::Bone, -Self::HUD),
-      (Hud::Level, Ink::Mist, Self::HUD),
+    for (title, key, width, ink, x, y) in [
+      ("SCORE", "score", 5, Ink::Bone, -Self::HUD, Screen::BAND),
+      ("LEVEL", "level", 2, Ink::Mist, Self::HUD, Screen::BAND),
     ] {
       commands.spawn((
-        hud,
-        Label::new(hud.text(round), ink, 1),
-        Transform::from_xyz(x.into(), Screen::BAND.into(), 1.0),
+        Readout::bundle(title, key, width, ink),
+        Transform::from_xyz(x.into(), y.into(), 1.0),
       ));
     }
 

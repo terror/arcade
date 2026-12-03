@@ -55,8 +55,6 @@ impl Sky {
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
   ) -> Result<(), BevyError> {
-    let progress = Progress::default();
-
     let skin = Skin::new(&mut images)?;
 
     commands.spawn(Self::bitmap().sprite(&mut images));
@@ -67,14 +65,13 @@ impl Sky {
       Transform::from_xyz(0.0, Ship::Y.into(), 2.0),
     ));
 
-    for (hud, ink, x, y) in [
-      (Hud::Score, Ink::Bone, -Self::HUD, Screen::BAND),
-      (Hud::Wave, Ink::Mist, Self::HUD, Screen::BAND),
-      (Hud::Lives, Ink::Slate, 0, -Screen::BAND),
+    for (title, key, width, ink, x, y) in [
+      ("SCORE", "score", 5, Ink::Bone, -Self::HUD, Screen::BAND),
+      ("WAVE", "wave", 2, Ink::Mist, Self::HUD, Screen::BAND),
+      ("SHIPS", "lives", 1, Ink::Slate, 0, -Screen::BAND),
     ] {
       commands.spawn((
-        hud,
-        Label::new(hud.text(progress), ink, 1),
+        Readout::bundle(title, key, width, ink),
         Transform::from_xyz(x.into(), y.into(), 1.0),
       ));
     }

@@ -6,8 +6,8 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Controls, Game, Grid, Ink, Label, Lifetime,
-    Outcome, Phase, Result, Rng, Screen, Status,
+    Animation, Art, Bitmap, Controls, Game, Grid, Ink, Lifetime, Outcome,
+    Phase, Readout, Result, Rng, Screen, Status,
   },
 };
 
