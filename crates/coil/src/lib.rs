@@ -6,7 +6,7 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Art, Bitmap, Controls, Direction, Game, Goal, Grid, Ink, Label, Lesson,
-    Outcome, Phase, Readout, Result, Rng, Screen, Status,
+    Outcome, Phase, Readout, Result, Rng, Screen, Sound, Status,
   },
   std::{collections::VecDeque, f32::consts::FRAC_PI_2, time::Duration},
 };

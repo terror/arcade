@@ -55,10 +55,13 @@ impl Nut {
 
       if nut.velocity.length() >= pest.kind.threshold() {
         commands.entity(entity).despawn();
+        commands.spawn(Sound::Pop);
 
         Burst::spawn(&mut commands, position, pest.kind.ink(), 8);
 
         if round.squash(pest.kind) {
+          commands.spawn(Sound::Chime);
+
           commands.spawn((
             Label::new(Self::GROWTH, Ink::Gold, 1),
             Lifetime::new(1.5),
@@ -154,7 +157,7 @@ mod tests {
     fn case(
       speed: f32,
       squashed: u32,
-      expected: (Vec2, Option<Vec2>, Round, usize),
+      expected: (Vec2, Option<Vec2>, Round, usize, &[Sound]),
     ) {
       let mut world = World::new();
 
@@ -184,12 +187,19 @@ mod tests {
         .iter(&world)
         .count();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.get::<Nut>(nut).unwrap().velocity,
           world.get::<Pest>(pest).map(|pest| pest.velocity),
           *world.resource::<Round>(),
           extras,
+          sounds.as_slice(),
         ),
         expected,
       );
@@ -203,6 +213,7 @@ mod tests {
         Some(Vec2::new(120.0, 0.0)),
         Round::default(),
         0,
+        &[],
       ),
     );
 
@@ -214,6 +225,7 @@ mod tests {
         Some(Vec2::new(120.0, 0.0)),
         Round::default(),
         0,
+        &[],
       ),
     );
 
@@ -230,6 +242,7 @@ mod tests {
           ..default()
         },
         8,
+        &[Sound::Pop],
       ),
     );
 
@@ -246,6 +259,7 @@ mod tests {
           ..default()
         },
         9,
+        &[Sound::Pop, Sound::Chime],
       ),
     );
   }

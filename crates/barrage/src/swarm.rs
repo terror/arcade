@@ -48,6 +48,8 @@ impl Swarm {
       commands.entity(bomb).despawn();
     }
 
+    commands.spawn(Sound::Fanfare);
+
     Self::spawn(&mut commands, &skin);
   }
 
@@ -84,6 +86,8 @@ impl Swarm {
           (bomber - Vec2::Y * Drone::SIZE.y).extend(2.0),
         ),
       ));
+
+      commands.spawn(Sound::Slide);
     }
   }
 
@@ -181,7 +185,7 @@ mod tests {
   #[test]
   fn advance() {
     #[track_caller]
-    fn case(drones: usize, expected: (u8, usize, usize, f32)) {
+    fn case(drones: usize, expected: (u8, usize, usize, f32, Vec<Sound>)) {
       let mut world = world(0);
 
       world.spawn(Bomb);
@@ -198,19 +202,24 @@ mod tests {
           world.query::<&Drone>().iter(&world).count(),
           world.query::<&Bomb>().iter(&world).count(),
           world.resource::<Swarm>().fuse.duration().as_secs_f32(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
         ),
         expected,
       );
     }
 
-    case(1, (1, 1, 1, 1.1));
-    case(0, (2, 32, 0, 1.02));
+    case(1, (1, 1, 1, 1.1, Vec::new()));
+    case(0, (2, 32, 0, 1.02, vec![Sound::Fanfare]));
   }
 
   #[test]
   fn bomb() {
     #[track_caller]
-    fn case(elapsed: u64, expected: &[Vec3]) {
+    fn case(elapsed: u64, expected: (Vec<Vec3>, Vec<Sound>)) {
       let mut world = world(elapsed);
 
       world.spawn((Ship, Transform::from_xyz(20.0, -90.0, 2.0)));
@@ -223,17 +232,24 @@ mod tests {
       world.run_system_once(Swarm::bomb).unwrap();
 
       assert_eq!(
-        world
-          .query_filtered::<&Transform, With<Bomb>>()
-          .iter(&world)
-          .map(|transform| transform.translation)
-          .collect::<Vec<Vec3>>(),
+        (
+          world
+            .query_filtered::<&Transform, With<Bomb>>()
+            .iter(&world)
+            .map(|transform| transform.translation)
+            .collect::<Vec<Vec3>>(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
+        ),
         expected,
       );
     }
 
-    case(1000, &[]);
-    case(1200, &[Vec3::new(26.0, 26.0, 2.0)]);
+    case(1000, (Vec::new(), Vec::new()));
+    case(1200, (vec![Vec3::new(26.0, 26.0, 2.0)], vec![Sound::Slide]));
   }
 
   #[test]

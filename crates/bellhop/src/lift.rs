@@ -92,6 +92,7 @@ impl Lift {
       tally.delivered += 1;
       tally.score += guest.alight(&mut commands, entity, transform.translation);
       lift.busy = Self::ALIGHT;
+      commands.spawn(Sound::Coin);
       return;
     }
 
@@ -133,6 +134,8 @@ impl Lift {
       .max(Self::BOARD);
 
       lift.gummed |= guest.kind == Kind::Slime;
+
+      commands.spawn(Sound::Chime);
     }
   }
 
@@ -159,6 +162,8 @@ impl Lift {
         Ink::Lime,
         Self::SQUELCH,
       );
+
+      commands.spawn(Sound::Pop);
     } else if controls.tap {
       lift.express = true;
 
@@ -167,10 +172,19 @@ impl Lift {
       } else {
         Hotel::FLOORS
       };
-    } else if turn == Some(Direction::Up) {
-      lift.goal = (lift.goal + 1).min(Hotel::FLOORS);
+
+      commands.spawn(Sound::Jump);
     } else {
-      lift.goal = lift.goal.saturating_sub(1).max(1);
+      let goal = if turn == Some(Direction::Up) {
+        (lift.goal + 1).min(Hotel::FLOORS)
+      } else {
+        lift.goal.saturating_sub(1).max(1)
+      };
+
+      if goal != lift.goal {
+        lift.goal = goal;
+        commands.spawn(Sound::Blip);
+      }
     }
   }
 
@@ -291,7 +305,7 @@ mod tests {
     fn case(
       lift: Lift,
       guests: &[(Kind, u8, Place, f32)],
-      expected: (f32, bool, Vec<Option<Place>>, Tally),
+      expected: (f32, bool, Vec<Option<Place>>, Tally, &[Sound]),
     ) {
       let mut world = World::new();
 
@@ -318,6 +332,12 @@ mod tests {
 
       world.run_system_once(Lift::serve).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let lift = world.resource::<Lift>();
 
       assert_eq!(
@@ -329,6 +349,7 @@ mod tests {
             .map(|guest| world.get::<Guest>(guest).map(|guest| guest.place))
             .collect::<Vec<Option<Place>>>(),
           *world.resource::<Tally>(),
+          sounds.as_slice(),
         ),
         expected,
       );
@@ -348,7 +369,7 @@ mod tests {
         ..parked(4)
       },
       &[waiting],
-      (0.0, false, vec![Some(Place::Landing(4))], tally(0, 0)),
+      (0.0, false, vec![Some(Place::Landing(4))], tally(0, 0), &[]),
     );
 
     case(
@@ -357,7 +378,7 @@ mod tests {
         ..parked(4)
       },
       &[waiting],
-      (0.1, false, vec![Some(Place::Landing(4))], tally(0, 0)),
+      (0.1, false, vec![Some(Place::Landing(4))], tally(0, 0), &[]),
     );
 
     case(
@@ -366,13 +387,19 @@ mod tests {
         ..parked(4)
       },
       &[waiting],
-      (0.0, false, vec![Some(Place::Landing(4))], tally(0, 0)),
+      (0.0, false, vec![Some(Place::Landing(4))], tally(0, 0), &[]),
     );
 
     case(
       parked(4),
       &[waiting],
-      (0.4, false, vec![Some(Place::Car(0))], tally(0, 0)),
+      (
+        0.4,
+        false,
+        vec![Some(Place::Car(0))],
+        tally(0, 0),
+        &[Sound::Chime],
+      ),
     );
 
     case(
@@ -391,6 +418,7 @@ mod tests {
           Some(Place::Car(0)),
         ],
         tally(0, 0),
+        &[Sound::Chime],
       ),
     );
 
@@ -406,6 +434,7 @@ mod tests {
         false,
         vec![None, Some(Place::Car(1)), Some(Place::Landing(4))],
         tally(1, 20),
+        &[Sound::Coin],
       ),
     );
 
@@ -427,13 +456,20 @@ mod tests {
           Some(Place::Car(0)),
         ],
         tally(0, 0),
+        &[Sound::Chime],
       ),
     );
 
     case(
       parked(4),
       &[(Kind::Giant, 1, Place::Landing(4), -36.0)],
-      (0.4, false, vec![Some(Place::Car(1))], tally(0, 0)),
+      (
+        0.4,
+        false,
+        vec![Some(Place::Car(1))],
+        tally(0, 0),
+        &[Sound::Chime],
+      ),
     );
 
     case(
@@ -454,6 +490,7 @@ mod tests {
           Some(Place::Landing(4)),
         ],
         tally(0, 0),
+        &[],
       ),
     );
   }
@@ -465,7 +502,7 @@ mod tests {
       controls: Controls,
       paused: bool,
       lift: Lift,
-      expected: (u8, bool, bool, usize),
+      expected: (u8, bool, bool, usize, &[Sound]),
     ) {
       let mut world = World::new();
 
@@ -481,6 +518,12 @@ mod tests {
 
       world.run_system_once(Lift::steer).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let lift = world.resource::<Lift>();
 
       assert_eq!(
@@ -489,6 +532,7 @@ mod tests {
           lift.express,
           lift.gummed,
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
@@ -504,30 +548,57 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), false, parked(3), (3, false, false, 0));
-    case(turn(Direction::Up), false, parked(3), (4, false, false, 0));
+    case(
+      Controls::default(),
+      false,
+      parked(3),
+      (3, false, false, 0, &[]),
+    );
+
+    case(
+      turn(Direction::Up),
+      false,
+      parked(3),
+      (4, false, false, 0, &[Sound::Blip]),
+    );
+
     case(
       turn(Direction::Down),
       false,
       parked(3),
-      (2, false, false, 0),
+      (2, false, false, 0, &[Sound::Blip]),
     );
+
     case(
       turn(Direction::Left),
       false,
       parked(3),
-      (3, false, false, 0),
+      (3, false, false, 0, &[]),
     );
-    case(turn(Direction::Up), false, parked(6), (6, false, false, 0));
+
+    case(
+      turn(Direction::Up),
+      false,
+      parked(6),
+      (6, false, false, 0, &[]),
+    );
+
     case(
       turn(Direction::Down),
       false,
       parked(1),
-      (1, false, false, 0),
+      (1, false, false, 0, &[]),
     );
-    case(turn(Direction::Up), true, parked(3), (3, false, false, 0));
-    case(tap(), false, parked(3), (6, true, false, 0));
-    case(tap(), false, parked(4), (1, true, false, 0));
+
+    case(
+      turn(Direction::Up),
+      true,
+      parked(3),
+      (3, false, false, 0, &[]),
+    );
+
+    case(tap(), false, parked(3), (6, true, false, 0, &[Sound::Jump]));
+    case(tap(), false, parked(4), (1, true, false, 0, &[Sound::Jump]));
 
     case(
       turn(Direction::Down),
@@ -536,7 +607,7 @@ mod tests {
         express: true,
         ..parked(3)
       },
-      (3, true, false, 0),
+      (3, true, false, 0, &[]),
     );
 
     case(
@@ -546,7 +617,7 @@ mod tests {
         gummed: true,
         ..parked(3)
       },
-      (3, false, false, 8),
+      (3, false, false, 8, &[Sound::Pop]),
     );
   }
 

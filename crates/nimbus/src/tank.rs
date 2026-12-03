@@ -3,6 +3,7 @@ use super::*;
 #[derive(Debug, Resource)]
 pub(crate) struct Tank {
   pub(crate) drops: usize,
+  pub(crate) flowing: bool,
   pub(crate) pulse: Timer,
   pub(crate) still: bool,
   pub(crate) water: f32,
@@ -39,6 +40,7 @@ impl Tank {
       tank.water =
         (tank.water + Self::REFILL * time.delta_secs()).min(Self::CAPACITY);
     } else if !tank.raining(x) {
+      tank.flowing = false;
       tank.pulse.reset();
       return;
     }
@@ -50,6 +52,12 @@ impl Tank {
     let offset = Self::OFFSETS[tank.drops % Self::OFFSETS.len()];
 
     tank.drops += 1;
+
+    if !tank.flowing {
+      tank.flowing = true;
+
+      commands.spawn(if drinking { Sound::Chime } else { Sound::Slide });
+    }
 
     if drinking {
       commands.spawn((
@@ -81,6 +89,7 @@ impl Default for Tank {
   fn default() -> Self {
     Self {
       drops: 0,
+      flowing: false,
       pulse: Timer::from_seconds(Self::PERIOD, TimerMode::Repeating),
       still: false,
       water: Self::CAPACITY,
@@ -96,10 +105,11 @@ mod tests {
   fn pour() {
     #[track_caller]
     fn case(
+      flowing: bool,
       still: bool,
       water: f32,
       x: f32,
-      expected: (f32, Vec<Vec3>, Vec<Vec3>),
+      expected: (f32, Vec<Vec3>, Vec<Vec3>, Vec<Sound>),
     ) {
       let mut world = World::new();
 
@@ -109,6 +119,7 @@ mod tests {
       world.insert_resource(time);
 
       world.insert_resource(Tank {
+        flowing,
         still,
         water,
         ..default()
@@ -130,25 +141,54 @@ mod tests {
         .map(|transform| transform.translation)
         .collect::<Vec<Vec3>>();
 
-      assert_eq!((world.resource::<Tank>().water, droplets, sips), expected);
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
+      assert_eq!(
+        (world.resource::<Tank>().water, droplets, sips, sounds),
+        expected,
+      );
     }
 
-    case(false, 100.0, 0.0, (100.0, vec![], vec![]));
-    case(true, 1.0, 0.0, (1.0, vec![], vec![]));
-    case(true, 100.0, -140.0, (100.0, vec![], vec![]));
+    case(false, false, 100.0, 0.0, (100.0, vec![], vec![], vec![]));
+    case(false, true, 1.0, 0.0, (1.0, vec![], vec![], vec![]));
+    case(false, true, 100.0, -140.0, (100.0, vec![], vec![], vec![]));
 
     case(
+      false,
       true,
       100.0,
       10.0,
-      (98.75, vec![Vec3::new(2.0, 54.0, 3.0)], vec![]),
+      (
+        98.75,
+        vec![Vec3::new(2.0, 54.0, 3.0)],
+        vec![],
+        vec![Sound::Slide],
+      ),
     );
 
     case(
       true,
+      true,
+      100.0,
+      10.0,
+      (98.75, vec![Vec3::new(2.0, 54.0, 3.0)], vec![], vec![]),
+    );
+
+    case(
+      false,
+      true,
       50.0,
       -140.0,
-      (55.0, vec![], vec![Vec3::new(-150.0, -70.0, 3.0)]),
+      (
+        55.0,
+        vec![],
+        vec![Vec3::new(-150.0, -70.0, 3.0)],
+        vec![Sound::Chime],
+      ),
     );
   }
 }

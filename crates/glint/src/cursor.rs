@@ -27,7 +27,9 @@ impl Cursor {
 
     let cell = House::GRID.steer(cursor.0, &controls);
 
-    cursor.set_if_neq(Self(cell));
+    if cursor.set_if_neq(Self(cell)) {
+      commands.spawn(Sound::Blip);
+    }
 
     if controls.tap && mirrors.flip(cell) {
       Burst::spawn(
@@ -36,6 +38,8 @@ impl Cursor {
         Ink::Aqua,
         4,
       );
+
+      commands.spawn(Sound::Zap);
     }
   }
 }
@@ -71,7 +75,12 @@ mod tests {
   #[test]
   fn steer() {
     #[track_caller]
-    fn case(controls: Controls, paused: bool, expected: ((i16, i16), usize)) {
+    fn case(
+      controls: Controls,
+      paused: bool,
+      expected: ((i16, i16), usize),
+      cues: &[Sound],
+    ) {
       let mut world = World::new();
 
       let mut time = Time::<Virtual>::default();
@@ -86,6 +95,15 @@ mod tests {
       world.init_resource::<Mirrors>();
 
       world.run_system_once(Cursor::steer).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let cursor = world.resource::<Cursor>().0;
 
@@ -103,9 +121,9 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), false, ((0, 4), 19));
-    case(tap(), false, ((0, 4), 13));
-    case(tap(), true, ((0, 4), 19));
+    case(Controls::default(), false, ((0, 4), 19), &[]);
+    case(tap(), false, ((0, 4), 13), &[Sound::Zap]);
+    case(tap(), true, ((0, 4), 19), &[]);
 
     case(
       Controls {
@@ -114,6 +132,7 @@ mod tests {
       },
       false,
       ((1, 4), 19),
+      &[Sound::Blip],
     );
 
     case(
@@ -123,6 +142,7 @@ mod tests {
       },
       false,
       ((0, 7), 19),
+      &[Sound::Blip],
     );
   }
 }

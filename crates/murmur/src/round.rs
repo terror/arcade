@@ -45,9 +45,16 @@ impl Round {
     flock: Query<(), With<Starling>>,
     time: Res<Time>,
     mut clock: ResMut<Clock>,
+    mut commands: Commands,
     mut round: ResMut<Round>,
   ) {
+    let stage = round.stage();
+
     round.elapsed += time.delta();
+
+    if round.stage() != stage {
+      commands.spawn(Sound::Fanfare);
+    }
 
     if clock.second.tick(time.delta()).just_finished() {
       round.score = round.score.saturating_add(
@@ -107,7 +114,7 @@ mod tests {
   #[test]
   fn tick() {
     #[track_caller]
-    fn case(elapsed: u64, expected: (u64, u32)) {
+    fn case(spent: u64, elapsed: u64, expected: (u64, u32), cues: &[Sound]) {
       let mut world = World::new();
 
       let mut time = Time::<()>::default();
@@ -115,18 +122,33 @@ mod tests {
 
       world.insert_resource(time);
       world.init_resource::<Clock>();
-      world.init_resource::<Round>();
+
+      world.insert_resource(Round {
+        elapsed: Duration::from_secs(spent),
+        ..default()
+      });
+
       world.spawn(Starling);
       world.spawn(Starling);
 
       world.run_system_once(Round::tick).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let round = world.resource::<Round>();
 
       assert_eq!((round.remaining(), round.score), expected);
     }
 
-    case(500, (150, 0));
-    case(1000, (149, 2));
+    case(0, 500, (150, 0), &[]);
+    case(0, 1000, (149, 2), &[]);
+    case(49, 1000, (100, 2), &[Sound::Fanfare]);
   }
 }

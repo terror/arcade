@@ -98,6 +98,7 @@ impl Shuttle {
 
     if let Some((entity, shuttle)) = caught {
       commands.entity(entity).despawn();
+      commands.spawn(Sound::Coin);
       scarf.weave(shuttle.lane.ink);
       tally.weave();
 
@@ -205,7 +206,7 @@ mod tests {
       turn: Option<Direction>,
       beat: f32,
       paused: bool,
-      expected: (u32, u32, u8, &[Ink], usize, usize),
+      expected: (u32, u32, u8, &[Ink], usize, usize, &[Sound]),
     ) {
       let mut world = world(beat);
 
@@ -227,6 +228,12 @@ mod tests {
 
       let sparks = world.query::<&Lifetime>().iter(&world).count();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           tally.rows,
@@ -235,27 +242,33 @@ mod tests {
           world.resource::<Scarf>().0.as_slice(),
           shuttles,
           sparks,
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(None, 3.0, false, (0, 0, 0, &[], 3, 0));
-    case(Some(Direction::Left), 3.0, true, (0, 0, 0, &[], 3, 0));
+    case(None, 3.0, false, (0, 0, 0, &[], 3, 0, &[]));
+    case(Some(Direction::Left), 3.0, true, (0, 0, 0, &[], 3, 0, &[]));
     case(
       Some(Direction::Left),
       3.0,
       false,
-      (1, 10, 0, &[Ink::Cherry], 2, 8),
+      (1, 10, 0, &[Ink::Cherry], 2, 8, &[Sound::Coin]),
     );
     case(
       Some(Direction::Left),
       3.7,
       false,
-      (1, 10, 0, &[Ink::Aqua], 2, 8),
+      (1, 10, 0, &[Ink::Aqua], 2, 8, &[Sound::Coin]),
     );
-    case(Some(Direction::Right), 3.0, false, (0, 0, 1, &[], 3, 0));
-    case(Some(Direction::Up), 3.0, false, (0, 0, 1, &[], 3, 0));
-    case(Some(Direction::Left), 1.0, false, (0, 0, 1, &[], 3, 0));
+    case(
+      Some(Direction::Right),
+      3.0,
+      false,
+      (0, 0, 1, &[], 3, 0, &[]),
+    );
+    case(Some(Direction::Up), 3.0, false, (0, 0, 1, &[], 3, 0, &[]));
+    case(Some(Direction::Left), 1.0, false, (0, 0, 1, &[], 3, 0, &[]));
   }
 }

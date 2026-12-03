@@ -56,7 +56,9 @@ impl Round {
       Transient,
     ));
 
-    if !round.passed() {
+    if round.passed() {
+      commands.spawn(Sound::Fanfare);
+    } else {
       outcome.0 = "FIZZLE".into();
       next.set(Phase::Over);
     }
@@ -108,7 +110,7 @@ mod tests {
     fn case(
       fired: usize,
       quota: u16,
-      expected: (Option<u16>, u32, &str, bool, usize),
+      expected: (Option<u16>, u32, &str, bool, usize, &[Sound]),
     ) {
       let mut world = World::new();
 
@@ -134,6 +136,12 @@ mod tests {
 
       let popups = world.query::<&Transient>().iter(&world).count();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let round = *world.resource::<Round>();
 
       assert_eq!(
@@ -146,13 +154,14 @@ mod tests {
             NextState::Pending(Phase::Over),
           ),
           popups,
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(2, 3, (None, 1, "", false, 0));
-    case(3, 3, (Some(3), 10, "", false, 1));
-    case(3, 4, (Some(3), 10, "FIZZLE", true, 1));
+    case(2, 3, (None, 1, "", false, 0, &[]));
+    case(3, 3, (Some(3), 10, "", false, 1, &[Sound::Fanfare]));
+    case(3, 4, (Some(3), 10, "FIZZLE", true, 1, &[]));
   }
 }

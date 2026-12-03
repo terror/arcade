@@ -102,6 +102,8 @@ impl Shears {
 
     hedge.clip(&cells);
     round.snips += u32::try_from(cells.len()).unwrap_or_default();
+
+    commands.spawn(Sound::Pop);
   }
 
   pub(crate) fn steer(
@@ -233,7 +235,7 @@ mod tests {
       armed: bool,
       held: bool,
       position: (f32, f32),
-      expected: (usize, usize, u32, usize),
+      expected: (usize, usize, u32, usize, &[Sound]),
     ) {
       let (mut world, shears) = world(armed, Controls { held, ..default() });
 
@@ -247,6 +249,12 @@ mod tests {
 
       world.run_system_once(Shears::snip).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let hedge = world.resource::<Hedge>();
 
       assert_eq!(
@@ -255,17 +263,18 @@ mod tests {
           hedge.leaves.len(),
           world.resource::<Round>().snips,
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(false, true, (-45.0, 39.0), (1, 224, 0, 0));
-    case(true, false, (-45.0, 39.0), (1, 224, 0, 0));
-    case(true, true, (-45.0, 39.0), (1, 223, 1, 3));
-    case(true, true, (-42.0, 36.0), (1, 220, 4, 12));
-    case(true, true, (-33.0, -27.0), (0, 223, 1, 3));
-    case(true, true, (-100.0, 0.0), (1, 224, 0, 0));
+    case(false, true, (-45.0, 39.0), (1, 224, 0, 0, &[]));
+    case(true, false, (-45.0, 39.0), (1, 224, 0, 0, &[]));
+    case(true, true, (-45.0, 39.0), (1, 223, 1, 3, &[Sound::Pop]));
+    case(true, true, (-42.0, 36.0), (1, 220, 4, 12, &[Sound::Pop]));
+    case(true, true, (-33.0, -27.0), (0, 223, 1, 3, &[Sound::Pop]));
+    case(true, true, (-100.0, 0.0), (1, 224, 0, 0, &[]));
   }
 
   #[test]

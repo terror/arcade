@@ -33,6 +33,8 @@ impl Knot {
     knot.shut(warp.beat, &mut rng);
     tally.untie();
 
+    commands.spawn(Sound::Chime);
+
     Burst::spawn(&mut commands, Bench::CENTER, Ink::Gold, Self::SPARKS);
   }
 
@@ -97,7 +99,7 @@ mod tests {
       tap: bool,
       paused: bool,
       open: bool,
-      expected: (bool, u32, u8, usize),
+      expected: (bool, u32, u8, usize, &[Sound]),
     ) {
       let (mut world, knot) = world(
         Knot { open, turn: 41.0 },
@@ -117,21 +119,28 @@ mod tests {
 
       let tally = *world.resource::<Tally>();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.get::<Knot>(knot).unwrap().open,
           tally.score,
           tally.tangles,
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(false, false, true, (true, 0, 2, 0));
-    case(true, true, true, (true, 0, 2, 0));
-    case(true, false, false, (false, 0, 2, 0));
-    case(true, false, true, (false, 50, 1, 12));
+    case(false, false, true, (true, 0, 2, 0, &[]));
+    case(true, true, true, (true, 0, 2, 0, &[]));
+    case(true, false, false, (false, 0, 2, 0, &[]));
+    case(true, false, true, (false, 50, 1, 12, &[Sound::Chime]));
   }
 
   #[test]

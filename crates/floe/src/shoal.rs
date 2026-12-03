@@ -46,6 +46,7 @@ impl Shoal {
       penguin.combo = combo;
 
       commands.entity(entity).despawn();
+      commands.spawn(Sound::Coin);
 
       commands.spawn((
         Body {
@@ -154,7 +155,7 @@ mod tests {
     fn case(
       x: f32,
       penguin: Penguin,
-      expected: (usize, Round, u32, Vec<String>),
+      expected: (usize, Round, u32, Vec<String>, Vec<Sound>),
     ) {
       let mut world = World::new();
 
@@ -177,6 +178,11 @@ mod tests {
             .iter(&world)
             .map(|label| label.text.clone())
             .collect::<Vec<String>>(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
         ),
         expected,
       );
@@ -197,7 +203,11 @@ mod tests {
       ..default()
     };
 
-    case(39.0, Penguin::default(), (2, Round::default(), 0, vec![]));
+    case(
+      39.0,
+      Penguin::default(),
+      (2, Round::default(), 0, vec![], vec![]),
+    );
 
     case(
       41.0,
@@ -205,16 +215,28 @@ mod tests {
         combo: 1,
         ..default()
       },
-      (1, Round { fish: 1, score: 10 }, 0, vec!["+10".into()]),
+      (
+        1,
+        Round { fish: 1, score: 10 },
+        0,
+        vec!["+10".into()],
+        vec![Sound::Coin],
+      ),
     );
 
     case(
       50.0,
       sliding(),
-      (1, Round { fish: 1, score: 30 }, 2, vec!["+30".into()]),
+      (
+        1,
+        Round { fish: 1, score: 30 },
+        2,
+        vec!["+30".into()],
+        vec![Sound::Coin],
+      ),
     );
 
-    case(48.0, sunk, (2, Round::default(), 0, vec![]));
+    case(48.0, sunk, (2, Round::default(), 0, vec![], vec![]));
   }
 
   #[test]

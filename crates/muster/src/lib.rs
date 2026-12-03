@@ -7,7 +7,8 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Game, Goal, Ink, Label, Lesson,
-    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Status,
+    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound,
+    Status,
   },
   std::{f32::consts::TAU, iter, time::Duration},
 };

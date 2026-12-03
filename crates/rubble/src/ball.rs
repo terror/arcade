@@ -45,6 +45,7 @@ impl Ball {
     ball: Single<(&mut Ball, &mut Transform)>,
     paddle: Single<&Transform, (With<Paddle>, Without<Ball>)>,
     time: Res<Time>,
+    mut commands: Commands,
     mut progress: ResMut<Progress>,
     mut rng: ResMut<Rng>,
     mut serve: ResMut<Serve>,
@@ -56,6 +57,7 @@ impl Ball {
     if !serve.0.is_finished() {
       if serve.0.tick(time.delta()).just_finished() {
         ball.velocity = Self::launch(rng.roll(), progress.level);
+        commands.spawn(Sound::Jump);
       }
 
       transform.translation =
@@ -74,6 +76,7 @@ impl Ball {
     if position.x.abs() > side {
       ball.velocity.x = -position.x.signum() * ball.velocity.x.abs();
       position.x = position.x.signum() * (2.0 * side - position.x.abs());
+      commands.spawn(Sound::Bounce);
     }
 
     let top = Screen::EDGE - half.y;
@@ -81,6 +84,7 @@ impl Ball {
     if position.y > top {
       ball.velocity.y = -ball.velocity.y.abs();
       position.y = 2.0 * top - position.y;
+      commands.spawn(Sound::Bounce);
     }
 
     if Aabb2d::new(position, half)
@@ -93,6 +97,7 @@ impl Ball {
       );
 
       position.y = Self::rest(paddle.x).y;
+      commands.spawn(Sound::Bounce);
     }
 
     if position.y < -top {
@@ -100,6 +105,7 @@ impl Ball {
       *serve = Serve::default();
       ball.velocity = Vec2::ZERO;
       position = Self::rest(paddle.x);
+      commands.spawn(Sound::Hurt);
     }
 
     transform.translation = position.extend(transform.translation.z);
@@ -152,7 +158,11 @@ mod tests {
   #[test]
   fn travel() {
     #[track_caller]
-    fn case(position: Vec2, velocity: Vec2, expected: (Vec2, Vec2, Progress)) {
+    fn case(
+      position: Vec2,
+      velocity: Vec2,
+      expected: (Vec2, Vec2, Progress, Vec<Sound>),
+    ) {
       let mut world = world(100, 1000);
 
       let ball = world
@@ -164,11 +174,18 @@ mod tests {
 
       world.run_system_once(Ball::travel).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.get::<Transform>(ball).unwrap().translation.xy(),
           world.get::<Ball>(ball).unwrap().velocity,
           *world.resource::<Progress>(),
+          sounds,
         ),
         expected,
       );
@@ -181,6 +198,7 @@ mod tests {
         Vec2::new(1.0, 2.0),
         Vec2::new(10.0, 20.0),
         Progress::default(),
+        Vec::new(),
       ),
     );
 
@@ -191,6 +209,7 @@ mod tests {
         Vec2::new(151.0, 0.0),
         Vec2::new(-50.0, 0.0),
         Progress::default(),
+        vec![Sound::Bounce],
       ),
     );
 
@@ -201,6 +220,7 @@ mod tests {
         Vec2::new(-151.0, 0.0),
         Vec2::new(50.0, 0.0),
         Progress::default(),
+        vec![Sound::Bounce],
       ),
     );
 
@@ -211,6 +231,7 @@ mod tests {
         Vec2::new(100.0, 96.0),
         Vec2::new(0.0, -20.0),
         Progress::default(),
+        vec![Sound::Bounce],
       ),
     );
 
@@ -221,6 +242,7 @@ mod tests {
         Vec2::new(20.0, -82.0),
         Vec2::new(0.0, 103.0),
         Progress::default(),
+        vec![Sound::Bounce],
       ),
     );
 
@@ -234,6 +256,7 @@ mod tests {
           lives: 2,
           ..default()
         },
+        vec![Sound::Hurt],
       ),
     );
   }
@@ -241,23 +264,32 @@ mod tests {
   #[test]
   fn travel_waits_for_serve() {
     #[track_caller]
-    fn case(elapsed: u64, expected: Vec2) {
+    fn case(elapsed: u64, expected: (Vec2, Vec<Sound>)) {
       let mut world = world(elapsed, 0);
 
       let ball = world.spawn((Ball::default(), Transform::default())).id();
 
       world.run_system_once(Ball::travel).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.get::<Transform>(ball).unwrap().translation.xy(),
-          world.get::<Ball>(ball).unwrap().velocity,
+          (world.get::<Ball>(ball).unwrap().velocity, sounds),
         ),
         (Vec2::new(20.0, -82.0), expected),
       );
     }
 
-    case(500, Vec2::ZERO);
-    case(1000, Ball::launch(Rng::new(1).roll(), 1));
+    case(500, (Vec2::ZERO, Vec::new()));
+    case(
+      1000,
+      (Ball::launch(Rng::new(1).roll(), 1), vec![Sound::Jump]),
+    );
   }
 }

@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Game, Goal, Ink,
     Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout, Result, Rng,
-    Screen, Shake, Status,
+    Screen, Shake, Sound, Status,
   },
 };
 

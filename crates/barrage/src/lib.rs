@@ -7,7 +7,7 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Controls, Game, Goal, Grid, Ink, Lesson, Lifetime,
-    Outcome, Phase, Readout, Result, Rng, Screen, Status,
+    Outcome, Phase, Readout, Result, Rng, Screen, Sound, Status,
   },
 };
 

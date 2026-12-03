@@ -110,6 +110,7 @@ impl Garden {
     for (index, planter) in retired.into_iter().chain(planted) {
       garden.0[index] = planter;
       Burst::spawn(&mut commands, Self::rim(index), Ink::Violet, Self::SPARKS);
+      commands.spawn(Sound::Pop);
     }
   }
 
@@ -149,6 +150,8 @@ impl Garden {
             Ink::Orchid,
             Self::SPARKS,
           );
+
+          commands.spawn(Sound::Coin);
         }
         Some(Fate::Died) => {
           shake.jolt(Self::JOLT);
@@ -159,6 +162,8 @@ impl Garden {
             Ink::Slate,
             Self::SPARKS,
           );
+
+          commands.spawn(Sound::Hurt);
         }
         None => {}
       }
@@ -249,7 +254,11 @@ mod tests {
   #[test]
   fn swap() {
     #[track_caller]
-    fn case(time: f32, cacti: &[usize], expected: (&str, f32, usize)) {
+    fn case(
+      time: f32,
+      cacti: &[usize],
+      expected: (&str, f32, usize, &[Sound]),
+    ) {
       let mut world = World::new();
 
       let mut garden = Garden::default();
@@ -274,25 +283,39 @@ mod tests {
         })
         .collect::<String>();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           kinds.as_str(),
           world.resource::<Round>().swap,
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(39.0, &[], ("fffff", 40.0, 0));
-    case(40.0, &[], ("ffffc", 80.0, 8));
-    case(40.0, &[0, 4], ("cfcff", 80.0, 16));
+    case(39.0, &[], ("fffff", 40.0, 0, &[]));
+    case(40.0, &[], ("ffffc", 80.0, 8, &[Sound::Pop]));
+    case(
+      40.0,
+      &[0, 4],
+      ("cfcff", 80.0, 16, &[Sound::Pop, Sound::Pop]),
+    );
   }
 
   #[test]
   fn tend() {
     #[track_caller]
-    fn case(planters: [Planter; 2], expected: (u32, u32, f32, usize, usize)) {
+    fn case(
+      planters: [Planter; 2],
+      expected: (u32, u32, f32, usize, usize, &[Sound]),
+    ) {
       let mut world = World::new();
 
       let mut time = Time::<()>::default();
@@ -307,6 +330,12 @@ mod tests {
 
       world.run_system_once(Garden::tend).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let round = world.resource::<Round>();
 
       assert_eq!(
@@ -316,12 +345,13 @@ mod tests {
           round.time,
           world.resource::<Garden>().dead(),
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case([default(), default()], (0, 0, 0.5, 2, 0));
+    case([default(), default()], (0, 0, 0.5, 2, 0, &[]));
 
     case(
       [
@@ -331,7 +361,7 @@ mod tests {
         },
         default(),
       ],
-      (1, 60, 0.5, 2, 8),
+      (1, 60, 0.5, 2, 8, &[Sound::Coin]),
     );
 
     case(
@@ -343,9 +373,9 @@ mod tests {
         },
         default(),
       ],
-      (0, 0, 0.5, 3, 8),
+      (0, 0, 0.5, 3, 8, &[Sound::Hurt]),
     );
 
-    case([dead(), default()], (0, 0, 0.0, 3, 0));
+    case([dead(), default()], (0, 0, 0.0, 3, 0, &[]));
   }
 }

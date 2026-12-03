@@ -49,7 +49,17 @@ impl Ball {
         shake.jolt(Self::JOLT);
       }
 
+      let strikes = round.strikes;
+
       round.feed(cup.0, fed);
+
+      commands.spawn(if fed && round.strikes < strikes {
+        Sound::Chime
+      } else if fed {
+        Sound::Coin
+      } else {
+        Sound::Hurt
+      });
 
       Burst::spawn(&mut commands, cup.mouth(), crumbs, Self::CRUMBS);
 
@@ -66,6 +76,7 @@ impl Ball {
 
   pub(crate) fn roll(
     mut balls: Query<(&mut Ball, &mut Glide, &Transform)>,
+    mut commands: Commands,
     mut lattice: ResMut<Lattice>,
     mut round: ResMut<Round>,
   ) {
@@ -87,6 +98,8 @@ impl Ball {
       round.flips += u32::from(flips);
       ball.cell += I16Vec2::new(lean.shift(), 1);
       glide.target = Board::perch(ball.cell);
+
+      commands.spawn(Sound::Bounce);
     }
   }
 }
@@ -127,11 +140,24 @@ mod tests {
       cell: (i16, i16),
       ink: Ink,
       gap: f32,
+      round: Round,
       expected: (Round, usize, usize),
+      cues: &[Sound],
     ) {
       let (mut world, _) = world(cell, ink, gap);
 
+      world.insert_resource(round);
+
       world.run_system_once(Ball::land).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let counts = (
         world.query::<&Ball>().iter(&world).count(),
@@ -141,13 +167,29 @@ mod tests {
       assert_eq!((*world.resource::<Round>(), counts.0, counts.1), expected,);
     }
 
-    case((4, 3), Ink::Aqua, 0.0, (Round::default(), 1, 0));
-    case((4, 4), Ink::Aqua, 1.0, (Round::default(), 1, 0));
+    case(
+      (4, 3),
+      Ink::Aqua,
+      0.0,
+      Round::default(),
+      (Round::default(), 1, 0),
+      &[],
+    );
+
+    case(
+      (4, 4),
+      Ink::Aqua,
+      1.0,
+      Round::default(),
+      (Round::default(), 1, 0),
+      &[],
+    );
 
     case(
       (4, 4),
       Ink::Aqua,
       0.0,
+      Round::default(),
       (
         Round {
           cup: Some(2),
@@ -158,12 +200,36 @@ mod tests {
         0,
         9,
       ),
+      &[Sound::Coin],
+    );
+
+    case(
+      (4, 4),
+      Ink::Aqua,
+      0.0,
+      Round {
+        streak: 2,
+        strikes: 1,
+        ..default()
+      },
+      (
+        Round {
+          cup: Some(2),
+          score: 30,
+          streak: 3,
+          ..default()
+        },
+        0,
+        9,
+      ),
+      &[Sound::Chime],
     );
 
     case(
       (6, 4),
       Ink::Aqua,
       0.0,
+      Round::default(),
       (
         Round {
           cup: Some(3),
@@ -173,6 +239,7 @@ mod tests {
         0,
         9,
       ),
+      &[Sound::Hurt],
     );
   }
 
@@ -183,10 +250,20 @@ mod tests {
       cell: (i16, i16),
       gap: f32,
       expected: ((i16, i16), (f32, f32), u32),
+      cues: &[Sound],
     ) {
       let (mut world, ball) = world(cell, Ink::Aqua, gap);
 
       world.run_system_once(Ball::roll).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let cell = world.get::<Ball>(ball).unwrap().cell;
 
@@ -202,11 +279,11 @@ mod tests {
       );
     }
 
-    case((5, 0), 1.0, ((5, 0), (2.0, 3.0), 0));
-    case((5, 0), 0.0, ((4, 1), (-20.0, 40.0), 1));
-    case((4, 1), 0.0, ((5, 2), (0.0, 14.0), 1));
-    case((0, 1), 0.0, ((1, 2), (-80.0, 14.0), 0));
-    case((4, 3), 0.0, ((4, 4), (-20.0, -78.0), 0));
-    case((4, 4), 0.0, ((4, 4), (2.0, 3.0), 0));
+    case((5, 0), 1.0, ((5, 0), (2.0, 3.0), 0), &[]);
+    case((5, 0), 0.0, ((4, 1), (-20.0, 40.0), 1), &[Sound::Bounce]);
+    case((4, 1), 0.0, ((5, 2), (0.0, 14.0), 1), &[Sound::Bounce]);
+    case((0, 1), 0.0, ((1, 2), (-80.0, 14.0), 0), &[Sound::Bounce]);
+    case((4, 3), 0.0, ((4, 4), (-20.0, -78.0), 0), &[]);
+    case((4, 4), 0.0, ((4, 4), (2.0, 3.0), 0), &[]);
   }
 }

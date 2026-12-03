@@ -51,6 +51,8 @@ impl Level {
     progress.level = progress.level.saturating_add(1);
     *serve = Serve::default();
 
+    commands.spawn(Sound::Fanfare);
+
     Self::spawn(&mut commands, &mut images, progress.level)?;
 
     Ok(())
@@ -102,7 +104,7 @@ mod tests {
   #[test]
   fn advance() {
     #[track_caller]
-    fn case(bricks: usize, expected: (u8, usize)) {
+    fn case(bricks: usize, expected: (u8, usize, Vec<Sound>)) {
       let mut world = World::new();
 
       world.init_resource::<Assets<Image>>();
@@ -123,13 +125,18 @@ mod tests {
         (
           world.resource::<Progress>().level,
           world.query::<&Brick>().iter(&world).count(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
         ),
         expected,
       );
     }
 
-    case(1, (1, 1));
-    case(0, (2, 40));
+    case(1, (1, 1, Vec::new()));
+    case(0, (2, 40, vec![Sound::Fanfare]));
   }
 
   #[test]

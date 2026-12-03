@@ -81,6 +81,7 @@ impl Round {
   pub(crate) fn judge(
     sheep: Query<&Sheep>,
     time: Res<Time>,
+    mut commands: Commands,
     mut next: ResMut<NextState<Phase>>,
     mut outcome: ResMut<Outcome>,
     mut round: ResMut<Round>,
@@ -100,6 +101,8 @@ impl Round {
           score: round.score.saturating_add(bonus),
           ..Self::new(round.number.saturating_add(1))
         };
+
+        commands.spawn(Sound::Fanfare);
       }
 
       return;
@@ -110,6 +113,8 @@ impl Round {
     }
 
     round.fails = round.fails.saturating_add(1);
+
+    commands.spawn(Sound::Hurt);
 
     if round.fails >= Self::LIMIT {
       outcome.0 = "NIGHTFALL".into();
@@ -260,7 +265,7 @@ mod tests {
       round: Round,
       mood: Mood,
       elapsed: u64,
-      expected: ((bool, u8, u8, u32), &str, bool),
+      expected: ((bool, u8, u8, u32), &str, bool, &[Sound]),
     ) {
       let mut world = World::new();
 
@@ -280,6 +285,12 @@ mod tests {
 
       world.run_system_once(Round::judge).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let round = world.resource::<Round>();
 
       assert_eq!(
@@ -290,6 +301,7 @@ mod tests {
             world.resource::<NextState<Phase>>(),
             NextState::Pending(Phase::Over),
           ),
+          sounds.as_slice(),
         ),
         expected,
       );
@@ -310,42 +322,56 @@ mod tests {
       },
       Mood::Grazing,
       13_000,
-      ((false, 0, 4, 30), "", false),
+      ((false, 0, 4, 30), "", false, &[]),
     );
 
-    case(round(0), Mood::Grazing, 500, ((true, 0, 4, 30), "", false));
-    case(round(0), Mood::Carried, 500, ((true, 0, 4, 30), "", false));
+    case(
+      round(0),
+      Mood::Grazing,
+      500,
+      ((true, 0, 4, 30), "", false, &[]),
+    );
+
+    case(
+      round(0),
+      Mood::Carried,
+      500,
+      ((true, 0, 4, 30), "", false, &[]),
+    );
+
     case(
       round(0),
       Mood::Penned(0),
       500,
-      ((true, 0, 4, 30), "", false),
+      ((true, 0, 4, 30), "", false, &[]),
     );
+
     case(
       round(1),
       Mood::Penned(0),
       900,
-      ((false, 1, 5, 90), "", false),
+      ((false, 1, 5, 90), "", false, &[Sound::Fanfare]),
     );
+
     case(
       round(1),
       Mood::Sulking,
       13_000,
-      ((false, 2, 4, 30), "", false),
+      ((false, 2, 4, 30), "", false, &[Sound::Hurt]),
     );
 
     case(
       round(2),
       Mood::Grazing,
       13_000,
-      ((true, 3, 4, 30), "NIGHTFALL", true),
+      ((true, 3, 4, 30), "NIGHTFALL", true, &[Sound::Hurt]),
     );
 
     case(
       round(3),
       Mood::Grazing,
       13_000,
-      ((true, 3, 4, 30), "", false),
+      ((true, 3, 4, 30), "", false, &[]),
     );
   }
 

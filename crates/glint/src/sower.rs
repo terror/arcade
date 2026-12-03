@@ -119,6 +119,8 @@ impl Sower {
 
     Burst::spawn(&mut commands, position, Ink::Lime, 4);
 
+    commands.spawn(Sound::Pop);
+
     commands.spawn((
       plant,
       Plot(cell),
@@ -212,6 +214,7 @@ mod tests {
       crowd: i16,
       plants: &[(i16, i16, Kind, f32)],
       expected: (u16, f32),
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -229,6 +232,15 @@ mod tests {
       }
 
       world.run_system_once(Sower::sow).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let sprouts = world
         .query::<(&Plot, &Plant, &Sprite)>()
@@ -249,11 +261,39 @@ mod tests {
       );
     }
 
-    case(0, 400, 0, &[], (0, 0.5));
-    case(0, 500, 0, &[(3, 2, Kind::Seedling, 12.0)], (1, 4.0));
-    case(1, 500, 3, &[(4, 5, Kind::Seedling, 12.0)], (2, 4.0));
-    case(4, 500, 3, &[], (4, 0.5));
-    case(4, 500, 2, &[(9, 4, Kind::Seedling, 12.0)], (5, 3.92));
-    case(9, 500, 2, &[(7, 0, Kind::Mushroom, 2.0)], (10, 3.52));
+    case(0, 400, 0, &[], (0, 0.5), &[]);
+    case(
+      0,
+      500,
+      0,
+      &[(3, 2, Kind::Seedling, 12.0)],
+      (1, 4.0),
+      &[Sound::Pop],
+    );
+    case(
+      1,
+      500,
+      3,
+      &[(4, 5, Kind::Seedling, 12.0)],
+      (2, 4.0),
+      &[Sound::Pop],
+    );
+    case(4, 500, 3, &[], (4, 0.5), &[]);
+    case(
+      4,
+      500,
+      2,
+      &[(9, 4, Kind::Seedling, 12.0)],
+      (5, 3.92),
+      &[Sound::Pop],
+    );
+    case(
+      9,
+      500,
+      2,
+      &[(7, 0, Kind::Mushroom, 2.0)],
+      (10, 3.52),
+      &[Sound::Pop],
+    );
   }
 }

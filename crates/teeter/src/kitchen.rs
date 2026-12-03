@@ -83,6 +83,8 @@ impl Kitchen {
       Vec2::new((target - origin.x) / flight, Self::LOFT),
     ));
 
+    commands.spawn(Sound::Jump);
+
     kitchen.lobbed = kitchen.lobbed.saturating_add(1);
     kitchen.fuse = Timer::from_seconds(kitchen.period(), TimerMode::Once);
   }
@@ -125,6 +127,7 @@ mod tests {
       elapsed: u64,
       spill: Option<Timer>,
       expected: (Vec<(Kind, Vec3, Vec2)>, u16, f32),
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -147,6 +150,15 @@ mod tests {
 
       world.run_system_once(Kitchen::lob).unwrap();
 
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
+
       let dishes = world
         .query::<(&Dish, &Body, &Transform)>()
         .iter(&world)
@@ -167,8 +179,8 @@ mod tests {
       );
     }
 
-    case(0, 500, None, (vec![], 0, 0.6));
-    case(0, 700, Some(Timer::default()), (vec![], 0, 0.6));
+    case(0, 500, None, (vec![], 0, 0.6), &[]);
+    case(0, 700, Some(Timer::default()), (vec![], 0, 0.6), &[]);
 
     case(
       0,
@@ -183,6 +195,7 @@ mod tests {
         1,
         1.8,
       ),
+      &[Sound::Jump],
     );
 
     case(
@@ -198,6 +211,7 @@ mod tests {
         2,
         2.6,
       ),
+      &[Sound::Jump],
     );
 
     case(
@@ -213,6 +227,7 @@ mod tests {
         41,
         1.639_999_9,
       ),
+      &[Sound::Jump],
     );
   }
 

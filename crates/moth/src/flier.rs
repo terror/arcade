@@ -45,6 +45,7 @@ impl Flier {
   pub(crate) fn fly(
     flier: Single<(&mut Flier, &mut Transform)>,
     time: Res<Time>,
+    mut commands: Commands,
     mut lanterns: Query<(&mut Lantern, &Transform), Without<Flier>>,
   ) {
     let delta = time.delta_secs();
@@ -60,24 +61,31 @@ impl Flier {
 
       if !lantern.lit() {
         flier.latch = None;
+        commands.spawn(Sound::Slide);
       }
 
       flier.orbit(center.translation.xy(), delta)
     } else {
       flier.latch = None;
-      flier.glide(transform.translation.xy(), delta)
+      flier.glide(&mut commands, transform.translation.xy(), delta)
     };
 
     transform.translation = position.extend(transform.translation.z);
   }
 
-  fn glide(&mut self, position: Vec2, delta: f32) -> Vec2 {
+  fn glide(
+    &mut self,
+    commands: &mut Commands,
+    position: Vec2,
+    delta: f32,
+  ) -> Vec2 {
     self.velocity.y -= Self::GRAVITY * delta;
 
     let position = position + self.velocity * delta;
 
     if position.x.abs() > Self::LIMIT {
       self.velocity.x = -self.velocity.x.abs() * position.x.signum();
+      commands.spawn(Sound::Bounce);
     }
 
     Vec2::new(position.x.clamp(-Self::LIMIT, Self::LIMIT), position.y)
@@ -89,6 +97,7 @@ impl Flier {
     lanterns: Query<(Entity, &Lantern, &Transform)>,
     time: Res<Time<Virtual>>,
     mut climb: ResMut<Climb>,
+    mut commands: Commands,
   ) {
     if time.is_paused() {
       return;
@@ -100,6 +109,7 @@ impl Flier {
       && flier.latch.take().is_some()
     {
       climb.flights += 1;
+      commands.spawn(Sound::Jump);
     }
 
     flier.grip = flier.grip.next(controls.held, controls.tap);
@@ -119,6 +129,7 @@ impl Flier {
 
     if let Some((lantern, offset)) = nearest {
       flier.attach(lantern, offset);
+      commands.spawn(Sound::Blip);
     }
   }
 
@@ -140,6 +151,7 @@ impl Flier {
     let verdict = if zapped {
       Burst::spawn(&mut commands, transform.translation.xy(), Ink::Aqua, 12);
       shake.jolt(Self::JOLT);
+      commands.spawn(Sound::Zap);
       "ZAPPED"
     } else if flier.latch.is_none() && transform.translation.y < Self::FLOOR {
       "GAME OVER"
@@ -192,6 +204,10 @@ mod tests {
       .id()
   }
 
+  fn sounds(world: &mut World) -> Vec<Sound> {
+    world.query::<&Sound>().iter(world).copied().collect()
+  }
+
   fn world() -> World {
     let mut world = World::new();
 
@@ -211,7 +227,7 @@ mod tests {
   #[test]
   fn fly_latched() {
     #[track_caller]
-    fn case(fuel: f32, expected: (bool, f32)) {
+    fn case(fuel: f32, expected: (bool, f32), cues: &[Sound]) {
       let mut world = world();
 
       let home = lamp(&mut world, Kind::Lamp, fuel, 10.0);
@@ -219,6 +235,8 @@ mod tests {
       let flier = world.spawn(Flier::perch(home)).id();
 
       world.run_system_once(Flier::fly).unwrap();
+
+      assert_eq!(sounds(&mut world), cues);
 
       let state = world.get::<Flier>(flier).unwrap();
 
@@ -239,14 +257,14 @@ mod tests {
       );
     }
 
-    case(1.0, (true, 0.9));
-    case(0.05, (false, 0.0));
+    case(1.0, (true, 0.9), &[]);
+    case(0.05, (false, 0.0), &[Sound::Slide]);
   }
 
   #[test]
   fn fly_loose() {
     #[track_caller]
-    fn case(x: f32, expected: (Vec2, Vec3)) {
+    fn case(x: f32, expected: (Vec2, Vec3), cues: &[Sound]) {
       let mut world = world();
 
       let gone = world.spawn_empty().id();
@@ -264,6 +282,8 @@ mod tests {
 
       world.run_system_once(Flier::fly).unwrap();
 
+      assert_eq!(sounds(&mut world), cues);
+
       let state = world.get::<Flier>(flier).unwrap();
 
       assert_eq!(
@@ -277,8 +297,12 @@ mod tests {
       assert_eq!(state.latch, None);
     }
 
-    case(0.0, (Vec2::new(50.0, 10.0), Vec3::new(5.0, 1.0, 3.0)));
-    case(146.0, (Vec2::new(-50.0, 10.0), Vec3::new(148.0, 1.0, 3.0)));
+    case(0.0, (Vec2::new(50.0, 10.0), Vec3::new(5.0, 1.0, 3.0)), &[]);
+    case(
+      146.0,
+      (Vec2::new(-50.0, 10.0), Vec3::new(148.0, 1.0, 3.0)),
+      &[Sound::Bounce],
+    );
   }
 
   #[test]
@@ -290,6 +314,7 @@ mod tests {
       latched: bool,
       paused: bool,
       expected: (Grip, Option<usize>, u32),
+      cues: &[Sound],
     ) {
       let mut world = world();
 
@@ -315,6 +340,8 @@ mod tests {
         .id();
 
       world.run_system_once(Flier::grip).unwrap();
+
+      assert_eq!(sounds(&mut world), cues);
 
       let state = world.get::<Flier>(flier).unwrap();
 
@@ -347,15 +374,31 @@ mod tests {
       true,
       false,
       (Grip::Open, Some(3), 0),
+      &[],
     );
-    case(hold(), Grip::Stale, true, false, (Grip::Stale, Some(3), 0));
-    case(hold(), Grip::Open, true, false, (Grip::Held, Some(3), 0));
+    case(
+      hold(),
+      Grip::Stale,
+      true,
+      false,
+      (Grip::Stale, Some(3), 0),
+      &[],
+    );
+    case(
+      hold(),
+      Grip::Open,
+      true,
+      false,
+      (Grip::Held, Some(3), 0),
+      &[],
+    );
     case(
       tap(true),
       Grip::Stale,
       true,
       false,
       (Grip::Held, Some(3), 0),
+      &[],
     );
     case(
       Controls::default(),
@@ -363,6 +406,7 @@ mod tests {
       true,
       false,
       (Grip::Open, None, 1),
+      &[Sound::Jump],
     );
     case(
       Controls::default(),
@@ -370,17 +414,40 @@ mod tests {
       true,
       true,
       (Grip::Held, Some(3), 0),
+      &[],
     );
-    case(tap(false), Grip::Open, true, false, (Grip::Open, None, 1));
+    case(
+      tap(false),
+      Grip::Open,
+      true,
+      false,
+      (Grip::Open, None, 1),
+      &[Sound::Jump],
+    );
     case(
       Controls::default(),
       Grip::Held,
       false,
       false,
       (Grip::Open, None, 0),
+      &[],
     );
-    case(hold(), Grip::Open, false, false, (Grip::Held, Some(2), 0));
-    case(hold(), Grip::Stale, false, false, (Grip::Stale, None, 0));
+    case(
+      hold(),
+      Grip::Open,
+      false,
+      false,
+      (Grip::Held, Some(2), 0),
+      &[Sound::Blip],
+    );
+    case(
+      hold(),
+      Grip::Stale,
+      false,
+      false,
+      (Grip::Stale, None, 0),
+      &[],
+    );
   }
 
   #[test]
@@ -418,7 +485,12 @@ mod tests {
   #[test]
   fn judge() {
     #[track_caller]
-    fn case(latch: Option<Kind>, y: f32, expected: (&str, bool, usize)) {
+    fn case(
+      latch: Option<Kind>,
+      y: f32,
+      expected: (&str, bool, usize),
+      cues: &[Sound],
+    ) {
       let mut world = world();
 
       let latch = latch.map(|kind| lamp(&mut world, kind, 3.0, 0.0));
@@ -429,6 +501,8 @@ mod tests {
       ));
 
       world.run_system_once(Flier::judge).unwrap();
+
+      assert_eq!(sounds(&mut world), cues);
 
       let sparks = world.query::<&engine::Lifetime>().iter(&world).count();
 
@@ -445,9 +519,9 @@ mod tests {
       );
     }
 
-    case(None, -100.0, ("", false, 0));
-    case(None, -105.0, ("GAME OVER", true, 0));
-    case(Some(Kind::Lamp), -105.0, ("", false, 0));
-    case(Some(Kind::Zapper), 0.0, ("ZAPPED", true, 12));
+    case(None, -100.0, ("", false, 0), &[]);
+    case(None, -105.0, ("GAME OVER", true, 0), &[]);
+    case(Some(Kind::Lamp), -105.0, ("", false, 0), &[]);
+    case(Some(Kind::Zapper), 0.0, ("ZAPPED", true, 12), &[Sound::Zap]);
   }
 }

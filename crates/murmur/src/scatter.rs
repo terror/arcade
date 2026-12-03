@@ -47,6 +47,8 @@ impl Scatter {
     }
 
     Burst::spawn(&mut commands, center, Ink::Bone, 8);
+
+    commands.spawn(Sound::Jump);
   }
 
   pub(crate) fn pips(&self) -> usize {
@@ -87,6 +89,7 @@ mod tests {
       ready: bool,
       flock: &[f32],
       expected: (Vec<Vec2>, bool, usize),
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -117,6 +120,15 @@ mod tests {
       world.run_system_once(Scatter::burst).unwrap();
 
       assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
+
+      assert_eq!(
         (
           world
             .query_filtered::<&Body, With<Starling>>()
@@ -134,18 +146,40 @@ mod tests {
 
     let still = vec![Vec2::ZERO, Vec2::ZERO];
 
-    case(true, false, true, &[-10.0, 10.0], (outward, false, 8));
+    case(
+      true,
+      false,
+      true,
+      &[-10.0, 10.0],
+      (outward, false, 8),
+      &[Sound::Jump],
+    );
     case(
       true,
       false,
       true,
       &[3.0],
       (vec![Vec2::new(170.0, 0.0)], false, 8),
+      &[Sound::Jump],
     );
-    case(true, false, true, &[], (vec![], true, 0));
-    case(false, false, true, &[-10.0, 10.0], (still.clone(), true, 0));
-    case(true, true, true, &[-10.0, 10.0], (still.clone(), true, 0));
-    case(true, false, false, &[-10.0, 10.0], (still, true, 0));
+    case(true, false, true, &[], (vec![], true, 0), &[]);
+    case(
+      false,
+      false,
+      true,
+      &[-10.0, 10.0],
+      (still.clone(), true, 0),
+      &[],
+    );
+    case(
+      true,
+      true,
+      true,
+      &[-10.0, 10.0],
+      (still.clone(), true, 0),
+      &[],
+    );
+    case(true, false, false, &[-10.0, 10.0], (still, true, 0), &[]);
   }
 
   #[test]

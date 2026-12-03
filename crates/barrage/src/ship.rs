@@ -33,6 +33,8 @@ impl Ship {
             + Vec3::Y * f32::midpoint(Self::SIZE.y, Shot::SIZE.y),
         ),
       ));
+
+      commands.spawn(Sound::Zap);
     }
   }
 
@@ -81,7 +83,7 @@ mod tests {
   #[test]
   fn fire() {
     #[track_caller]
-    fn case(held: bool, expected: &[Vec3]) {
+    fn case(held: bool, expected: (Vec<Vec3>, Vec<Sound>)) {
       let (mut world, _) = world(Controls { held, ..default() });
 
       for _ in 0..2 {
@@ -89,17 +91,24 @@ mod tests {
       }
 
       assert_eq!(
-        world
-          .query_filtered::<&Transform, With<Shot>>()
-          .iter(&world)
-          .map(|transform| transform.translation)
-          .collect::<Vec<Vec3>>(),
+        (
+          world
+            .query_filtered::<&Transform, With<Shot>>()
+            .iter(&world)
+            .map(|transform| transform.translation)
+            .collect::<Vec<Vec3>>(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
+        ),
         expected,
       );
     }
 
-    case(false, &[]);
-    case(true, &[Vec3::new(5.0, -82.0, 2.0)]);
+    case(false, (Vec::new(), Vec::new()));
+    case(true, (vec![Vec3::new(5.0, -82.0, 2.0)], vec![Sound::Zap]));
   }
 
   #[test]

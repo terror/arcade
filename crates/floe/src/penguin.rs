@@ -52,6 +52,7 @@ impl Penguin {
     controls: Res<Controls>,
     penguin: Single<(&mut Body, &mut Penguin)>,
     time: Res<Time<Virtual>>,
+    mut commands: Commands,
   ) {
     let (mut body, mut penguin) = penguin.into_inner();
 
@@ -75,6 +76,8 @@ impl Penguin {
     penguin.combo = 0;
     penguin.dash.reset();
     body.velocity = penguin.heading * Self::BURST;
+
+    commands.spawn(Sound::Jump);
   }
 
   pub(crate) fn drown(
@@ -208,6 +211,10 @@ impl Penguin {
     let cell = Sea::GRID.cell(position);
 
     if cell != Some(penguin.cell) {
+      if ice.tiles.get(&penguin.cell) == Some(&Tile::Cracked) {
+        commands.spawn(Sound::Pop);
+      }
+
       ice.leave(penguin.cell);
     }
 
@@ -220,6 +227,7 @@ impl Penguin {
     penguin.sink = Some(Timer::from_seconds(Self::SINK, TimerMode::Once));
     *visibility = Visibility::Hidden;
     shake.jolt(Self::JOLT);
+    commands.spawn(Sound::Hurt);
     Burst::spawn(&mut commands, position, Ink::Aqua, 12);
   }
 }
@@ -303,7 +311,7 @@ mod tests {
       controls: Controls,
       penguin: Penguin,
       paused: bool,
-      expected: (Vec2, bool, f32),
+      expected: (Vec2, bool, f32, &[Sound]),
     ) {
       let (mut world, penguin) =
         world(controls, penguin, Vec2::ZERO, Vec2::ZERO);
@@ -314,12 +322,26 @@ mod tests {
 
       world.run_system_once(Penguin::dash).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let (body, penguin) = (
         world.get::<Body>(penguin).unwrap(),
         world.get::<Penguin>(penguin).unwrap(),
       );
 
-      assert_eq!((body.velocity, penguin.sliding(), penguin.press), expected);
+      assert_eq!(
+        (
+          body.velocity,
+          penguin.sliding(),
+          penguin.press,
+          sounds.as_slice(),
+        ),
+        expected,
+      );
     }
 
     let tap = || Controls {
@@ -329,18 +351,18 @@ mod tests {
 
     let pressed = |press| Penguin { press, ..default() };
 
-    let idle = (Vec2::ZERO, false, 0.0);
+    let idle = (Vec2::ZERO, false, 0.0, <&[Sound]>::default());
 
     case(Controls::default(), Penguin::default(), false, idle);
     case(tap(), Penguin::default(), true, idle);
     case(tap(), pressed(0.5), false, idle);
     case(tap(), sunk(1.0), false, idle);
-    case(tap(), sliding(), false, (Vec2::ZERO, true, 0.0));
+    case(tap(), sliding(), false, (Vec2::ZERO, true, 0.0, &[]));
     case(
       tap(),
       pressed(0.1),
       false,
-      (Vec2::new(160.0, 0.0), true, 0.0),
+      (Vec2::new(160.0, 0.0), true, 0.0, &[Sound::Jump]),
     );
 
     case(
@@ -350,7 +372,7 @@ mod tests {
       },
       pressed(0.5),
       false,
-      (Vec2::new(160.0, 0.0), true, 0.5),
+      (Vec2::new(160.0, 0.0), true, 0.5, &[Sound::Jump]),
     );
   }
 
@@ -539,7 +561,7 @@ mod tests {
     fn case(
       x: f32,
       hole: Option<I16Vec2>,
-      expected: ((i16, i16), usize, bool, Visibility, Vec2, usize),
+      expected: ((i16, i16), usize, bool, Visibility, Vec2, usize, &[Sound]),
     ) {
       let (mut world, penguin) = world(
         Controls::default(),
@@ -554,6 +576,12 @@ mod tests {
 
       world.run_system_once(Penguin::track).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let state = world.get::<Penguin>(penguin).unwrap();
 
       assert_eq!(
@@ -564,6 +592,7 @@ mod tests {
           *world.get::<Visibility>(penguin).unwrap(),
           world.get::<Body>(penguin).unwrap().velocity,
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
@@ -573,20 +602,50 @@ mod tests {
 
     let hidden = Visibility::Hidden;
 
-    case(5.0, None, ((10, 6), 0, false, visible, Vec2::X, 0));
-    case(7.0, None, ((11, 6), 1, false, visible, Vec2::X, 0));
+    case(5.0, None, ((10, 6), 0, false, visible, Vec2::X, 0, &[]));
+    case(7.0, None, ((11, 6), 1, false, visible, Vec2::X, 0, &[]));
 
     case(
       7.0,
       Some(I16Vec2::new(11, 6)),
-      ((10, 6), 1, true, hidden, Vec2::ZERO, 12),
+      ((10, 6), 1, true, hidden, Vec2::ZERO, 12, &[Sound::Hurt]),
     );
 
     case(
       5.0,
       Some(Sea::START),
-      ((10, 6), 0, true, hidden, Vec2::ZERO, 12),
+      ((10, 6), 0, true, hidden, Vec2::ZERO, 12, &[Sound::Hurt]),
     );
-    case(200.0, None, ((10, 6), 1, true, hidden, Vec2::ZERO, 12));
+    case(
+      200.0,
+      None,
+      ((10, 6), 1, true, hidden, Vec2::ZERO, 12, &[Sound::Hurt]),
+    );
+  }
+
+  #[test]
+  fn track_breaks_cracked_ice() {
+    let (mut world, _) = world(
+      Controls::default(),
+      Penguin::default(),
+      Vec2::new(7.0, 0.0),
+      Vec2::X,
+    );
+
+    world.resource_mut::<Ice>().leave(Sea::START);
+
+    world.run_system_once(Penguin::track).unwrap();
+
+    assert_eq!(
+      (
+        world.resource::<Ice>().holes(),
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+      ),
+      (1, vec![Sound::Pop]),
+    );
   }
 }

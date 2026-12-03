@@ -92,6 +92,7 @@ impl Pest {
     };
 
     commands.entity(stinger).despawn();
+    commands.spawn(Sound::Hurt);
 
     Burst::spawn(&mut commands, origin, Ink::Cherry, 10);
 
@@ -211,7 +212,11 @@ mod tests {
   #[test]
   fn sting() {
     #[track_caller]
-    fn case(guard: f32, x: f32, expected: (Round, bool, Vec2, Vec2, usize)) {
+    fn case(
+      guard: f32,
+      x: f32,
+      expected: (Round, bool, Vec2, Vec2, usize, &[Sound]),
+    ) {
       let mut world = world(
         100,
         Round {
@@ -231,6 +236,12 @@ mod tests {
 
       let sparks = world.query::<&Lifetime>().iter(&world).count();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           *world.resource::<Round>(),
@@ -238,6 +249,7 @@ mod tests {
           world.get::<Pest>(near).unwrap().velocity,
           world.get::<Pest>(far).unwrap().velocity,
           sparks,
+          sounds.as_slice(),
         ),
         expected,
       );
@@ -253,12 +265,12 @@ mod tests {
     case(
       0.5,
       9.0,
-      (round(2, 0.4, 3), true, Vec2::ZERO, Vec2::ZERO, 0),
+      (round(2, 0.4, 3), true, Vec2::ZERO, Vec2::ZERO, 0, &[]),
     );
     case(
       0.0,
       10.0,
-      (round(2, 0.0, 3), true, Vec2::ZERO, Vec2::ZERO, 0),
+      (round(2, 0.0, 3), true, Vec2::ZERO, Vec2::ZERO, 0, &[]),
     );
     case(
       0.0,
@@ -269,6 +281,7 @@ mod tests {
         Vec2::new(170.0, 0.0),
         Vec2::ZERO,
         10,
+        &[Sound::Hurt],
       ),
     );
   }

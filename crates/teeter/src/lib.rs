@@ -7,7 +7,7 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Body, Burst, Controls, Game, Goal, Ink, Label,
-    Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
+    Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound,
     Status,
   },
   std::f32::consts::FRAC_PI_3,

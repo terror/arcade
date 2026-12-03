@@ -3,35 +3,70 @@ use super::*;
 pub(crate) struct Hud;
 
 impl Hud {
-  pub(crate) fn sync(snake: Res<Snake>, mut status: ResMut<Status>) {
+  pub(crate) fn sync(
+    snake: Res<Snake>,
+    mut commands: Commands,
+    mut last: Local<u32>,
+    mut status: ResMut<Status>,
+  ) {
+    let score = snake.score();
+
+    if score > *last {
+      commands.spawn(Sound::Chime);
+    }
+
+    *last = score;
+
     status.set("heading", snake.heading);
     status.set("length", snake.body.len());
-    status.set("score", snake.score());
+    status.set("score", score);
   }
 }
 
 #[cfg(test)]
 mod tests {
-  use {super::*, bevy::ecs::system::RunSystemOnce};
+  use super::*;
 
   #[test]
   fn sync() {
-    let mut world = World::new();
+    #[track_caller]
+    fn case(length: usize, expected: ([Option<&str>; 3], Vec<Sound>)) {
+      let mut world = World::new();
 
-    let mut snake = Snake::default();
-    snake.body.push_back(I16Vec2::ZERO);
+      let mut snake = Snake::default();
+      snake.body.resize(length, I16Vec2::ZERO);
 
-    world.insert_resource(snake);
+      world.insert_resource(snake);
 
-    world.init_resource::<Status>();
+      world.init_resource::<Status>();
 
-    world.run_system_once(Hud::sync).unwrap();
+      let system = world.register_system(Hud::sync);
 
-    let status = world.resource::<Status>();
+      for _ in 0..2 {
+        world.run_system(system).unwrap();
+      }
 
-    assert_eq!(
-      ["heading", "length", "score"].map(|key| status.get(key)),
-      [Some("right"), Some("4"), Some("10")],
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
+      let status = world.resource::<Status>();
+
+      assert_eq!(
+        (
+          ["heading", "length", "score"].map(|key| status.get(key)),
+          sounds
+        ),
+        expected,
+      );
+    }
+
+    case(3, ([Some("right"), Some("3"), Some("0")], Vec::new()));
+    case(
+      4,
+      ([Some("right"), Some("4"), Some("10")], vec![Sound::Chime]),
     );
   }
 }

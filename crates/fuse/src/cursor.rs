@@ -10,6 +10,7 @@ impl Cursor {
     chain: Res<Chain>,
     controls: Res<Controls>,
     time: Res<Time<Virtual>>,
+    mut commands: Commands,
     mut cursor: ResMut<Cursor>,
     mut rack: ResMut<Rack>,
   ) {
@@ -21,10 +22,17 @@ impl Cursor {
 
     if cell != cursor.0 {
       cursor.0 = cell;
+      commands.spawn(Sound::Blip);
     }
 
     if controls.tap && chain.launches.is_empty() {
+      let rocket = rack.0.get(&cell).copied();
+
       rack.rotate(cell);
+
+      if rack.0.get(&cell).copied() != rocket {
+        commands.spawn(Sound::Blip);
+      }
     }
   }
 }
@@ -46,7 +54,7 @@ mod tests {
       controls: Controls,
       paused: bool,
       running: usize,
-      expected: ((i16, i16), Direction),
+      expected: ((i16, i16), Direction, &[Sound]),
     ) {
       let mut world = World::new();
 
@@ -71,12 +79,19 @@ mod tests {
 
       world.run_system_once(Cursor::steer).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let cursor = world.resource::<Cursor>().0;
 
       assert_eq!(
         (
           (cursor.x, cursor.y),
           world.resource::<Rack>().0[&I16Vec2::new(3, 3)].heading,
+          sounds.as_slice(),
         ),
         expected,
       );
@@ -87,10 +102,10 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), false, 0, ((3, 3), Direction::Up));
-    case(tap(), false, 0, ((3, 3), Direction::Right));
-    case(tap(), true, 0, ((3, 3), Direction::Up));
-    case(tap(), false, 1, ((3, 3), Direction::Up));
+    case(Controls::default(), false, 0, ((3, 3), Direction::Up, &[]));
+    case(tap(), false, 0, ((3, 3), Direction::Right, &[Sound::Blip]));
+    case(tap(), true, 0, ((3, 3), Direction::Up, &[]));
+    case(tap(), false, 1, ((3, 3), Direction::Up, &[]));
 
     case(
       Controls {
@@ -99,7 +114,7 @@ mod tests {
       },
       false,
       0,
-      ((4, 3), Direction::Up),
+      ((4, 3), Direction::Up, &[Sound::Blip]),
     );
 
     case(
@@ -109,7 +124,7 @@ mod tests {
       },
       false,
       0,
-      ((3, 4), Direction::Up),
+      ((3, 4), Direction::Up, &[Sound::Blip]),
     );
   }
 }

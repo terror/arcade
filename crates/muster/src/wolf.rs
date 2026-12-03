@@ -60,6 +60,7 @@ impl Wolf {
       .unwrap_or(Dog::HOME);
 
     Burst::spawn(&mut commands, lair, Ink::Violet, Self::SPARKS);
+    commands.spawn(Sound::Pop);
 
     commands.spawn((
       Self {
@@ -96,6 +97,7 @@ impl Wolf {
         freed.and_then(|prey| sheep.get_mut(prey).ok())
       {
         prey.mood = Mood::Grazing;
+        commands.spawn(Sound::Chime);
       }
 
       let quarry = sheep
@@ -144,6 +146,8 @@ impl Wolf {
           if let Ok((_, mut caught, _)) = sheep.get_mut(quarry) {
             caught.mood = Mood::Carried;
           }
+
+          commands.spawn(Sound::Hurt);
         }
         _ => {}
       }
@@ -158,7 +162,12 @@ mod tests {
   #[test]
   fn arrive() {
     #[track_caller]
-    fn case(number: u8, dealt: bool, elapsed: u64, expected: Vec<Vec3>) {
+    fn case(
+      number: u8,
+      dealt: bool,
+      elapsed: u64,
+      expected: (Vec<Vec3>, Vec<Sound>),
+    ) {
       let mut world = World::new();
 
       let mut time = Time::<()>::default();
@@ -177,19 +186,32 @@ mod tests {
       }
 
       assert_eq!(
-        world
-          .query_filtered::<&Transform, With<Wolf>>()
-          .iter(&world)
-          .map(|transform| transform.translation)
-          .collect::<Vec<Vec3>>(),
+        (
+          world
+            .query_filtered::<&Transform, With<Wolf>>()
+            .iter(&world)
+            .map(|transform| transform.translation)
+            .collect::<Vec<Vec3>>(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
+        ),
         expected,
       );
     }
 
-    case(4, true, 9000, vec![]);
-    case(5, false, 9000, vec![]);
-    case(5, true, 4000, vec![]);
-    case(5, true, 9000, vec![Vec3::new(-139.989_01, 90.0, 3.0)]);
+    case(4, true, 9000, (vec![], vec![]));
+    case(5, false, 9000, (vec![], vec![]));
+    case(5, true, 4000, (vec![], vec![]));
+
+    case(
+      5,
+      true,
+      9000,
+      (vec![Vec3::new(-139.989_01, 90.0, 3.0)], vec![Sound::Pop]),
+    );
   }
 
   #[test]
@@ -201,6 +223,7 @@ mod tests {
       hunter: Option<(f32, bool)>,
       quarry: Option<(Mood, Vec3)>,
       penalty: f32,
+      sounds: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -246,6 +269,12 @@ mod tests {
 
       world.run_system_once(Wolf::prowl).unwrap();
 
+      let played = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world
@@ -258,8 +287,9 @@ mod tests {
             .map(|sheep| sheep.mood)
             .zip(world.get::<Transform>(prey).map(|at| at.translation)),
           world.resource::<Round>().dusk.elapsed_secs(),
+          played.as_slice(),
         ),
-        (hunter, quarry, penalty),
+        (hunter, quarry, penalty, sounds),
       );
     }
 
@@ -271,6 +301,7 @@ mod tests {
       Some((11.5, false)),
       stays(Mood::Grazing),
       0.0,
+      &[],
     );
 
     case(
@@ -279,6 +310,7 @@ mod tests {
       Some((40.0, true)),
       stays(Mood::Carried),
       0.0,
+      &[Sound::Hurt],
     );
 
     case(
@@ -287,9 +319,10 @@ mod tests {
       Some((20.5, true)),
       Some((Mood::Carried, Vec3::new(20.5, -2.0, 3.0))),
       0.0,
+      &[],
     );
 
-    case((0.5, true, false), Mood::Carried, None, None, 8.0);
+    case((0.5, true, false), Mood::Carried, None, None, 8.0, &[]);
 
     case(
       (60.0, true, true),
@@ -297,6 +330,7 @@ mod tests {
       Some((30.0, false)),
       stays(Mood::Grazing),
       0.0,
+      &[Sound::Chime],
     );
 
     case(
@@ -305,6 +339,7 @@ mod tests {
       None,
       stays(Mood::Grazing),
       0.0,
+      &[],
     );
 
     case(
@@ -313,6 +348,7 @@ mod tests {
       Some((-11.5, false)),
       stays(Mood::Penned(0)),
       0.0,
+      &[],
     );
   }
 }

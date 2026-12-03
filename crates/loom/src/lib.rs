@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Canvas, Controls, Direction, Game, Goal,
     Ink, Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Status,
+    Sound, Status,
   },
   std::collections::HashMap,
 };

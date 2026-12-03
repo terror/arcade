@@ -73,6 +73,7 @@ impl Hopper {
     balls: Query<(), With<Ball>>,
     controls: Res<Controls>,
     time: Res<Time<Virtual>>,
+    mut commands: Commands,
     mut hopper: ResMut<Hopper>,
   ) {
     if time.is_paused() {
@@ -92,12 +93,19 @@ impl Hopper {
 
     if hopper.chute != chute {
       hopper.chute = chute;
+      commands.spawn(Sound::Blip);
     }
 
     if hopper.queue.len() > 1 {
       match controls.turn {
-        Some(Direction::Up) => hopper.queue.rotate_left(1),
-        Some(Direction::Down) => hopper.queue.rotate_right(1),
+        Some(Direction::Up) => {
+          hopper.queue.rotate_left(1);
+          commands.spawn(Sound::Blip);
+        }
+        Some(Direction::Down) => {
+          hopper.queue.rotate_right(1);
+          commands.spawn(Sound::Blip);
+        }
         _ => {}
       }
     }
@@ -145,6 +153,8 @@ impl Hopper {
       Sprite::from_image(skin.ball(ink)),
       Transform::from_translation(Self::spout(hopper.chute).extend(5.0)),
     ));
+
+    commands.spawn(Sound::Slide);
   }
 }
 
@@ -252,6 +262,7 @@ mod tests {
       chute: i16,
       busy: (bool, bool),
       expected: (i16, [Ink; 4], bool),
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -270,6 +281,15 @@ mod tests {
       }
 
       world.run_system_once(Hopper::steer).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let hopper = world.resource::<Hopper>();
 
@@ -301,20 +321,69 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), 2, (false, false), (2, queue, false));
-    case(turn(Direction::Left), 2, (false, false), (1, queue, false));
-    case(turn(Direction::Left), 0, (false, false), (0, queue, false));
-    case(turn(Direction::Right), 2, (false, false), (3, queue, false));
-    case(turn(Direction::Right), 4, (false, false), (4, queue, false));
-    case(turn(Direction::Left), 2, (false, true), (2, queue, false));
-    case(point(75.0, None), 2, (false, false), (4, queue, false));
-    case(point(-500.0, None), 2, (false, false), (0, queue, false));
+    case(
+      Controls::default(),
+      2,
+      (false, false),
+      (2, queue, false),
+      &[],
+    );
+    case(
+      turn(Direction::Left),
+      2,
+      (false, false),
+      (1, queue, false),
+      &[Sound::Blip],
+    );
+    case(
+      turn(Direction::Left),
+      0,
+      (false, false),
+      (0, queue, false),
+      &[],
+    );
+    case(
+      turn(Direction::Right),
+      2,
+      (false, false),
+      (3, queue, false),
+      &[Sound::Blip],
+    );
+    case(
+      turn(Direction::Right),
+      4,
+      (false, false),
+      (4, queue, false),
+      &[],
+    );
+    case(
+      turn(Direction::Left),
+      2,
+      (false, true),
+      (2, queue, false),
+      &[],
+    );
+    case(
+      point(75.0, None),
+      2,
+      (false, false),
+      (4, queue, false),
+      &[Sound::Blip],
+    );
+    case(
+      point(-500.0, None),
+      2,
+      (false, false),
+      (0, queue, false),
+      &[Sound::Blip],
+    );
 
     case(
       point(0.0, Some(Direction::Left)),
       2,
       (false, false),
       (2, queue, false),
+      &[],
     );
 
     case(
@@ -322,6 +391,7 @@ mod tests {
       2,
       (false, false),
       (2, [Ink::Gold, Ink::Cherry, Ink::Aqua, Ink::Aqua], false),
+      &[Sound::Blip],
     );
 
     case(
@@ -329,11 +399,12 @@ mod tests {
       2,
       (false, false),
       (2, [Ink::Aqua, Ink::Aqua, Ink::Gold, Ink::Cherry], false),
+      &[Sound::Blip],
     );
 
-    case(tap(), 2, (false, false), (2, queue, true));
-    case(tap(), 2, (true, false), (2, queue, false));
-    case(tap(), 2, (false, true), (2, queue, false));
+    case(tap(), 2, (false, false), (2, queue, true), &[]);
+    case(tap(), 2, (true, false), (2, queue, false), &[]);
+    case(tap(), 2, (false, true), (2, queue, false), &[]);
   }
 
   #[test]
@@ -345,6 +416,7 @@ mod tests {
       flying: bool,
       spawned: &[(Ball, Glide, Vec3)],
       expected: (u32, usize, f32, bool),
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -367,6 +439,15 @@ mod tests {
       }
 
       world.run_system_once(Hopper::tick).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let actual = world
         .query::<(&Ball, &Glide, &Transform)>()
@@ -400,9 +481,23 @@ mod tests {
       Vec3::new(40.0, 86.0, 5.0),
     )];
 
-    case(false, 1000, false, &[], (0, 4, 1.0, false));
-    case(true, 1000, false, &dropped, (1, 3, 0.0, false));
-    case(false, 6000, false, &dropped, (1, 3, 0.0, false));
-    case(true, 1000, true, &[], (0, 4, 0.0, true));
+    case(false, 1000, false, &[], (0, 4, 1.0, false), &[]);
+    case(
+      true,
+      1000,
+      false,
+      &dropped,
+      (1, 3, 0.0, false),
+      &[Sound::Slide],
+    );
+    case(
+      false,
+      6000,
+      false,
+      &dropped,
+      (1, 3, 0.0, false),
+      &[Sound::Slide],
+    );
+    case(true, 1000, true, &[], (0, 4, 0.0, true), &[]);
   }
 }

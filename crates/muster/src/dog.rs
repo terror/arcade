@@ -54,6 +54,8 @@ impl Dog {
     dog.barks += 1;
     dog.breath.reset();
 
+    commands.spawn(Sound::Zap);
+
     let origin = transform.translation.xy();
 
     commands.spawn((
@@ -140,6 +142,7 @@ mod tests {
       dog: Dog,
       paused: bool,
       expected: (u32, [(Mood, f32); 3], bool, usize),
+      sounds: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -182,17 +185,26 @@ mod tests {
 
       let rings = world.query::<&Lifetime>().iter(&world).count();
 
+      let played = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
-          world.get::<Dog>(dog).unwrap().barks,
-          flock.map(|sheep| {
-            let sheep = world.get::<Sheep>(sheep).unwrap();
-            (sheep.mood, sheep.velocity.x)
-          }),
-          world.get::<Wolf>(wolf).unwrap().spooked,
-          rings,
+          (
+            world.get::<Dog>(dog).unwrap().barks,
+            flock.map(|sheep| {
+              let sheep = world.get::<Sheep>(sheep).unwrap();
+              (sheep.mood, sheep.velocity.x)
+            }),
+            world.get::<Wolf>(wolf).unwrap().spooked,
+            rings,
+          ),
+          played.as_slice(),
         ),
-        expected,
+        (expected, sounds),
       );
     }
 
@@ -212,8 +224,8 @@ mod tests {
       0,
     );
 
-    case(Controls::default(), Dog::default(), false, quiet);
-    case(tap(), Dog::default(), true, quiet);
+    case(Controls::default(), Dog::default(), false, quiet, &[]);
+    case(tap(), Dog::default(), true, quiet, &[]);
 
     case(
       tap(),
@@ -223,6 +235,7 @@ mod tests {
       },
       false,
       quiet,
+      &[],
     );
 
     case(
@@ -233,6 +246,7 @@ mod tests {
       },
       false,
       quiet,
+      &[],
     );
 
     case(
@@ -249,6 +263,7 @@ mod tests {
         true,
         1,
       ),
+      &[Sound::Zap],
     );
   }
 

@@ -60,6 +60,7 @@ impl Hawk {
           commands.entity(bird).despawn();
           Burst::spawn(&mut commands, spot, Ink::Bone, 4);
           shake.jolt(Self::JOLT);
+          commands.spawn(Sound::Hurt);
         }
       }
     }
@@ -73,7 +74,12 @@ mod tests {
   #[test]
   fn hunt() {
     #[track_caller]
-    fn case(hawks: &[f32], prey: &[f32], expected: (usize, Vec<f32>, usize)) {
+    fn case(
+      hawks: &[f32],
+      prey: &[f32],
+      expected: (usize, Vec<f32>, usize),
+      cues: &[Sound],
+    ) {
       let mut world = World::new();
 
       world.init_resource::<Shake>();
@@ -93,6 +99,15 @@ mod tests {
       world.run_system_once(Hawk::hunt).unwrap();
 
       assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
+
+      assert_eq!(
         (
           world.query::<&Hawk>().iter(&world).count(),
           world
@@ -106,8 +121,8 @@ mod tests {
       );
     }
 
-    case(&[0.0], &[5.0, 20.0], (1, vec![20.0], 4));
-    case(&[0.0, 2.0], &[5.0], (2, vec![], 4));
-    case(&[180.0], &[180.0], (0, vec![180.0], 0));
+    case(&[0.0], &[5.0, 20.0], (1, vec![20.0], 4), &[Sound::Hurt]);
+    case(&[0.0, 2.0], &[5.0], (2, vec![], 4), &[Sound::Hurt]);
+    case(&[180.0], &[180.0], (0, vec![180.0], 0), &[]);
   }
 }

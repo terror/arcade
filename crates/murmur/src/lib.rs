@@ -9,7 +9,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Game, Goal, Ink,
     Label, Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Status,
+    Sound, Status,
   },
   std::time::Duration,
 };

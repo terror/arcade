@@ -46,6 +46,7 @@ impl Raft {
 
   pub(crate) fn advance(
     time: Res<Time>,
+    mut commands: Commands,
     mut raft: ResMut<Raft>,
     mut rng: ResMut<Rng>,
     mut shake: ResMut<Shake>,
@@ -73,14 +74,32 @@ impl Raft {
     tempo.cooldown = Tempo::once(Tempo::COOLDOWN);
     tempo.idle = Tempo::once(idle);
 
-    raft.beat(action, &mut rng);
+    let (frog, planks, splashed) =
+      (raft.frog, raft.planks.len(), raft.splashed);
+
+    let perch = raft.beat(action, &mut rng);
+
+    if perch != frog {
+      commands.spawn(Sound::Jump);
+    }
+
+    if raft.splashed > splashed {
+      commands.spawn(Sound::Coin);
+    }
+
+    if raft.planks.len() < planks {
+      commands.spawn(Sound::Pop);
+    }
 
     if raft.chain > 1 {
       shake.jolt(Self::JOLT);
     }
 
     if !raft.afloat() {
+      commands.spawn(Sound::Hurt);
       shake.jolt(Self::WRECK);
+    } else if raft.frog != perch {
+      commands.spawn(Sound::Bounce);
     }
   }
 
@@ -88,7 +107,11 @@ impl Raft {
     self.planks.contains_key(&self.frog)
   }
 
-  pub(crate) fn beat(&mut self, action: Option<Direction>, rng: &mut Rng) {
+  pub(crate) fn beat(
+    &mut self,
+    action: Option<Direction>,
+    rng: &mut Rng,
+  ) -> I16Vec2 {
     let chain = self.chain;
 
     self.beats += 1;
@@ -101,6 +124,8 @@ impl Raft {
     if let Some(direction) = action {
       self.hop(direction);
     }
+
+    let perch = self.frog;
 
     self.crawl();
 
@@ -116,6 +141,8 @@ impl Raft {
     if self.chain == chain {
       self.chain = 0;
     }
+
+    perch
   }
 
   fn crawl(&mut self) {
@@ -496,6 +523,44 @@ mod tests {
       &[(1, 4, CRAB), (3, 4, CRAB)],
       ((-1, 4), &[(1, 4), (3, 4)]),
     );
+  }
+
+  #[test]
+  fn cues() {
+    #[track_caller]
+    fn case(raft: Raft, action: Option<Direction>, expected: &[Sound]) {
+      let mut world = world(4, &[action], 150);
+
+      world.insert_resource(raft);
+
+      world.run_system_once(Raft::advance).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        expected,
+      );
+    }
+
+    let mut rotten = raft((4, 4), &[]);
+    rotten.planks.insert(I16Vec2::ZERO, Some(1));
+
+    case(
+      raft((4, 4), &[(7, 4, CRAB)]),
+      Some(Direction::Left),
+      &[Sound::Jump],
+    );
+    case(
+      raft((6, 4), &[(7, 4, CRAB), (8, 4, CRAB)]),
+      Some(Direction::Right),
+      &[Sound::Jump, Sound::Coin],
+    );
+    case(rotten, None, &[Sound::Pop]);
+    case(raft((4, 4), &[(5, 4, CRAB)]), None, &[Sound::Bounce]);
+    case(raft((0, 4), &[(1, 4, CRAB)]), None, &[Sound::Hurt]);
   }
 
   #[test]

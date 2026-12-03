@@ -6,7 +6,7 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Art, Bitmap, Controls, Direction, Game, Goal, Grid, Ink, Label, Lesson,
-    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Status,
+    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Sound, Status,
   },
   std::{
     collections::{HashMap, HashSet},

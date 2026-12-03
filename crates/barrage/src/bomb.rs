@@ -38,6 +38,7 @@ impl Bomb {
 
     if hit {
       progress.lives = progress.lives.saturating_sub(1);
+      commands.spawn(Sound::Hurt);
     }
 
     for (bomb, transform) in &bombs {
@@ -55,7 +56,11 @@ mod tests {
   #[test]
   fn fall() {
     #[track_caller]
-    fn case(wave: u8, bombs: &[(f32, f32)], expected: (Vec<f32>, u8)) {
+    fn case(
+      wave: u8,
+      bombs: &[(f32, f32)],
+      expected: (Vec<f32>, u8, Vec<Sound>),
+    ) {
       let mut world = World::new();
 
       let mut time = Time::<()>::default();
@@ -79,15 +84,24 @@ mod tests {
             .map(|transform| transform.translation.y)
             .collect::<Vec<f32>>(),
           world.resource::<Progress>().lives,
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
         ),
         expected,
       );
     }
 
-    case(1, &[(0.0, 0.0)], (vec![-9.0], 3));
-    case(3, &[(0.0, 0.0)], (vec![-10.6], 3));
-    case(1, &[(20.0, -95.0)], (vec![], 3));
-    case(1, &[(7.0, -75.0), (50.0, 0.0)], (vec![], 2));
-    case(1, &[(9.0, -75.0)], (vec![-84.0], 3));
+    case(1, &[(0.0, 0.0)], (vec![-9.0], 3, Vec::new()));
+    case(3, &[(0.0, 0.0)], (vec![-10.6], 3, Vec::new()));
+    case(1, &[(20.0, -95.0)], (vec![], 3, Vec::new()));
+    case(
+      1,
+      &[(7.0, -75.0), (50.0, 0.0)],
+      (vec![], 2, vec![Sound::Hurt]),
+    );
+    case(1, &[(9.0, -75.0)], (vec![-84.0], 3, Vec::new()));
   }
 }

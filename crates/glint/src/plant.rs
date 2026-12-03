@@ -104,6 +104,8 @@ impl Plant {
 
         Burst::spawn(&mut commands, origin, Ink::Gold, 8);
 
+        commands.spawn(Sound::Coin);
+
         commands.entity(entity).remove::<Plant>().insert((
           Body {
             acceleration: Vec2::Y * Self::LIFT,
@@ -123,6 +125,8 @@ impl Plant {
         shake.jolt(Self::JOLT);
 
         Burst::spawn(&mut commands, origin, Ink::Slate, 6);
+
+        commands.spawn(Sound::Hurt);
 
         commands
           .entity(entity)
@@ -185,6 +189,7 @@ mod tests {
       lit: bool,
       state: (f32, f32, u8),
       expected: (Option<(f32, f32)>, Tally, [bool; 3]),
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -222,6 +227,15 @@ mod tests {
       world.run_system_once(Plant::tend).unwrap();
 
       assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
+
+      assert_eq!(
         (
           world
             .get::<Plant>(plant)
@@ -249,6 +263,7 @@ mod tests {
       true,
       (3.0, 12.0, 0),
       (Some((2.5, 12.0)), tally(0, 1, 0, 0), [false; 3]),
+      &[],
     );
 
     case(
@@ -256,6 +271,7 @@ mod tests {
       false,
       (3.0, 12.0, 0),
       (Some((3.0, 11.5)), tally(0, 0, 0, 0), [false; 3]),
+      &[],
     );
 
     case(
@@ -263,6 +279,7 @@ mod tests {
       true,
       (2.25, 12.0, 0),
       (Some((1.75, 12.0)), tally(0, 1, 0, 0), [false, false, true]),
+      &[],
     );
 
     case(
@@ -270,6 +287,7 @@ mod tests {
       true,
       (0.5, 12.0, 0),
       (None, tally(1, 0, 10, 0), [true; 3]),
+      &[Sound::Coin],
     );
 
     case(
@@ -277,6 +295,7 @@ mod tests {
       false,
       (3.0, 0.5, 2),
       (None, tally(0, 0, 0, 3), [false, true, true]),
+      &[Sound::Hurt],
     );
 
     case(
@@ -284,6 +303,7 @@ mod tests {
       false,
       (3.0, 0.5, 3),
       (Some((3.0, 0.5)), tally(0, 5, 0, 3), [false; 3]),
+      &[],
     );
 
     case(
@@ -291,6 +311,7 @@ mod tests {
       true,
       (8.0, 12.0, 0),
       (Some((8.0, 11.5)), tally(0, 0, 0, 0), [false; 3]),
+      &[],
     );
 
     case(
@@ -298,6 +319,7 @@ mod tests {
       false,
       (0.5, 12.0, 0),
       (None, tally(1, 0, 20, 0), [true; 3]),
+      &[Sound::Coin],
     );
   }
 }

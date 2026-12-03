@@ -68,6 +68,7 @@ impl Stray {
         commands.entity(stray).despawn();
         commands.spawn(Starling::bundle(&skin, position));
         Burst::spawn(&mut commands, position, Ink::Gold, 4);
+        commands.spawn(Sound::Chime);
         round.recruits += 1;
       }
     }
@@ -122,7 +123,12 @@ mod tests {
   #[test]
   fn recruit() {
     #[track_caller]
-    fn case(leader: f32, flock: &[f32], expected: (usize, usize, u32, usize)) {
+    fn case(
+      leader: f32,
+      flock: &[f32],
+      expected: (usize, usize, u32, usize),
+      cues: &[Sound],
+    ) {
       let mut world = World::new();
 
       world.init_resource::<Round>();
@@ -137,6 +143,15 @@ mod tests {
       world.run_system_once(Stray::recruit).unwrap();
 
       assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
+
+      assert_eq!(
         (
           world.query::<&Starling>().iter(&world).count(),
           world.query::<&Stray>().iter(&world).count(),
@@ -147,8 +162,8 @@ mod tests {
       );
     }
 
-    case(0.0, &[], (0, 1, 0, 0));
-    case(45.0, &[], (1, 0, 1, 4));
-    case(0.0, &[20.0, 58.0], (3, 0, 1, 4));
+    case(0.0, &[], (0, 1, 0, 0), &[]);
+    case(45.0, &[], (1, 0, 1, 4), &[Sound::Chime]);
+    case(0.0, &[20.0, 58.0], (3, 0, 1, 4), &[Sound::Chime]);
   }
 }

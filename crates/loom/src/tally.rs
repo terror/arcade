@@ -47,6 +47,7 @@ impl Tally {
   ) {
     if tally.tangles > *seen {
       shake.jolt(Self::JOLT);
+      commands.spawn(Sound::Hurt);
       Burst::spawn(&mut commands, Bench::CENTER, Ink::Mist, Self::SPARKS);
     }
 
@@ -114,7 +115,7 @@ mod tests {
   #[test]
   fn fray() {
     #[track_caller]
-    fn case(tangles: u8, expected: usize) {
+    fn case(tangles: u8, expected: (usize, &[Sound])) {
       let mut world = World::new();
 
       world.insert_resource(Tally {
@@ -126,11 +127,23 @@ mod tests {
 
       world.run_system_once(Tally::fray).unwrap();
 
-      assert_eq!(world.query::<&Lifetime>().iter(&world).count(), expected);
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
+      assert_eq!(
+        (
+          world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
+        ),
+        expected,
+      );
     }
 
-    case(0, 0);
-    case(1, 6);
+    case(0, (0, &[]));
+    case(1, (6, &[Sound::Hurt]));
   }
 
   #[test]

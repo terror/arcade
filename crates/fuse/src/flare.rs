@@ -52,6 +52,7 @@ impl Flare {
       } else {
         let ink = rng.pick(&Self::INKS).unwrap_or(Ink::Gold);
         Burst::spawn(&mut commands, position, ink, Self::SPARKS);
+        commands.spawn(Sound::Pop);
         shake.jolt(Self::JOLT);
       }
     }
@@ -65,7 +66,7 @@ mod tests {
   #[test]
   fn fly() {
     #[track_caller]
-    fn case(x: f32, dud: bool, expected: (usize, usize)) {
+    fn case(x: f32, dud: bool, expected: (usize, usize, &[Sound])) {
       let mut world = World::new();
 
       world.insert_resource(Rng::new(1));
@@ -82,17 +83,24 @@ mod tests {
 
       world.run_system_once(Flare::fly).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.query::<&Flare>().iter(&world).count(),
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(0.0, false, (1, 1));
-    case(8.0, false, (0, 12));
-    case(8.0, true, (0, 4));
+    case(0.0, false, (1, 1, &[]));
+    case(8.0, false, (0, 12, &[Sound::Pop]));
+    case(8.0, true, (0, 4, &[]));
   }
 }

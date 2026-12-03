@@ -32,6 +32,7 @@ impl Firefly {
         climb.bonus += Self::POINTS;
         commands.entity(firefly).despawn();
         Burst::spawn(&mut commands, at, Ink::Lime, 6);
+        commands.spawn(Sound::Chime);
       }
     }
   }
@@ -53,7 +54,7 @@ mod tests {
   #[test]
   fn catch() {
     #[track_caller]
-    fn case(latched: bool, x: f32, expected: (u32, usize)) {
+    fn case(latched: bool, x: f32, expected: (u32, usize, &[Sound])) {
       let mut world = World::new();
 
       world.init_resource::<Climb>();
@@ -71,17 +72,24 @@ mod tests {
 
       world.run_system_once(Firefly::catch).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.resource::<Climb>().bonus,
           world.query::<&Firefly>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(false, 16.0, (0, 1));
-    case(true, 6.0, (0, 1));
-    case(false, 6.0, (25, 0));
+    case(false, 16.0, (0, 1, &[]));
+    case(true, 6.0, (0, 1, &[]));
+    case(false, 6.0, (25, 0, &[Sound::Chime]));
   }
 }

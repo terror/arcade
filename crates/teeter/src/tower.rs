@@ -168,6 +168,8 @@ impl Tower {
 
     shake.jolt(Self::JOLT);
 
+    commands.spawn(Sound::Slide);
+
     tower.dishes.clear();
     tower.spill = Some(Timer::from_seconds(Self::SPILL, TimerMode::Once));
   }
@@ -369,7 +371,12 @@ mod tests {
   #[test]
   fn topple() {
     #[track_caller]
-    fn case(lean: f32, spill: Option<Timer>, expected: (usize, usize, bool)) {
+    fn case(
+      lean: f32,
+      spill: Option<Timer>,
+      expected: (usize, usize, bool),
+      cues: &[Sound],
+    ) {
       let mut world = world(Tower {
         lean,
         spill,
@@ -377,6 +384,15 @@ mod tests {
       });
 
       world.run_system_once(Tower::topple).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let dishes = world.query::<&Dish>().iter(&world).count();
 
@@ -388,10 +404,10 @@ mod tests {
       );
     }
 
-    case(1.0, None, (0, 3, false));
-    case(1.1, None, (3, 0, true));
-    case(-1.1, None, (3, 0, true));
-    case(1.1, Some(Timer::default()), (0, 3, true));
+    case(1.0, None, (0, 3, false), &[]);
+    case(1.1, None, (3, 0, true), &[Sound::Slide]);
+    case(-1.1, None, (3, 0, true), &[Sound::Slide]);
+    case(1.1, Some(Timer::default()), (0, 3, true), &[]);
   }
 
   #[test]

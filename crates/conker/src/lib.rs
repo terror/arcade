@@ -7,7 +7,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Canvas, Controls, Game, Goal, Ink, Label,
     Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Status,
+    Sound, Status,
   },
   std::f32::consts::TAU,
 };

@@ -9,7 +9,7 @@ use {
   },
   engine::{
     Art, Bitmap, Controls, Game, Goal, Ink, Label, Lesson, Outcome, Phase,
-    Result, Rng, Screen, Status,
+    Result, Rng, Screen, Sound, Status,
   },
 };
 

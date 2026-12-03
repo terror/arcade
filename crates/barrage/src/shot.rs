@@ -46,6 +46,8 @@ impl Shot {
           Sprite::from_image(skin.burst.clone()),
           Transform::from_translation(at.translation),
         ));
+
+        commands.spawn(Sound::Pop);
       } else if transform.translation.y > Screen::EDGE {
         commands.entity(shot).despawn();
       }
@@ -60,7 +62,10 @@ mod tests {
   #[test]
   fn fly() {
     #[track_caller]
-    fn case(shots: &[f32], expected: (Vec<f32>, usize, u32, usize)) {
+    fn case(
+      shots: &[f32],
+      expected: (Vec<f32>, usize, u32, usize, Vec<Sound>),
+    ) {
       let mut world = World::new();
 
       let mut time = Time::<()>::default();
@@ -91,14 +96,19 @@ mod tests {
           world.query::<&Drone>().iter(&world).count(),
           world.resource::<Progress>().score,
           world.query::<&Lifetime>().iter(&world).count(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
         ),
         expected,
       );
     }
 
-    case(&[0.0], (vec![24.0], 1, 0, 0));
-    case(&[25.0], (vec![], 0, 30, 1));
-    case(&[25.0, 26.0], (vec![50.0], 0, 30, 1));
-    case(&[90.0], (vec![], 1, 0, 0));
+    case(&[0.0], (vec![24.0], 1, 0, 0, Vec::new()));
+    case(&[25.0], (vec![], 0, 30, 1, vec![Sound::Pop]));
+    case(&[25.0, 26.0], (vec![50.0], 0, 30, 1, vec![Sound::Pop]));
+    case(&[90.0], (vec![], 1, 0, 0, Vec::new()));
   }
 }

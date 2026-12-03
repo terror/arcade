@@ -9,7 +9,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Goal,
     Grid, Ink, Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout,
-    Result, Rng, Screen, Shake, Status,
+    Result, Rng, Screen, Shake, Sound, Status,
   },
   std::{
     collections::{HashMap, VecDeque},

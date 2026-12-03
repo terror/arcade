@@ -122,6 +122,7 @@ impl Belt {
 
     if Memo::due(belt.dealt) {
       memo.issue(&mut rng);
+      commands.spawn(Sound::Slide);
     }
   }
 
@@ -294,6 +295,7 @@ mod tests {
       dealt: u32,
       elapsed: u64,
       expected: (Vec<(Package, Vec3)>, u32, f32, Option<Order>),
+      sounds: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -317,20 +319,29 @@ mod tests {
         .map(|(package, transform)| (*package, transform.translation))
         .collect::<Vec<(Package, Vec3)>>();
 
+      let played = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let belt = world.resource::<Belt>();
 
       assert_eq!(
         (
-          fed,
-          belt.dealt,
-          belt.timer.duration().as_secs_f32(),
-          world.resource::<Memo>().pending,
+          (
+            fed,
+            belt.dealt,
+            belt.timer.duration().as_secs_f32(),
+            world.resource::<Memo>().pending,
+          ),
+          played.as_slice(),
         ),
-        expected,
+        (expected, sounds),
       );
     }
 
-    case(0, 700, (Vec::new(), 0, 0.8, None));
+    case(0, 700, (Vec::new(), 0, 0.8, None), &[]);
 
     case(
       0,
@@ -349,6 +360,7 @@ mod tests {
         2.564_999_8,
         None,
       ),
+      &[],
     );
 
     case(
@@ -368,6 +380,7 @@ mod tests {
         2.389_999_9,
         Some(Order::Swap(Direction::Left, Direction::Right)),
       ),
+      &[Sound::Slide],
     );
   }
 

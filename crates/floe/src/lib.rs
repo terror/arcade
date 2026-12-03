@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Game, Glide, Goal,
     Grid, Ink, Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout,
-    Result, Rng, Screen, Shake, Status,
+    Result, Rng, Screen, Shake, Sound, Status,
   },
   std::{collections::HashMap, f32::consts::FRAC_PI_2},
 };

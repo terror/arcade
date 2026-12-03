@@ -143,6 +143,7 @@ impl Sheep {
       round.score = round.score.saturating_add(Round::POINTS);
 
       Burst::spawn(&mut commands, position, Ink::Gold, Self::SPARKS);
+      commands.spawn(Sound::Coin);
     }
   }
 
@@ -387,7 +388,7 @@ mod tests {
   #[test]
   fn pen() {
     #[track_caller]
-    fn case(mood: Mood, x: f32, expected: (Mood, u8, u32, usize)) {
+    fn case(mood: Mood, x: f32, expected: (Mood, u8, u32, usize, &[Sound])) {
       let mut world = World::new();
 
       world.insert_resource(Round {
@@ -406,22 +407,40 @@ mod tests {
 
       let (penned, score) = (round.penned, round.score);
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.get::<Sheep>(entity).unwrap().mood,
           penned,
           score,
           world.query::<&Lifetime>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(Mood::Grazing, 100.0, (Mood::Grazing, 2, 20, 0));
-    case(Mood::Grazing, 104.0, (Mood::Penned(2), 3, 30, 6));
-    case(Mood::Sulking, 104.0, (Mood::Penned(2), 3, 30, 6));
-    case(Mood::Carried, 104.0, (Mood::Carried, 2, 20, 0));
-    case(Mood::Penned(0), 104.0, (Mood::Penned(0), 2, 20, 0));
+    case(Mood::Grazing, 100.0, (Mood::Grazing, 2, 20, 0, &[]));
+
+    case(
+      Mood::Grazing,
+      104.0,
+      (Mood::Penned(2), 3, 30, 6, &[Sound::Coin]),
+    );
+
+    case(
+      Mood::Sulking,
+      104.0,
+      (Mood::Penned(2), 3, 30, 6, &[Sound::Coin]),
+    );
+
+    case(Mood::Carried, 104.0, (Mood::Carried, 2, 20, 0, &[]));
+    case(Mood::Penned(0), 104.0, (Mood::Penned(0), 2, 20, 0, &[]));
   }
 
   #[test]

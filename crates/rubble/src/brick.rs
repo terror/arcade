@@ -51,6 +51,7 @@ impl Brick {
       }
 
       commands.entity(entity).despawn();
+      commands.spawn(Sound::Pop);
       progress.score += Self::POINTS;
     }
   }
@@ -75,7 +76,11 @@ mod tests {
   #[test]
   fn shatter() {
     #[track_caller]
-    fn case(position: Vec2, velocity: Vec2, expected: (Vec2, u32, usize)) {
+    fn case(
+      position: Vec2,
+      velocity: Vec2,
+      expected: (Vec2, u32, usize, Vec<Sound>),
+    ) {
       let mut world = World::new();
 
       world.init_resource::<Progress>();
@@ -97,6 +102,11 @@ mod tests {
           world.get::<Ball>(ball).unwrap().velocity,
           world.resource::<Progress>().score,
           world.query::<&Brick>().iter(&world).count(),
+          world
+            .query::<&Sound>()
+            .iter(&world)
+            .copied()
+            .collect::<Vec<Sound>>(),
         ),
         expected,
       );
@@ -105,27 +115,27 @@ mod tests {
     case(
       Vec2::new(0.0, -20.0),
       Vec2::new(10.0, 50.0),
-      (Vec2::new(10.0, 50.0), 0, 2),
+      (Vec2::new(10.0, 50.0), 0, 2, Vec::new()),
     );
     case(
       Vec2::new(0.0, -5.0),
       Vec2::new(10.0, 50.0),
-      (Vec2::new(10.0, -50.0), 10, 1),
+      (Vec2::new(10.0, -50.0), 10, 1, vec![Sound::Pop]),
     );
     case(
       Vec2::new(0.0, 5.0),
       Vec2::new(10.0, -50.0),
-      (Vec2::new(10.0, 50.0), 10, 1),
+      (Vec2::new(10.0, 50.0), 10, 1, vec![Sound::Pop]),
     );
     case(
       Vec2::new(-13.0, 0.0),
       Vec2::new(10.0, 50.0),
-      (Vec2::new(-10.0, 50.0), 10, 1),
+      (Vec2::new(-10.0, 50.0), 10, 1, vec![Sound::Pop]),
     );
     case(
       Vec2::new(11.0, -5.0),
       Vec2::new(10.0, 50.0),
-      (Vec2::new(10.0, -50.0), 10, 1),
+      (Vec2::new(10.0, -50.0), 10, 1, vec![Sound::Pop]),
     );
   }
 }

@@ -11,6 +11,7 @@ impl Hand {
     controls: Res<Controls>,
     time: Res<Time>,
     mut clock: ResMut<Clock>,
+    mut commands: Commands,
     mut hand: ResMut<Hand>,
     mut well: ResMut<Well>,
   ) {
@@ -36,6 +37,7 @@ impl Hand {
       well.0.extend(piece.cells());
       hand.piece = None;
       clock.settle = Clock::once(Clock::LOCK);
+      commands.spawn(Sound::Thud);
     }
   }
 
@@ -51,10 +53,19 @@ impl Hand {
     }
   }
 
-  fn place(&mut self, well: &Well, candidates: impl Iterator<Item = Piece>) {
-    if let Some(piece) = candidates.into_iter().find(|piece| well.fits(piece)) {
-      self.piece = Some(piece);
-    }
+  fn place(
+    &mut self,
+    well: &Well,
+    candidates: impl Iterator<Item = Piece>,
+  ) -> bool {
+    let Some(piece) = candidates.into_iter().find(|piece| well.fits(piece))
+    else {
+      return false;
+    };
+
+    self.piece = Some(piece);
+
+    true
   }
 
   pub(crate) fn slide(
@@ -93,13 +104,14 @@ impl Hand {
     controls: Res<Controls>,
     time: Res<Time<Virtual>>,
     well: Res<Well>,
+    mut commands: Commands,
     mut hand: ResMut<Hand>,
   ) {
     let Some(piece) = hand.piece.clone().filter(|_| !time.is_paused()) else {
       return;
     };
 
-    if controls.tap || controls.turn == Some(Direction::Up) {
+    let placed = if controls.tap || controls.turn == Some(Direction::Up) {
       let rotated = piece.rotated();
 
       hand.place(
@@ -107,9 +119,15 @@ impl Hand {
         [0, -1, 1]
           .into_iter()
           .map(|kick| rotated.shifted(I16Vec2::new(kick, 0))),
-      );
+      )
     } else if let Some(turn) = controls.turn {
-      hand.place(&well, [piece.shifted(turn.vector())].into_iter());
+      hand.place(&well, [piece.shifted(turn.vector())].into_iter())
+    } else {
+      false
+    };
+
+    if placed {
+      commands.spawn(Sound::Blip);
     }
   }
 }
@@ -164,7 +182,7 @@ mod tests {
       down: f32,
       height: i16,
       elapsed: u64,
-      expected: (Option<(i16, i16)>, usize),
+      expected: (Option<(i16, i16)>, usize, Vec<Sound>),
     ) {
       let mut world = world(
         Controls {
@@ -177,13 +195,22 @@ mod tests {
 
       world.run_system_once(Hand::fall).unwrap();
 
-      assert_eq!((origin(&world), world.resource::<Well>().0.len()), expected);
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
+      assert_eq!(
+        (origin(&world), world.resource::<Well>().0.len(), sounds),
+        expected
+      );
     }
 
-    case(0.0, 14, 500, (Some((3, 14)), 0));
-    case(0.0, 14, 700, (Some((3, 13)), 0));
-    case(-1.0, 14, 50, (Some((3, 13)), 0));
-    case(0.0, 1, 700, (None, 3));
+    case(0.0, 14, 500, (Some((3, 14)), 0, Vec::new()));
+    case(0.0, 14, 700, (Some((3, 13)), 0, Vec::new()));
+    case(-1.0, 14, 50, (Some((3, 13)), 0, Vec::new()));
+    case(0.0, 1, 700, (None, 3, vec![Sound::Thud]));
   }
 
   #[test]
@@ -244,7 +271,12 @@ mod tests {
   #[test]
   fn steer() {
     #[track_caller]
-    fn case(controls: Controls, column: i16, expected: Vec<(i16, i16)>) {
+    fn case(
+      controls: Controls,
+      column: i16,
+      expected: Vec<(i16, i16)>,
+      cues: &[Sound],
+    ) {
       let mut world = world(
         controls,
         Piece::mono(Ink::Cherry).shifted(I16Vec2::new(column - 3, 0)),
@@ -252,6 +284,12 @@ mod tests {
       );
 
       world.run_system_once(Hand::steer).unwrap();
+
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
 
       assert_eq!(
         world
@@ -263,6 +301,8 @@ mod tests {
           .collect::<Vec<(i16, i16)>>(),
         expected,
       );
+
+      assert_eq!(sounds, cues);
     }
 
     let turn = |turn| Controls {
@@ -270,12 +310,37 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), 3, vec![(3, 15), (3, 14), (3, 13)]);
-    case(turn(Direction::Left), 3, vec![(2, 15), (2, 14), (2, 13)]);
-    case(turn(Direction::Left), 0, vec![(0, 15), (0, 14), (0, 13)]);
-    case(turn(Direction::Down), 3, vec![(3, 14), (3, 13), (3, 12)]);
-    case(turn(Direction::Up), 3, vec![(4, 14), (3, 14), (2, 14)]);
-    case(turn(Direction::Up), 0, vec![(2, 14), (1, 14), (0, 14)]);
+    case(Controls::default(), 3, vec![(3, 15), (3, 14), (3, 13)], &[]);
+    case(
+      turn(Direction::Left),
+      3,
+      vec![(2, 15), (2, 14), (2, 13)],
+      &[Sound::Blip],
+    );
+    case(
+      turn(Direction::Left),
+      0,
+      vec![(0, 15), (0, 14), (0, 13)],
+      &[],
+    );
+    case(
+      turn(Direction::Down),
+      3,
+      vec![(3, 14), (3, 13), (3, 12)],
+      &[Sound::Blip],
+    );
+    case(
+      turn(Direction::Up),
+      3,
+      vec![(4, 14), (3, 14), (2, 14)],
+      &[Sound::Blip],
+    );
+    case(
+      turn(Direction::Up),
+      0,
+      vec![(2, 14), (1, 14), (0, 14)],
+      &[Sound::Blip],
+    );
 
     case(
       Controls {
@@ -284,6 +349,7 @@ mod tests {
       },
       7,
       vec![(7, 14), (6, 14), (5, 14)],
+      &[Sound::Blip],
     );
   }
 }

@@ -126,6 +126,12 @@ impl Well {
 
     round.chain += 1;
 
+    commands.spawn(Sound::Pop);
+
+    if round.chain > 1 {
+      commands.spawn(Sound::Coin);
+    }
+
     for cell in groups.iter().flatten() {
       well.0.remove(cell);
       round.score += Round::POINTS * round.chain;
@@ -139,7 +145,14 @@ impl Well {
       ));
     }
 
+    let level = round.level();
+
     round.cleared += 1;
+
+    if round.level() > level {
+      commands.spawn(Sound::Fanfare);
+    }
+
     clock.settle = Clock::once(Clock::POP);
   }
 
@@ -282,30 +295,67 @@ mod tests {
 
   #[test]
   fn resolve_clears_groups() {
-    let mut world = world(well(&["a", ".", "cccc"]), None, 200);
+    #[track_caller]
+    fn case(round: Round, expected: (Round, Vec<Sound>)) {
+      let mut world = world(well(&["a", ".", "cccc"]), None, 200);
 
-    world.run_system_once(Well::resolve).unwrap();
+      world.insert_resource(round);
 
-    let flashes = world.query::<&Lifetime>().iter(&world).count();
+      world.run_system_once(Well::resolve).unwrap();
 
-    assert_eq!(
+      let flashes = world.query::<&Lifetime>().iter(&world).count();
+
+      let mut sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
+      sounds.sort();
+
+      assert_eq!(
+        (
+          world.resource::<Well>(),
+          (*world.resource::<Round>(), sounds),
+          world.resource::<Hand>().piece.is_none(),
+          flashes,
+          world.resource::<Clock>().settle.duration(),
+        ),
+        (
+          &well(&["a", "."]),
+          expected,
+          true,
+          4,
+          Duration::from_secs_f32(0.3),
+        ),
+      );
+    }
+
+    case(
+      Round::default(),
       (
-        world.resource::<Well>(),
-        *world.resource::<Round>(),
-        world.resource::<Hand>().piece.is_none(),
-        flashes,
-        world.resource::<Clock>().settle.duration(),
-      ),
-      (
-        &well(&["a", "."]),
         Round {
           chain: 1,
           cleared: 1,
           score: 40,
         },
-        true,
-        4,
-        Duration::from_secs_f32(0.3),
+        vec![Sound::Pop],
+      ),
+    );
+
+    case(
+      Round {
+        chain: 1,
+        cleared: 4,
+        score: 0,
+      },
+      (
+        Round {
+          chain: 2,
+          cleared: 5,
+          score: 80,
+        },
+        vec![Sound::Coin, Sound::Fanfare, Sound::Pop],
       ),
     );
   }

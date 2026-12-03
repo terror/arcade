@@ -53,11 +53,15 @@ impl Dish {
 
         if tower.dishes.len() < stack {
           Burst::spawn(&mut commands, position, Ink::Gold, 12);
+          commands.spawn(Sound::Fanfare);
+        } else {
+          commands.spawn(Sound::Coin);
         }
       } else if position.y <= Cafe::FLOOR {
         tower.flinch(dish.0, gap.x);
         shake.jolt(dish.0.heft());
         Burst::spawn(&mut commands, position, dish.0.ink(), 6);
+        commands.spawn(Sound::Pop);
       } else {
         continue;
       }
@@ -79,6 +83,7 @@ mod tests {
       position: Vec2,
       velocity: Vec2,
       expected: (usize, usize, u32, f32, usize),
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -97,6 +102,15 @@ mod tests {
       ));
 
       world.run_system_once(Dish::fall).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       let dishes = world.query::<&Dish>().iter(&world).count();
 
@@ -123,12 +137,48 @@ mod tests {
 
     let down = Vec2::new(0.0, -10.0);
 
-    case(upright(), Vec2::new(0.0, 20.0), down, (1, 3, 0, 0.0, 0));
-    case(upright(), Vec2::new(6.0, -44.0), down, (0, 4, 4, 0.05, 0));
-    case(upright(), Vec2::new(6.0, -44.0), -down, (1, 3, 0, 0.0, 0));
-    case(upright(), Vec2::new(13.0, -44.0), down, (1, 3, 0, 0.0, 0));
-    case(upright(), Vec2::new(0.0, -40.0), down, (1, 3, 0, 0.0, 0));
-    case(upright(), Vec2::new(50.0, -88.0), down, (0, 3, 0, -0.06, 6));
+    case(
+      upright(),
+      Vec2::new(0.0, 20.0),
+      down,
+      (1, 3, 0, 0.0, 0),
+      &[],
+    );
+    case(
+      upright(),
+      Vec2::new(6.0, -44.0),
+      down,
+      (0, 4, 4, 0.05, 0),
+      &[Sound::Coin],
+    );
+    case(
+      upright(),
+      Vec2::new(6.0, -44.0),
+      -down,
+      (1, 3, 0, 0.0, 0),
+      &[],
+    );
+    case(
+      upright(),
+      Vec2::new(13.0, -44.0),
+      down,
+      (1, 3, 0, 0.0, 0),
+      &[],
+    );
+    case(
+      upright(),
+      Vec2::new(0.0, -40.0),
+      down,
+      (1, 3, 0, 0.0, 0),
+      &[],
+    );
+    case(
+      upright(),
+      Vec2::new(50.0, -88.0),
+      down,
+      (0, 3, 0, -0.06, 6),
+      &[Sound::Pop],
+    );
 
     case(
       Tower {
@@ -139,6 +189,7 @@ mod tests {
       Vec2::new(0.0, -10.0),
       down,
       (0, 3, 116, 0.0, 12),
+      &[Sound::Fanfare],
     );
 
     case(
@@ -149,6 +200,7 @@ mod tests {
       Vec2::new(6.0, -44.0),
       down,
       (1, 3, 0, 0.0, 0),
+      &[],
     );
   }
 }

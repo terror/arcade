@@ -44,11 +44,15 @@ impl Pelican {
       return;
     };
 
+    commands.spawn(Sound::Jump);
+
     let ink = if package.passes(turn, *signs) {
       ledger.file(package.kind.points());
+      commands.spawn(Sound::Coin);
       package.shape.ink()
     } else {
       ledger.botch();
+      commands.spawn(Sound::Hurt);
       Ink::Cherry
     };
 
@@ -93,6 +97,7 @@ impl Pelican {
       commands.entity(entity).insert(package.look(&skin));
 
       Burst::spawn(&mut commands, position, Ink::Cherry, Self::SPARKS);
+      commands.spawn(Sound::Blip);
     }
   }
 }
@@ -134,6 +139,7 @@ mod tests {
       front: (Kind, u8, bool),
       paused: bool,
       expected: (Ledger, Vec<(Ink, Vec2)>, Vec<u8>),
+      sounds: &[Sound],
     ) {
       let (kind, slot, stamped) = front;
 
@@ -174,7 +180,19 @@ mod tests {
 
       slots.sort_unstable();
 
-      assert_eq!((*world.resource::<Ledger>(), flights, slots), expected);
+      let played = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
+      assert_eq!(
+        (
+          (*world.resource::<Ledger>(), flights, slots),
+          played.as_slice(),
+        ),
+        (expected, sounds),
+      );
     }
 
     let (left, right) = (Some(Direction::Left), Some(Direction::Right));
@@ -193,14 +211,15 @@ mod tests {
       ..default()
     };
 
-    case(None, (Kind::Plain, 0, false), false, idle.clone());
-    case(right, (Kind::Plain, 0, false), true, idle);
+    case(None, (Kind::Plain, 0, false), false, idle.clone(), &[]);
+    case(right, (Kind::Plain, 0, false), true, idle, &[]);
 
     case(
       right,
       (Kind::Plain, 1, false),
       false,
       (Ledger::default(), Vec::new(), vec![1, 2]),
+      &[],
     );
 
     case(
@@ -212,6 +231,7 @@ mod tests {
         vec![(Ink::Gold, Vec2::new(136.0, -4.0))],
         vec![0],
       ),
+      &[Sound::Jump, Sound::Coin],
     );
 
     case(
@@ -223,6 +243,7 @@ mod tests {
         vec![(Ink::Cherry, Vec2::new(-136.0, -4.0))],
         vec![0],
       ),
+      &[Sound::Jump, Sound::Hurt],
     );
 
     case(
@@ -234,6 +255,7 @@ mod tests {
         vec![(Ink::Cherry, Vec2::new(136.0, -4.0))],
         vec![0],
       ),
+      &[Sound::Jump, Sound::Hurt],
     );
 
     case(
@@ -245,6 +267,7 @@ mod tests {
         vec![(Ink::Gold, Vec2::new(136.0, -4.0))],
         vec![0],
       ),
+      &[Sound::Jump, Sound::Coin],
     );
 
     case(
@@ -256,6 +279,7 @@ mod tests {
         vec![(Ink::Gold, Vec2::new(-136.0, -4.0))],
         vec![0],
       ),
+      &[Sound::Jump, Sound::Coin],
     );
   }
 
@@ -303,7 +327,7 @@ mod tests {
       tap: bool,
       front: (Kind, u8),
       paused: bool,
-      expected: (bool, usize),
+      expected: (bool, usize, &[Sound]),
     ) {
       let mut world = world(
         Controls { tap, ..default() },
@@ -320,19 +344,26 @@ mod tests {
 
       let sparks = world.query::<&Lifetime>().iter(&world).count();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.query::<&Package>().single(&world).unwrap().stamped,
           sparks,
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(false, (Kind::Fragile, 0), false, (false, 0));
-    case(true, (Kind::Fragile, 0), true, (false, 0));
-    case(true, (Kind::Fragile, 1), false, (false, 0));
-    case(true, (Kind::Plain, 0), false, (false, 0));
-    case(true, (Kind::Fragile, 0), false, (true, 6));
+    case(false, (Kind::Fragile, 0), false, (false, 0, &[]));
+    case(true, (Kind::Fragile, 0), true, (false, 0, &[]));
+    case(true, (Kind::Fragile, 1), false, (false, 0, &[]));
+    case(true, (Kind::Plain, 0), false, (false, 0, &[]));
+    case(true, (Kind::Fragile, 0), false, (true, 6, &[Sound::Blip]));
   }
 }

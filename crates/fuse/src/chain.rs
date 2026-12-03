@@ -99,6 +99,8 @@ impl Chain {
 
     let from = Yard::GRID.center(launch.cell).as_vec2();
 
+    commands.spawn(Sound::Zap);
+
     for flight in launch.flights {
       let to = Yard::GRID.center(flight.to).as_vec2();
 
@@ -208,7 +210,7 @@ mod tests {
     fn case(
       rows: &[&str],
       steps: usize,
-      expected: (usize, usize, Vec<Glide>, f32, bool),
+      expected: (usize, usize, Vec<Glide>, f32, bool, Vec<Sound>),
     ) {
       let mut world = World::new();
 
@@ -232,6 +234,12 @@ mod tests {
         .copied()
         .collect::<Vec<Glide>>();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       let chain = world.resource::<Chain>();
 
       assert_eq!(
@@ -241,6 +249,7 @@ mod tests {
           glides,
           chain.timer.duration().as_secs_f32(),
           chain.spent(),
+          sounds,
         ),
         expected,
       );
@@ -251,26 +260,54 @@ mod tests {
       target: Vec2::new(x, y),
     };
 
-    case(&[">>"], 1, (0, 2, vec![], 0.0, false));
+    case(&[">>"], 1, (0, 2, vec![], 0.0, false, vec![]));
     case(
       &["E>"],
       1,
-      (1, 1, vec![glide(24.0 / 0.18, -60.0, -60.0)], 0.33, false),
+      (
+        1,
+        1,
+        vec![glide(24.0 / 0.18, -60.0, -60.0)],
+        0.33,
+        false,
+        vec![Sound::Zap],
+      ),
     );
     case(
       &["E>"],
       2,
-      (1, 1, vec![glide(24.0 / 0.18, -60.0, -60.0)], 0.33, false),
+      (
+        1,
+        1,
+        vec![glide(24.0 / 0.18, -60.0, -60.0)],
+        0.33,
+        false,
+        vec![Sound::Zap],
+      ),
     );
     case(
       &["N"],
       1,
-      (1, 0, vec![glide(144.0 / 0.18, -84.0, 84.0)], 0.7, false),
+      (
+        1,
+        0,
+        vec![glide(144.0 / 0.18, -84.0, 84.0)],
+        0.7,
+        false,
+        vec![Sound::Zap],
+      ),
     );
     case(
       &["N"],
       8,
-      (1, 0, vec![glide(144.0 / 0.18, -84.0, 84.0)], 0.7, true),
+      (
+        1,
+        0,
+        vec![glide(144.0 / 0.18, -84.0, 84.0)],
+        0.7,
+        true,
+        vec![Sound::Zap],
+      ),
     );
   }
 }

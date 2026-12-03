@@ -8,7 +8,8 @@ use {
   bevy::prelude::*,
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Goal, Ink,
-    Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Status,
+    Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound,
+    Status,
   },
   std::collections::HashMap,
 };

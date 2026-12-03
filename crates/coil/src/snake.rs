@@ -122,6 +122,7 @@ impl Snake {
   pub(crate) fn steer(
     controls: Res<Controls>,
     time: Res<Time<Virtual>>,
+    mut commands: Commands,
     mut snake: ResMut<Snake>,
   ) {
     let Some(turn) = controls.turn else {
@@ -136,6 +137,7 @@ impl Snake {
       && snake.turns.len() < Self::BUFFER
     {
       snake.turns.push_back(turn);
+      commands.spawn(Sound::Blip);
     }
   }
 
@@ -341,6 +343,7 @@ mod tests {
       queued: &[Direction],
       paused: bool,
       expected: &[Direction],
+      cues: &[Sound],
     ) {
       let mut world = World::new();
 
@@ -365,28 +368,43 @@ mod tests {
 
       world.run_system_once(Snake::steer).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(world.resource::<Snake>().turns, expected);
+      assert_eq!(sounds, cues);
     }
 
-    case(Direction::Up, &[], false, &[Direction::Up]);
-    case(Direction::Up, &[], true, &[]);
-    case(Direction::Right, &[], false, &[]);
-    case(Direction::Left, &[], false, &[]);
+    case(Direction::Up, &[], false, &[Direction::Up], &[Sound::Blip]);
+    case(Direction::Up, &[], true, &[], &[]);
+    case(Direction::Right, &[], false, &[], &[]);
+    case(Direction::Left, &[], false, &[], &[]);
 
     case(
       Direction::Left,
       &[Direction::Up],
       false,
       &[Direction::Up, Direction::Left],
+      &[Sound::Blip],
     );
 
-    case(Direction::Down, &[Direction::Up], false, &[Direction::Up]);
+    case(
+      Direction::Down,
+      &[Direction::Up],
+      false,
+      &[Direction::Up],
+      &[],
+    );
 
     case(
       Direction::Down,
       &[Direction::Up, Direction::Left],
       false,
       &[Direction::Up, Direction::Left],
+      &[],
     );
   }
 

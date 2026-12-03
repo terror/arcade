@@ -9,7 +9,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Direction, Game,
     Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result,
-    Rng, Screen, Shake, Status,
+    Rng, Screen, Shake, Sound, Status,
   },
   std::collections::{HashMap, HashSet},
 };

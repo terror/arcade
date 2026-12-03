@@ -68,6 +68,8 @@ impl Omen {
       ));
     }
 
+    commands.spawn(Sound::Blip);
+
     round.sorties += 1;
     clock.raid = Clock::once(stage.interval());
   }
@@ -110,6 +112,8 @@ impl Omen {
           omen.origin,
           (target - omen.origin).normalize_or(Vec2::X) * stage.speed(),
         ));
+
+        commands.spawn(Sound::Slide);
       } else {
         let shown = omen.fuse.elapsed_secs() % Self::BLINK < Self::BLINK * 0.6;
 
@@ -145,10 +149,24 @@ mod tests {
   #[test]
   fn scramble() {
     #[track_caller]
-    fn case(round: Round, elapsed: u64, expected: (Vec<Vec2>, u32, f32)) {
+    fn case(
+      round: Round,
+      elapsed: u64,
+      expected: (Vec<Vec2>, u32, f32),
+      cues: &[Sound],
+    ) {
       let mut world = world(round, elapsed);
 
       world.run_system_once(Omen::scramble).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       assert_eq!(
         (
@@ -170,11 +188,12 @@ mod tests {
       ..default()
     };
 
-    case(Round::default(), 2000, (vec![], 0, 3.0));
+    case(Round::default(), 2000, (vec![], 0, 3.0), &[]);
     case(
       Round::default(),
       3000,
       (vec![Vec2::new(-150.0, 0.0)], 1, 5.0),
+      &[Sound::Blip],
     );
     case(
       dusk,
@@ -184,6 +203,7 @@ mod tests {
         3,
         4.0,
       ),
+      &[Sound::Blip],
     );
   }
 
@@ -194,6 +214,7 @@ mod tests {
       origin: Vec2,
       elapsed: u64,
       expected: (Vec<Visibility>, Vec<(Vec2, Vec2, bool)>),
+      cues: &[Sound],
     ) {
       let mut world = world(Round::default(), elapsed);
 
@@ -211,6 +232,15 @@ mod tests {
       }
 
       world.run_system_once(Omen::warn).unwrap();
+
+      assert_eq!(
+        world
+          .query::<&Sound>()
+          .iter(&world)
+          .copied()
+          .collect::<Vec<Sound>>(),
+        cues,
+      );
 
       assert_eq!(
         (
@@ -231,8 +261,13 @@ mod tests {
       );
     }
 
-    case(Omen::OPENING, 100, (vec![Visibility::Inherited], vec![]));
-    case(Omen::OPENING, 200, (vec![Visibility::Hidden], vec![]));
+    case(
+      Omen::OPENING,
+      100,
+      (vec![Visibility::Inherited], vec![]),
+      &[],
+    );
+    case(Omen::OPENING, 200, (vec![Visibility::Hidden], vec![]), &[]);
 
     case(
       Omen::OPENING,
@@ -241,6 +276,7 @@ mod tests {
         vec![],
         vec![(Omen::OPENING, Vec2::new(189.73738, 9.986_178), false)],
       ),
+      &[Sound::Slide],
     );
 
     case(
@@ -250,6 +286,7 @@ mod tests {
         vec![],
         vec![(-Omen::OPENING, Vec2::new(-189.73738, 9.986_178), true)],
       ),
+      &[Sound::Slide],
     );
   }
 }

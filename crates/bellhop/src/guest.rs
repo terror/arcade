@@ -138,6 +138,8 @@ impl Guest {
         Self::HUFF,
         Label::new("!", Ink::Cherry, 2),
       );
+
+      commands.spawn(Sound::Hurt);
     }
   }
 
@@ -305,7 +307,7 @@ mod tests {
     fn case(
       mood: f32,
       place: Place,
-      expected: (Option<f32>, u8, Option<f32>, usize),
+      expected: (Option<f32>, u8, Option<f32>, usize, &[Sound]),
     ) {
       let mut world = world();
 
@@ -320,20 +322,37 @@ mod tests {
 
       world.run_system_once(Guest::fret).unwrap();
 
+      let sounds = world
+        .query::<&Sound>()
+        .iter(&world)
+        .copied()
+        .collect::<Vec<Sound>>();
+
       assert_eq!(
         (
           world.get::<Guest>(entity).map(|guest| guest.mood),
           world.resource::<Tally>().stormed,
           world.get::<Glide>(entity).map(|glide| glide.target.x),
           world.query::<&Meter>().iter(&world).count(),
+          sounds.as_slice(),
         ),
         expected,
       );
     }
 
-    case(1.0, Place::Landing(2), (Some(0.9), 0, None, 1));
-    case(0.05, Place::Landing(2), (None, 1, Some(-150.0), 0));
-    case(0.05, Place::Car(0), (None, 1, Some(-36.0), 0));
+    case(1.0, Place::Landing(2), (Some(0.9), 0, None, 1, &[]));
+
+    case(
+      0.05,
+      Place::Landing(2),
+      (None, 1, Some(-150.0), 0, &[Sound::Hurt]),
+    );
+
+    case(
+      0.05,
+      Place::Car(0),
+      (None, 1, Some(-36.0), 0, &[Sound::Hurt]),
+    );
   }
 
   #[test]
