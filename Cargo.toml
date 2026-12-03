@@ -55,6 +55,7 @@ conker = { version = "0.0.0", path = "crates/conker" }
 engine = { version = "0.0.0", path = "crates/engine" }
 floe = { version = "0.0.0", path = "crates/floe" }
 fuse = { version = "0.0.0", path = "crates/fuse" }
+glint = { version = "0.0.0", path = "crates/glint" }
 loom = { version = "0.0.0", path = "crates/loom" }
 moth = { version = "0.0.0", path = "crates/moth" }
 rally = { version = "0.0.0", path = "crates/rally" }

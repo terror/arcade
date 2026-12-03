@@ -242,6 +242,7 @@ dependencies = [
  "engine",
  "floe",
  "fuse",
+ "glint",
  "loom",
  "moth",
  "rally",
@@ -2790,6 +2791,14 @@ dependencies = [
  "libm",
  "rand",
  "serde_core",
+]
+
+[[package]]
+name = "glint"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]

@@ -222,5 +222,25 @@
     "description": "A hopeless moth climbs the night by circling lanterns and flinging itself at the next one. Let go at the right moment, and never trust a light that flickers.",
     "name": "Moth",
     "slug": "moth"
+  },
+  {
+    "controls": [
+      {
+        "action": "Aim",
+        "input": "W A S D"
+      },
+      {
+        "action": "Flip mirror",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/glint.png",
+    "description": "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
+    "name": "Glint",
+    "slug": "glint"
   }
 ]
