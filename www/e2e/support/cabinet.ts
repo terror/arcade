@@ -57,6 +57,34 @@ export class Cabinet {
     await this.press('Escape');
   }
 
+  async point(x: number, y: number) {
+    const box = await this.canvas.boundingBox();
+
+    if (!box) {
+      throw new Error('canvas is not visible');
+    }
+
+    const scale = Math.min(box.width / 320, box.height / 240);
+
+    return {
+      x: box.x + box.width / 2 + x * scale,
+      y: box.y + box.height / 2 - y * scale,
+    };
+  }
+
+  async pointing(x: number, y: number, during: () => Promise<unknown>) {
+    const point = await this.point(x, y);
+
+    await this.page.mouse.move(point.x, point.y);
+    await this.page.mouse.down();
+
+    try {
+      await during();
+    } finally {
+      await this.page.mouse.up();
+    }
+  }
+
   async press(key: string) {
     await this.canvas.press(key, { delay: 50 });
   }
@@ -93,13 +121,7 @@ export class Cabinet {
   }
 
   async swipe(x: number, y: number) {
-    const box = await this.canvas.boundingBox();
-
-    if (!box) {
-      throw new Error('canvas is not visible');
-    }
-
-    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const start = await this.point(0, 0);
 
     await this.page.mouse.move(start.x, start.y);
     await this.page.mouse.down();
@@ -111,6 +133,10 @@ export class Cabinet {
 
   async status(key: string) {
     return this.canvas.getAttribute(`data-${key}`);
+  }
+
+  async tap(x: number, y: number) {
+    await this.pointing(x, y, () => this.page.waitForTimeout(100));
   }
 
   watch(key: string, timeout?: number) {
