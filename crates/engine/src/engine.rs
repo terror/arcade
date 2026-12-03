@@ -40,6 +40,7 @@ impl Plugin for Engine {
         (
           Animation::tick,
           Blink::tick,
+          Canvas::paint,
           (
             Readout::sync.run_if(resource_changed::<Status>),
             Label::render,

@@ -8,6 +8,35 @@ pub struct Bitmap {
 }
 
 impl Bitmap {
+  fn band(
+    &mut self,
+    center: I16Vec2,
+    inner: Option<i16>,
+    outer: i16,
+    ink: Ink,
+  ) {
+    let rim = |radius: i16| {
+      let radius = i32::from(radius);
+      radius * (2 * radius + 1)
+    };
+
+    for y in -outer..=outer {
+      for x in -outer..=outer {
+        let distance = 2 * (i32::from(x).pow(2) + i32::from(y).pow(2));
+
+        if distance <= rim(outer)
+          && inner.is_none_or(|inner| distance > rim(inner))
+        {
+          self.plot(center + I16Vec2::new(x, y), ink);
+        }
+      }
+    }
+  }
+
+  pub fn disc(&mut self, center: I16Vec2, radius: i16, ink: Ink) {
+    self.band(center, None, radius, ink);
+  }
+
   pub fn fill(
     &mut self,
     left: u16,
@@ -46,6 +75,38 @@ impl Bitmap {
 
   fn index(&self, x: u16, y: u16) -> usize {
     usize::from(y) * usize::from(self.width) + usize::from(x)
+  }
+
+  pub fn line(&mut self, from: I16Vec2, to: I16Vec2, ink: Ink) {
+    let (from, to) = (from.as_ivec2(), to.as_ivec2());
+
+    let delta = (to - from).abs();
+
+    let step = (to - from).signum();
+
+    let mut error = delta.x - delta.y;
+
+    let mut point = from;
+
+    loop {
+      self.plot(point.as_i16vec2(), ink);
+
+      if point == to {
+        break;
+      }
+
+      let doubled = error * 2;
+
+      if doubled > -delta.y {
+        error -= delta.y;
+        point.x += step.x;
+      }
+
+      if doubled < delta.x {
+        error += delta.x;
+        point.y += step.y;
+      }
+    }
   }
 
   #[must_use]
@@ -114,6 +175,20 @@ impl Bitmap {
     })
   }
 
+  pub fn plot(&mut self, point: I16Vec2, ink: Ink) {
+    let (Ok(x), Ok(y)) = (
+      u16::try_from(i32::from(self.width / 2) + i32::from(point.x)),
+      u16::try_from(i32::from(self.height / 2) - i32::from(point.y)),
+    ) else {
+      return;
+    };
+
+    if x < self.width && y < self.height {
+      let index = self.index(x, y);
+      self.pixels[index] = Some(ink);
+    }
+  }
+
   #[must_use]
   pub fn rgba(&self) -> Vec<u8> {
     self
@@ -127,6 +202,15 @@ impl Bitmap {
         None => [0; 4],
       })
       .collect()
+  }
+
+  pub fn ring(&mut self, center: I16Vec2, radius: i16, ink: Ink) {
+    self.band(
+      center,
+      radius.checked_sub(1).filter(|inner| *inner >= 0),
+      radius,
+      ink,
+    );
   }
 
   #[must_use]
@@ -313,5 +397,64 @@ mod tests {
 
     case("", "bitmap is empty");
     case("~", "no glyph for character `~`");
+  }
+
+  #[test]
+  fn draw() {
+    #[track_caller]
+    fn case(draw: fn(&mut Bitmap), expected: &str) {
+      let mut bitmap = Bitmap::new(5, 5);
+      draw(&mut bitmap);
+      assert_eq!(bitmap, Bitmap::parse(expected).unwrap());
+    }
+
+    case(
+      |bitmap| bitmap.disc(I16Vec2::ZERO, 2, Ink::Bone),
+      "
+        .555.
+        55555
+        55555
+        55555
+        .555.
+      ",
+    );
+
+    case(
+      |bitmap| {
+        bitmap.line(I16Vec2::new(-2, -2), I16Vec2::new(2, 2), Ink::Bone);
+      },
+      "
+        ....5
+        ...5.
+        ..5..
+        .5...
+        5....
+      ",
+    );
+
+    case(
+      |bitmap| {
+        bitmap.plot(I16Vec2::new(-2, 2), Ink::Bone);
+        bitmap.plot(I16Vec2::new(9, 9), Ink::Bone);
+      },
+      "
+        5....
+        .....
+        .....
+        .....
+        .....
+      ",
+    );
+
+    case(
+      |bitmap| bitmap.ring(I16Vec2::ZERO, 2, Ink::Bone),
+      "
+        .555.
+        55.55
+        5...5
+        55.55
+        .555.
+      ",
+    );
   }
 }
