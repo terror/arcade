@@ -67,7 +67,7 @@ impl Save {
   }
 
   #[cfg(target_arch = "wasm32")]
-  fn storage() -> Option<web_sys::Storage> {
+  pub(crate) fn storage() -> Option<web_sys::Storage> {
     web_sys::window()?.local_storage().ok().flatten()
   }
 

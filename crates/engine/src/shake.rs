@@ -12,6 +12,18 @@ impl Shake {
     self.0 = self.0.max(strength);
   }
 
+  pub(crate) fn rumble(
+    shake: Res<Shake>,
+    mut commands: Commands,
+    mut last: Local<f32>,
+  ) {
+    if shake.0 > *last {
+      commands.spawn(Sound::Thud);
+    }
+
+    *last = shake.0;
+  }
+
   pub(crate) fn tremble(
     time: Res<Time>,
     mut camera: Single<&mut Transform, With<Camera>>,
@@ -36,6 +48,28 @@ impl Shake {
 #[cfg(test)]
 mod tests {
   use {super::*, bevy::ecs::system::RunSystemOnce};
+
+  #[test]
+  fn rumble() {
+    let mut app = App::new();
+
+    app
+      .init_resource::<Shake>()
+      .add_systems(Update, Shake::rumble);
+
+    let mut thuds = Vec::new();
+
+    for strength in [0.0, 4.0, 4.0, 2.0, 3.0] {
+      app.world_mut().resource_mut::<Shake>().0 = strength;
+      app.update();
+
+      let world = app.world_mut();
+
+      thuds.push(world.query::<&Sound>().iter(world).count());
+    }
+
+    assert_eq!(thuds, [0, 1, 1, 1, 2]);
+  }
 
   #[test]
   fn tremble() {

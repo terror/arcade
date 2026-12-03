@@ -75,6 +75,10 @@ export function Cabinet({ game }: { game: Game }) {
             {control.action}
           </li>
         ))}
+        <li className='flex items-center gap-2'>
+          <Kbd className='h-6 px-2'>M</Kbd>
+          Mute
+        </li>
       </ul>
       <ol className='font-display text-muted-foreground mx-auto flex list-decimal flex-col gap-1 pl-6 text-xs uppercase'>
         {game.lessons.map((lesson) => (

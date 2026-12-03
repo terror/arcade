@@ -23,10 +23,12 @@ impl Phase {
 
   pub(crate) fn pause(
     controls: Res<Controls>,
+    mut commands: Commands,
     mut status: ResMut<Status>,
     mut time: ResMut<Time<Virtual>>,
   ) {
     if controls.pause {
+      commands.spawn(Sound::Tick);
       time.toggle();
       status.set("paused", time.is_paused());
     }
@@ -104,7 +106,7 @@ mod tests {
   #[test]
   fn pause_toggles_virtual_time() {
     #[track_caller]
-    fn case(app: &mut App, expected: bool) {
+    fn case(app: &mut App, expected: (bool, usize)) {
       press(
         app,
         Controls {
@@ -113,12 +115,25 @@ mod tests {
         },
       );
 
+      let world = app.world_mut();
+
+      let ticks = world
+        .query::<&Sound>()
+        .iter(world)
+        .filter(|sound| **sound == Sound::Tick)
+        .count();
+
       assert_eq!(
         (
-          app.world().resource::<Time<Virtual>>().is_paused(),
-          app.world().resource::<Status>().get("paused"),
+          world.resource::<Time<Virtual>>().is_paused(),
+          world.resource::<Status>().get("paused"),
+          ticks,
         ),
-        (expected, Some(expected.to_string().as_str())),
+        (
+          expected.0,
+          Some(expected.0.to_string().as_str()),
+          expected.1
+        ),
       );
     }
 
@@ -126,7 +141,7 @@ mod tests {
 
     app.insert_state(Phase::Playing);
 
-    case(&mut app, true);
-    case(&mut app, false);
+    case(&mut app, (true, 1));
+    case(&mut app, (false, 2));
   }
 }

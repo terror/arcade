@@ -14,4 +14,6 @@ bevy = { version = "0.20.1", default-features = false, features = ["async_execut
 snafu = "0.9.2"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-web-sys = { version = "0.3.107", features = ["Document", "Element", "Storage", "Window"] }
+js-sys = "0.3.107"
+wasm-bindgen = "0.2.130"
+web-sys = { version = "0.3.107", features = ["AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "BaseAudioContext", "Document", "Element", "GainNode", "OscillatorNode", "OscillatorType", "Storage", "Window"] }

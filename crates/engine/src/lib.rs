@@ -1,7 +1,7 @@
 use {
   self::{
     blink::Blink, card::Card, coach::Coach, font::Font, gesture::Gesture,
-    overlay::Overlay, paused::Paused, repeat::Repeat,
+    overlay::Overlay, paused::Paused, repeat::Repeat, speaker::Speaker,
   },
   bevy::{
     asset::RenderAssetUsages,
@@ -14,7 +14,7 @@ use {
   },
   snafu::{Snafu, ensure},
   std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     f32::consts::TAU,
     fmt::{self, Display, Formatter},
     time::Duration,
@@ -25,9 +25,9 @@ pub use self::{
   animation::Animation, art::Art, bitmap::Bitmap, body::Body, burst::Burst,
   canvas::Canvas, controls::Controls, direction::Direction, engine::Engine,
   error::Error, game::Game, glide::Glide, goal::Goal, grid::Grid, ink::Ink,
-  label::Label, lesson::Lesson, lifetime::Lifetime, motion::Motion,
+  label::Label, lesson::Lesson, lifetime::Lifetime, motion::Motion, note::Note,
   outcome::Outcome, phase::Phase, readout::Readout, rng::Rng, save::Save,
-  screen::Screen, shake::Shake, status::Status,
+  screen::Screen, shake::Shake, sound::Sound, status::Status, wave::Wave,
 };
 
 mod animation;
@@ -54,6 +54,7 @@ mod label;
 mod lesson;
 mod lifetime;
 mod motion;
+mod note;
 mod outcome;
 mod overlay;
 mod paused;
@@ -64,7 +65,10 @@ mod rng;
 mod save;
 mod screen;
 mod shake;
+mod sound;
+mod speaker;
 mod status;
+mod wave;
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
 
