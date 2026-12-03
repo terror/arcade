@@ -239,6 +239,7 @@ dependencies = [
  "clap",
  "coil",
  "engine",
+ "loom",
  "rally",
  "rubble",
  "snafu",
@@ -3414,6 +3415,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "52d3a9855747c17eaf4383823f135220716ab49bea5fbea7dd42cc9a92f8aa31"
 dependencies = [
  "logos-codegen",
+]
+
+[[package]]
+name = "loom"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]

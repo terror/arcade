@@ -102,5 +102,25 @@
     "description": "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
     "name": "Tumble",
     "slug": "tumble"
+  },
+  {
+    "controls": [
+      {
+        "action": "Catch",
+        "input": "W A S D"
+      },
+      {
+        "action": "Tie knot",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/loom.png",
+    "description": "Four shuttles cross the loom, each on a beat of its own. Catch them in the ring to weave your scarf before the threads tangle.",
+    "name": "Loom",
+    "slug": "loom"
   }
 ]
