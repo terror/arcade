@@ -162,5 +162,25 @@
     "description": "Skate a slippery penguin across ice that cracks behind every step. Belly-slide through fish for combos before the floe melts away.",
     "name": "Floe",
     "slug": "floe"
+  },
+  {
+    "controls": [
+      {
+        "action": "Select",
+        "input": "W A S D"
+      },
+      {
+        "action": "Turn",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/fuse.png",
+    "description": "Turn the arrow rockets before the fuse burns down, then watch the chain reaction you set up. Every round the crowd demands a longer chain.",
+    "name": "Fuse",
+    "slug": "fuse"
   }
 ]

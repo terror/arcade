@@ -1,0 +1,115 @@
+use super::*;
+
+#[derive(Clone, Copy, Debug, PartialEq, Resource)]
+pub(crate) struct Cursor(pub(crate) I16Vec2);
+
+impl Cursor {
+  const HOME: I16Vec2 = I16Vec2::new(3, 3);
+
+  pub(crate) fn steer(
+    chain: Res<Chain>,
+    controls: Res<Controls>,
+    time: Res<Time<Virtual>>,
+    mut cursor: ResMut<Cursor>,
+    mut rack: ResMut<Rack>,
+  ) {
+    if time.is_paused() {
+      return;
+    }
+
+    let cell = Yard::GRID.steer(cursor.0, &controls);
+
+    if cell != cursor.0 {
+      cursor.0 = cell;
+    }
+
+    if controls.tap && chain.launches.is_empty() {
+      rack.rotate(cell);
+    }
+  }
+}
+
+impl Default for Cursor {
+  fn default() -> Self {
+    Self(Self::HOME)
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use {super::*, bevy::ecs::system::RunSystemOnce};
+
+  #[test]
+  fn steer() {
+    #[track_caller]
+    fn case(
+      controls: Controls,
+      paused: bool,
+      running: usize,
+      expected: ((i16, i16), Direction),
+    ) {
+      let mut world = World::new();
+
+      let mut time = Time::<Virtual>::default();
+
+      if paused {
+        time.pause();
+      }
+
+      world.insert_resource(Chain::ignite(vec![
+        Launch {
+          cell: I16Vec2::ZERO,
+          flights: Vec::new(),
+        };
+        running
+      ]));
+
+      world.insert_resource(controls);
+      world.insert_resource(time);
+      world.init_resource::<Cursor>();
+      world.init_resource::<Rack>();
+
+      world.run_system_once(Cursor::steer).unwrap();
+
+      let cursor = world.resource::<Cursor>().0;
+
+      assert_eq!(
+        (
+          (cursor.x, cursor.y),
+          world.resource::<Rack>().0[&I16Vec2::new(3, 3)].heading,
+        ),
+        expected,
+      );
+    }
+
+    let tap = || Controls {
+      tap: true,
+      ..default()
+    };
+
+    case(Controls::default(), false, 0, ((3, 3), Direction::Up));
+    case(tap(), false, 0, ((3, 3), Direction::Right));
+    case(tap(), true, 0, ((3, 3), Direction::Up));
+    case(tap(), false, 1, ((3, 3), Direction::Up));
+
+    case(
+      Controls {
+        step: Some(Direction::Right),
+        ..default()
+      },
+      false,
+      0,
+      ((4, 3), Direction::Up),
+    );
+
+    case(
+      Controls {
+        pointer: Some(Vec2::new(-12.0, 36.0)),
+        ..default()
+      },
+      false,
+      0,
+      ((3, 4), Direction::Up),
+    );
+  }
+}
