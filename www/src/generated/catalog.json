@@ -282,6 +282,26 @@
   {
     "controls": [
       {
+        "action": "Fling",
+        "input": "W A S D"
+      },
+      {
+        "action": "Stamp",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/parcel.png",
+    "description": "A pelican postal clerk flings each parcel down the chute that shows its shape. Management keeps reissuing the signs, so read every memo.",
+    "name": "Parcel",
+    "slug": "parcel"
+  },
+  {
+    "controls": [
+      {
         "action": "Move",
         "input": "A / D"
       },

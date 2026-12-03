@@ -62,6 +62,7 @@ moth = { version = "0.0.0", path = "crates/moth" }
 murmur = { version = "0.0.0", path = "crates/murmur" }
 muster = { version = "0.0.0", path = "crates/muster" }
 nimbus = { version = "0.0.0", path = "crates/nimbus" }
+parcel = { version = "0.0.0", path = "crates/parcel" }
 rally = { version = "0.0.0", path = "crates/rally" }
 rubble = { version = "0.0.0", path = "crates/rubble" }
 shove = { version = "0.0.0", path = "crates/shove" }

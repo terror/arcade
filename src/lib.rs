@@ -26,6 +26,7 @@ pub const GAMES: &[Game] = &[
   floe::GAME,
   loom::GAME,
   nimbus::GAME,
+  parcel::GAME,
   tumble::GAME,
   barrage::GAME,
   coil::GAME,
