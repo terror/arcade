@@ -49,6 +49,7 @@ unreachable_pub = "deny"
 
 [dependencies]
 barrage = { version = "0.0.0", path = "crates/barrage" }
+bellhop = { version = "0.0.0", path = "crates/bellhop" }
 bevy = { version = "0.20.1", default-features = false }
 coil = { version = "0.0.0", path = "crates/coil" }
 conker = { version = "0.0.0", path = "crates/conker" }

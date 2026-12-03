@@ -235,6 +235,7 @@ name = "arcade"
 version = "0.0.0"
 dependencies = [
  "barrage",
+ "bellhop",
  "bevy",
  "clap",
  "coil",
@@ -404,6 +405,14 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "barrage"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
+]
+
+[[package]]
+name = "bellhop"
 version = "0.0.0"
 dependencies = [
  "bevy",

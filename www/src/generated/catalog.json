@@ -182,6 +182,26 @@
   {
     "controls": [
       {
+        "action": "Up / Down",
+        "input": "W / S"
+      },
+      {
+        "action": "Express",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/bellhop.png",
+    "description": "Run the only lift in a hotel for monsters. Carry every guest to their floor before they lose patience and storm off.",
+    "name": "Bellhop",
+    "slug": "bellhop"
+  },
+  {
+    "controls": [
+      {
         "action": "Skate",
         "input": "W A S D"
       },

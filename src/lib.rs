@@ -21,6 +21,7 @@ pub const GAMES: &[Game] = &[
   conker::GAME,
   teeter::GAME,
   topiary::GAME,
+  bellhop::GAME,
   floe::GAME,
   loom::GAME,
   nimbus::GAME,
