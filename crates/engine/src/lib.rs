@@ -9,15 +9,19 @@ use {
     window::WindowResolution,
   },
   snafu::{Snafu, ensure},
-  std::fmt::{self, Display, Formatter},
+  std::{
+    collections::BTreeMap,
+    fmt::{self, Display, Formatter},
+  },
 };
 
 pub use self::{
-  bitmap::Bitmap, controls::Controls, engine::Engine, error::Error, game::Game,
-  ink::Ink, label::Label, outcome::Outcome, phase::Phase, rng::Rng,
-  screen::Screen,
+  art::Art, bitmap::Bitmap, controls::Controls, engine::Engine, error::Error,
+  game::Game, ink::Ink, label::Label, outcome::Outcome, phase::Phase, rng::Rng,
+  screen::Screen, status::Status,
 };
 
+mod art;
 mod bitmap;
 mod blink;
 mod controls;
@@ -33,5 +37,30 @@ mod paused;
 mod phase;
 mod rng;
 mod screen;
+mod status;
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
+
+#[must_use]
+pub fn approach(current: f32, target: f32, step: f32, limit: f32) -> f32 {
+  (current + (target - current).clamp(-step, step)).clamp(-limit, limit)
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn approach_target() {
+    #[track_caller]
+    fn case(current: f32, target: f32, expected: f32) {
+      assert_eq!(approach(current, target, 2.0, 86.0), expected);
+    }
+
+    case(0.0, 10.0, 2.0);
+    case(0.0, -10.0, -2.0);
+    case(0.0, 1.0, 1.0);
+    case(85.0, 200.0, 86.0);
+    case(-85.0, -200.0, -86.0);
+  }
+}

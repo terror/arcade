@@ -2447,6 +2447,7 @@ version = "0.0.0"
 dependencies = [
  "bevy",
  "snafu",
+ "web-sys",
 ]
 
 [[package]]

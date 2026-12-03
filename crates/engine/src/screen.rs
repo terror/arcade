@@ -3,7 +3,11 @@ use super::*;
 pub struct Screen;
 
 impl Screen {
+  pub const BAND: i16 = 112;
+
   pub const CANVAS: &str = "#arcade";
+
+  pub const EDGE: f32 = 100.0;
 
   pub const HEIGHT: u16 = 240;
 

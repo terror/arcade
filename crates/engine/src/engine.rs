@@ -26,6 +26,7 @@ impl Plugin for Engine {
       .insert_resource(Rng::new(1))
       .init_resource::<Controls>()
       .init_resource::<Outcome>()
+      .init_resource::<Status>()
       .init_state::<Phase>()
       .add_systems(Startup, (Screen::setup, Overlay::setup))
       .add_systems(PreUpdate, Controls::read.after(InputSystems))
@@ -37,10 +38,17 @@ impl Plugin for Engine {
           Overlay::paused,
           Phase::advance.run_if(not(in_state(Phase::Playing))),
           Phase::pause.run_if(in_state(Phase::Playing)),
+          Phase::report.run_if(state_changed::<Phase>),
         ),
       )
       .add_systems(OnEnter(Phase::Over), Overlay::over)
       .add_systems(OnEnter(Phase::Title), Overlay::title);
+
+    #[cfg(target_arch = "wasm32")]
+    app.add_systems(
+      PostUpdate,
+      Status::publish.run_if(resource_changed::<Status>),
+    );
 
     (self.0.plugin)(app);
   }

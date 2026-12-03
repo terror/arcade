@@ -106,6 +106,14 @@ impl Bitmap {
     })
   }
 
+  pub fn pixels(&self) -> impl Iterator<Item = (u16, u16, Ink)> + '_ {
+    (0..self.height).flat_map(move |y| {
+      (0..self.width).filter_map(move |x| {
+        self.pixels[self.index(x, y)].map(|ink| (x, y, ink))
+      })
+    })
+  }
+
   #[must_use]
   pub fn rgba(&self) -> Vec<u8> {
     self
@@ -138,6 +146,10 @@ impl Bitmap {
   #[must_use]
   pub fn size(&self) -> Vec2 {
     Vec2::new(self.width.into(), self.height.into())
+  }
+
+  pub fn sprite(&self, images: &mut Assets<Image>) -> Sprite {
+    Sprite::from_image(images.add(self.image()))
   }
 
   pub fn stamp(&mut self, other: &Self, x: i16, y: i16) {
@@ -226,6 +238,17 @@ mod tests {
     case("", "bitmap is empty");
     case("05\n0", "row 1 has width 1 but expected 2");
     case("0g", "unknown ink `g` at row 0 column 1");
+  }
+
+  #[test]
+  fn pixels() {
+    assert_eq!(
+      Bitmap::parse(".5\n6.")
+        .unwrap()
+        .pixels()
+        .collect::<Vec<(u16, u16, Ink)>>(),
+      [(1, 0, Ink::Bone), (0, 1, Ink::Cherry)],
+    );
   }
 
   #[test]

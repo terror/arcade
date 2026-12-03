@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Ink {
   Aqua,
   Azure,
@@ -64,6 +64,28 @@ impl Ink {
       Self::Violet => [0x8f, 0x5b, 0xff],
       Self::Void => [0x0d, 0x0b, 0x1a],
       Self::Wine => [0x8c, 0x2f, 0x5f],
+    }
+  }
+
+  #[must_use]
+  pub fn shades(self) -> (Self, Self) {
+    match self {
+      Self::Aqua => (Self::Bone, Self::Azure),
+      Self::Azure => (Self::Aqua, Self::Violet),
+      Self::Bone => (Self::Bone, Self::Mist),
+      Self::Cherry => (Self::Orchid, Self::Wine),
+      Self::Dusk => (Self::Slate, Self::Night),
+      Self::Ember => (Self::Gold, Self::Cherry),
+      Self::Gold => (Self::Bone, Self::Ember),
+      Self::Jade => (Self::Lime, Self::Dusk),
+      Self::Lime => (Self::Bone, Self::Jade),
+      Self::Mist => (Self::Bone, Self::Slate),
+      Self::Night => (Self::Dusk, Self::Void),
+      Self::Orchid => (Self::Bone, Self::Violet),
+      Self::Slate => (Self::Mist, Self::Dusk),
+      Self::Violet => (Self::Orchid, Self::Dusk),
+      Self::Void => (Self::Night, Self::Void),
+      Self::Wine => (Self::Cherry, Self::Night),
     }
   }
 }

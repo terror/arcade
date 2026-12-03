@@ -23,11 +23,23 @@ impl Phase {
 
   pub(crate) fn pause(
     controls: Res<Controls>,
+    mut status: ResMut<Status>,
     mut time: ResMut<Time<Virtual>>,
   ) {
     if controls.pause {
       time.toggle();
+      status.set("paused", time.is_paused());
     }
+  }
+
+  pub(crate) fn report(phase: Res<State<Phase>>, mut status: ResMut<Status>) {
+    status.set("phase", phase.get());
+  }
+}
+
+impl Display for Phase {
+  fn fmt(&self, f: &mut Formatter) -> fmt::Result {
+    write!(f, "{}", format!("{self:?}").to_lowercase())
   }
 }
 
@@ -42,11 +54,13 @@ mod tests {
       .add_plugins((MinimalPlugins, StatesPlugin))
       .init_state::<Phase>()
       .insert_resource(Rng::new(1))
+      .init_resource::<Status>()
       .add_systems(
         Update,
         (
           Phase::advance.run_if(not(in_state(Phase::Playing))),
           Phase::pause.run_if(in_state(Phase::Playing)),
+          Phase::report.run_if(state_changed::<Phase>),
         ),
       );
 
@@ -80,6 +94,11 @@ mod tests {
       *app.world().resource::<State<Phase>>().get(),
       Phase::Playing
     );
+
+    assert_eq!(
+      app.world().resource::<Status>().get("phase"),
+      Some("playing")
+    );
   }
 
   #[test]
@@ -95,8 +114,11 @@ mod tests {
       );
 
       assert_eq!(
-        app.world().resource::<Time<Virtual>>().is_paused(),
-        expected
+        (
+          app.world().resource::<Time<Virtual>>().is_paused(),
+          app.world().resource::<Status>().get("paused"),
+        ),
+        (expected, Some(expected.to_string().as_str())),
       );
     }
 
