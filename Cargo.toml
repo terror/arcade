@@ -48,6 +48,7 @@ wildcard_imports = "allow"
 unreachable_pub = "deny"
 
 [dependencies]
+barrage = { version = "0.0.0", path = "crates/barrage" }
 bevy = { version = "0.20.1", default-features = false }
 coil = { version = "0.0.0", path = "crates/coil" }
 engine = { version = "0.0.0", path = "crates/engine" }

@@ -113,9 +113,10 @@ export class Cabinet {
     return this.canvas.getAttribute(`data-${key}`);
   }
 
-  watch(key: string) {
+  watch(key: string, timeout?: number) {
     return expect.poll(() => this.status(key), {
       message: `status \`${key}\``,
+      timeout,
     });
   }
 }

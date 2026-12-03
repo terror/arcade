@@ -11,7 +11,8 @@ pub use self::error::Error;
 
 mod error;
 
-pub const GAMES: &[Game] = &[rally::GAME, rubble::GAME, coil::GAME];
+pub const GAMES: &[Game] =
+  &[rally::GAME, rubble::GAME, coil::GAME, barrage::GAME];
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
 
@@ -48,6 +49,7 @@ mod tests {
     case("rally", "Rally");
     case("rubble", "Rubble");
     case("coil", "Coil");
+    case("barrage", "Barrage");
   }
 
   #[test]
