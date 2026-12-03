@@ -1,0 +1,294 @@
+use super::*;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Bitmap {
+  height: u16,
+  pixels: Vec<Option<Ink>>,
+  width: u16,
+}
+
+impl Bitmap {
+  pub fn fill(
+    &mut self,
+    left: u16,
+    top: u16,
+    width: u16,
+    height: u16,
+    ink: Ink,
+  ) {
+    for y in top..top.saturating_add(height).min(self.height) {
+      for x in left..left.saturating_add(width).min(self.width) {
+        let index = self.index(x, y);
+        self.pixels[index] = Some(ink);
+      }
+    }
+  }
+
+  #[must_use]
+  pub fn height(&self) -> u16 {
+    self.height
+  }
+
+  #[must_use]
+  pub fn image(&self) -> Image {
+    Image::new(
+      Extent3d {
+        depth_or_array_layers: 1,
+        height: self.height.into(),
+        width: self.width.into(),
+      },
+      TextureDimension::D2,
+      self.rgba(),
+      TextureFormat::Rgba8UnormSrgb,
+      RenderAssetUsages::RENDER_WORLD,
+    )
+  }
+
+  fn index(&self, x: u16, y: u16) -> usize {
+    usize::from(y) * usize::from(self.width) + usize::from(x)
+  }
+
+  #[must_use]
+  pub fn new(width: u16, height: u16) -> Self {
+    Self {
+      height,
+      pixels: vec![None; usize::from(width) * usize::from(height)],
+      width,
+    }
+  }
+
+  pub fn parse(text: &str) -> Result<Self> {
+    let rows = text
+      .lines()
+      .map(str::trim)
+      .filter(|row| !row.is_empty())
+      .collect::<Vec<&str>>();
+
+    let expected = rows
+      .first()
+      .ok_or_else(|| error::Empty.build())?
+      .chars()
+      .count();
+
+    let mut pixels = Vec::new();
+
+    for (row, line) in rows.iter().enumerate() {
+      let actual = line.chars().count();
+
+      ensure!(
+        actual == expected,
+        error::Ragged {
+          actual,
+          expected,
+          row
+        }
+      );
+
+      for (column, character) in line.chars().enumerate() {
+        pixels.push(match character {
+          '.' => None,
+          _ => Some(Ink::from_symbol(character).ok_or_else(|| {
+            error::UnknownInk {
+              character,
+              column,
+              row,
+            }
+            .build()
+          })?),
+        });
+      }
+    }
+
+    Ok(Self {
+      height: u16::try_from(rows.len()).map_err(|_| error::Size.build())?,
+      pixels,
+      width: u16::try_from(expected).map_err(|_| error::Size.build())?,
+    })
+  }
+
+  #[must_use]
+  pub fn rgba(&self) -> Vec<u8> {
+    self
+      .pixels
+      .iter()
+      .flat_map(|pixel| match pixel {
+        Some(ink) => {
+          let [red, green, blue] = ink.rgb();
+          [red, green, blue, u8::MAX]
+        }
+        None => [0; 4],
+      })
+      .collect()
+  }
+
+  #[must_use]
+  pub fn scale(&self, factor: u16) -> Self {
+    let mut scaled = Self::new(self.width * factor, self.height * factor);
+
+    for y in 0..scaled.height {
+      for x in 0..scaled.width {
+        let index = scaled.index(x, y);
+        scaled.pixels[index] = self.pixels[self.index(x / factor, y / factor)];
+      }
+    }
+
+    scaled
+  }
+
+  #[must_use]
+  pub fn size(&self) -> Vec2 {
+    Vec2::new(self.width.into(), self.height.into())
+  }
+
+  pub fn stamp(&mut self, other: &Self, x: i16, y: i16) {
+    let left =
+      i32::from(self.width / 2) + i32::from(x) - i32::from(other.width / 2);
+
+    let top =
+      i32::from(self.height / 2) - i32::from(y) - i32::from(other.height / 2);
+
+    for row in 0..other.height {
+      for column in 0..other.width {
+        let Some(ink) = other.pixels[other.index(column, row)] else {
+          continue;
+        };
+
+        let (Ok(x), Ok(y)) = (
+          u16::try_from(left + i32::from(column)),
+          u16::try_from(top + i32::from(row)),
+        ) else {
+          continue;
+        };
+
+        if x < self.width && y < self.height {
+          let index = self.index(x, y);
+          self.pixels[index] = Some(ink);
+        }
+      }
+    }
+  }
+
+  pub fn text(text: &str, ink: Ink) -> Result<Self> {
+    let glyphs = text
+      .chars()
+      .map(|character| {
+        Font::glyph(character).ok_or_else(|| error::Glyph { character }.build())
+      })
+      .collect::<Result<Vec<[u8; 7]>>>()?;
+
+    ensure!(!glyphs.is_empty(), error::Empty);
+
+    let width = u16::try_from(glyphs.len())
+      .ok()
+      .and_then(|count| count.checked_mul(Font::ADVANCE))
+      .ok_or_else(|| error::Size.build())?
+      - 1;
+
+    let mut bitmap = Self::new(width, Font::HEIGHT);
+
+    for (left, glyph) in (0..).step_by(Font::ADVANCE.into()).zip(glyphs) {
+      for (top, row) in (0..).zip(glyph) {
+        for column in 0..Font::WIDTH {
+          if row & (1 << (Font::WIDTH - 1 - column)) != 0 {
+            bitmap.fill(left + column, top, 1, 1, ink);
+          }
+        }
+      }
+    }
+
+    Ok(bitmap)
+  }
+
+  #[must_use]
+  pub fn width(&self) -> u16 {
+    self.width
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn fill_clips() {
+    let mut bitmap = Bitmap::new(2, 2);
+    bitmap.fill(1, 1, 5, 5, Ink::Bone);
+    assert_eq!(bitmap, Bitmap::parse("..\n.5").unwrap());
+  }
+
+  #[test]
+  fn parse_errors() {
+    #[track_caller]
+    fn case(text: &str, expected: &str) {
+      assert_eq!(Bitmap::parse(text).unwrap_err().to_string(), expected);
+    }
+
+    case("", "bitmap is empty");
+    case("05\n0", "row 1 has width 1 but expected 2");
+    case("0g", "unknown ink `g` at row 0 column 1");
+  }
+
+  #[test]
+  fn rgba() {
+    assert_eq!(
+      Bitmap::parse(".5").unwrap().rgba(),
+      [0, 0, 0, 0, 0xf2, 0xef, 0xe2, 0xff],
+    );
+  }
+
+  #[test]
+  fn scale() {
+    assert_eq!(
+      Bitmap::parse(".5").unwrap().scale(2),
+      Bitmap::parse("..55\n..55").unwrap(),
+    );
+  }
+
+  #[test]
+  fn stamp() {
+    #[track_caller]
+    fn case(x: i16, y: i16, expected: &str) {
+      let mut bitmap = Bitmap::new(4, 4);
+      bitmap.stamp(&Bitmap::parse("55\n55").unwrap(), x, y);
+      assert_eq!(bitmap, Bitmap::parse(expected).unwrap());
+    }
+
+    case(0, 0, "....\n.55.\n.55.\n....");
+    case(1, 1, "..55\n..55\n....\n....");
+    case(-2, -2, "....\n....\n....\n5...");
+    case(9, 9, "....\n....\n....\n....");
+  }
+
+  #[test]
+  fn text() {
+    assert_eq!(
+      Bitmap::text("i!", Ink::Bone).unwrap(),
+      Bitmap::parse(
+        "
+        .555....5..
+        ..5.....5..
+        ..5.....5..
+        ..5.....5..
+        ..5.....5..
+        ..5........
+        .555....5..
+        "
+      )
+      .unwrap(),
+    );
+  }
+
+  #[test]
+  fn text_errors() {
+    #[track_caller]
+    fn case(text: &str, expected: &str) {
+      assert_eq!(
+        Bitmap::text(text, Ink::Bone).unwrap_err().to_string(),
+        expected,
+      );
+    }
+
+    case("", "bitmap is empty");
+    case("~", "no glyph for character `~`");
+  }
+}

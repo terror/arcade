@@ -1,0 +1,47 @@
+use super::*;
+
+pub struct Engine(pub Game);
+
+impl Plugin for Engine {
+  fn build(&self, app: &mut App) {
+    app
+      .add_plugins(DefaultPlugins.set(ImagePlugin::default_nearest()).set(
+        WindowPlugin {
+          primary_window: Some(Window {
+            canvas: Some(Screen::CANVAS.into()),
+            fit_canvas_to_parent: true,
+            resolution: WindowResolution::new(
+              u32::from(Screen::WIDTH) * 3,
+              u32::from(Screen::HEIGHT) * 3,
+            ),
+            title: self.0.name.into(),
+            ..default()
+          }),
+          ..default()
+        },
+      ))
+      .insert_resource(ClearColor(Ink::Void.into()))
+      .insert_resource(Time::<Fixed>::from_hz(120.0))
+      .insert_resource(self.0)
+      .insert_resource(Rng::new(1))
+      .init_resource::<Controls>()
+      .init_resource::<Outcome>()
+      .init_state::<Phase>()
+      .add_systems(Startup, (Screen::setup, Overlay::setup))
+      .add_systems(PreUpdate, Controls::read.after(InputSystems))
+      .add_systems(
+        Update,
+        (
+          Blink::tick,
+          Label::render,
+          Overlay::paused,
+          Phase::advance.run_if(not(in_state(Phase::Playing))),
+          Phase::pause.run_if(in_state(Phase::Playing)),
+        ),
+      )
+      .add_systems(OnEnter(Phase::Over), Overlay::over)
+      .add_systems(OnEnter(Phase::Title), Overlay::title);
+
+    (self.0.plugin)(app);
+  }
+}

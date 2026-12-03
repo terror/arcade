@@ -1,0 +1,14 @@
+[package]
+name = "engine"
+version = "0.0.0"
+authors.workspace = true
+edition.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = ["async_executor", "bevy_asset", "bevy_camera", "bevy_color", "bevy_core_pipeline", "bevy_image", "bevy_log", "bevy_render", "bevy_sprite", "bevy_sprite_render", "bevy_state", "bevy_window", "bevy_winit", "multi_threaded", "std", "web", "webgl2", "x11"] }
+snafu = "0.9.2"

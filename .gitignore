@@ -7,3 +7,5 @@
 .idea/
 .vscode/
 Thumbs.db
+/.vercel
+/target
