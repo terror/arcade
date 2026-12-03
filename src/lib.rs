@@ -22,6 +22,7 @@ pub const GAMES: &[Game] = &[
   floe::GAME,
   fuse::GAME,
   conker::GAME,
+  moth::GAME,
 ];
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;

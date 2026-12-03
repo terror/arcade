@@ -202,5 +202,25 @@
     "description": "Run rings around the yard to whip your conker up to speed. Only a fast conker cracks the wasps and spiky husks closing in.",
     "name": "Conker",
     "slug": "conker"
+  },
+  {
+    "controls": [
+      {
+        "action": "Orbit",
+        "input": "Hold Space"
+      },
+      {
+        "action": "Fling",
+        "input": "Release"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/moth.png",
+    "description": "A hopeless moth climbs the night by circling lanterns and flinging itself at the next one. Let go at the right moment, and never trust a light that flickers.",
+    "name": "Moth",
+    "slug": "moth"
   }
 ]
