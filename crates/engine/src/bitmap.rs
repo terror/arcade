@@ -40,7 +40,7 @@ impl Bitmap {
       TextureDimension::D2,
       self.rgba(),
       TextureFormat::Rgba8UnormSrgb,
-      RenderAssetUsages::RENDER_WORLD,
+      RenderAssetUsages::default(),
     )
   }
 
