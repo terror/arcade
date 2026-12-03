@@ -245,6 +245,7 @@ dependencies = [
  "glint",
  "loom",
  "moth",
+ "murmur",
  "rally",
  "rubble",
  "shove",
@@ -3534,6 +3535,14 @@ checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
 dependencies = [
  "num-traits",
  "pxfm",
+]
+
+[[package]]
+name = "murmur"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]

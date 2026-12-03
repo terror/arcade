@@ -58,6 +58,7 @@ fuse = { version = "0.0.0", path = "crates/fuse" }
 glint = { version = "0.0.0", path = "crates/glint" }
 loom = { version = "0.0.0", path = "crates/loom" }
 moth = { version = "0.0.0", path = "crates/moth" }
+murmur = { version = "0.0.0", path = "crates/murmur" }
 rally = { version = "0.0.0", path = "crates/rally" }
 rubble = { version = "0.0.0", path = "crates/rubble" }
 shove = { version = "0.0.0", path = "crates/shove" }

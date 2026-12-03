@@ -282,5 +282,25 @@
     "description": "Drop gumballs through a lattice of flip-flop paddles to feed the matching monsters. Every paddle reverses after a pass, so read the machine before the timer runs out.",
     "name": "Toggle",
     "slug": "toggle"
+  },
+  {
+    "controls": [
+      {
+        "action": "Fly",
+        "input": "W A S D"
+      },
+      {
+        "action": "Scatter",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/murmur.png",
+    "description": "Lead a murmuration of starlings through a sky full of diving hawks. Gather strays, scatter at the last moment, and bring the flock home to roost.",
+    "name": "Murmur",
+    "slug": "murmur"
   }
 ]
