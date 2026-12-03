@@ -1,0 +1,22 @@
+[
+  {
+    "controls": [
+      {
+        "action": "Move",
+        "input": "W / S"
+      },
+      {
+        "action": "Start",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/rally.png",
+    "description": "Keep the ball in play and outlast the machine. First to seven takes the match.",
+    "name": "Rally",
+    "slug": "rally"
+  }
+]
