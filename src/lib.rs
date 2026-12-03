@@ -11,7 +11,7 @@ pub use self::error::Error;
 
 mod error;
 
-pub const GAMES: &[Game] = &[rally::GAME];
+pub const GAMES: &[Game] = &[rally::GAME, rubble::GAME];
 
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
 
@@ -40,7 +40,13 @@ mod tests {
 
   #[test]
   fn find_known_game() {
-    assert_eq!(find("rally").unwrap().name, "Rally");
+    #[track_caller]
+    fn case(slug: &str, expected: &str) {
+      assert_eq!(find(slug).unwrap().name, expected);
+    }
+
+    case("rally", "Rally");
+    case("rubble", "Rubble");
   }
 
   #[test]

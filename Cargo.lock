@@ -238,6 +238,7 @@ dependencies = [
  "clap",
  "engine",
  "rally",
+ "rubble",
  "snafu",
  "wasm-bindgen",
 ]
@@ -4405,6 +4406,14 @@ dependencies = [
  "serde_derive",
  "typeid",
  "unicode-ident",
+]
+
+[[package]]
+name = "rubble"
+version = "0.0.0"
+dependencies = [
+ "bevy",
+ "engine",
 ]
 
 [[package]]

@@ -1,0 +1,36 @@
+use {
+  self::{
+    ball::Ball, brick::Brick, field::Field, hud::Hud, level::Level,
+    paddle::Paddle, progress::Progress, rubble::Rubble, serve::Serve,
+  },
+  bevy::{
+    prelude::*,
+    shape::{Aabb2d, IntersectsVolume},
+  },
+  engine::{
+    Art, Bitmap, Controls, Game, Ink, Label, Outcome, Phase, Result, Rng,
+    Screen, Status,
+  },
+  std::collections::HashMap,
+};
+
+mod ball;
+mod brick;
+mod field;
+mod hud;
+mod level;
+mod paddle;
+mod progress;
+mod rubble;
+mod serve;
+
+pub const GAME: Game = Game {
+  controls: &[("A / D", "Move"), ("Space", "Start"), ("Esc", "Pause")],
+  cover: Field::cover,
+  description: "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
+  name: "Rubble",
+  plugin: |app| {
+    app.add_plugins(Rubble);
+  },
+  slug: "rubble",
+};

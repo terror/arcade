@@ -18,5 +18,25 @@
     "description": "Keep the ball in play and outlast the machine. First to seven takes the match.",
     "name": "Rally",
     "slug": "rally"
+  },
+  {
+    "controls": [
+      {
+        "action": "Move",
+        "input": "A / D"
+      },
+      {
+        "action": "Start",
+        "input": "Space"
+      },
+      {
+        "action": "Pause",
+        "input": "Esc"
+      }
+    ],
+    "cover": "/covers/rubble.png",
+    "description": "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
+    "name": "Rubble",
+    "slug": "rubble"
   }
 ]
