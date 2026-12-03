@@ -3,6 +3,18 @@ use super::*;
 pub struct Art;
 
 impl Art {
+  #[must_use]
+  pub fn arena() -> Bitmap {
+    let mut bitmap = Self::frame();
+
+    for (wall, trim) in [(0, 3), (317, 316)] {
+      bitmap.fill(wall, 16, 3, 208, Ink::Slate);
+      bitmap.fill(trim, 19, 1, 202, Ink::Mist);
+    }
+
+    bitmap
+  }
+
   pub fn ball() -> Result<Bitmap> {
     Bitmap::parse(
       "

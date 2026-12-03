@@ -6,11 +6,16 @@ pub struct Controls {
   pub axis: Vec2,
   pub pause: bool,
   pub pointer: Option<Vec2>,
+  pub turn: Option<Direction>,
 }
 
 impl Controls {
-  fn axis(keys: &ButtonInput<KeyCode>, positive: [KeyCode; 2]) -> f32 {
-    if keys.any_pressed(positive) { 1.0 } else { 0.0 }
+  fn axis(keys: &ButtonInput<KeyCode>, direction: Direction) -> f32 {
+    if keys.any_pressed(direction.keys()) {
+      1.0
+    } else {
+      0.0
+    }
   }
 
   pub(crate) fn read(
@@ -19,6 +24,7 @@ impl Controls {
     mouse: Res<ButtonInput<MouseButton>>,
     touches: Res<Touches>,
     window: Single<&Window>,
+    mut anchor: Local<Option<Vec2>>,
     mut controls: ResMut<Controls>,
   ) {
     let (camera, transform) = *camera;
@@ -29,20 +35,31 @@ impl Controls {
       None
     };
 
+    let pointer =
+      touches
+        .first_pressed_position()
+        .or(cursor)
+        .and_then(|position| {
+          camera.viewport_to_world_2d(transform, position).ok()
+        });
+
+    let swipe = Direction::drag(&mut anchor, pointer);
+
     *controls = Self {
       action: keys.any_just_pressed([KeyCode::Space, KeyCode::Enter])
         || mouse.just_pressed(MouseButton::Left)
         || touches.any_just_pressed(),
       axis: Vec2::new(
-        Self::axis(&keys, [KeyCode::KeyD, KeyCode::ArrowRight])
-          - Self::axis(&keys, [KeyCode::KeyA, KeyCode::ArrowLeft]),
-        Self::axis(&keys, [KeyCode::KeyW, KeyCode::ArrowUp])
-          - Self::axis(&keys, [KeyCode::KeyS, KeyCode::ArrowDown]),
+        Self::axis(&keys, Direction::Right)
+          - Self::axis(&keys, Direction::Left),
+        Self::axis(&keys, Direction::Up) - Self::axis(&keys, Direction::Down),
       ),
       pause: keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyP]),
-      pointer: touches.first_pressed_position().or(cursor).and_then(
-        |position| camera.viewport_to_world_2d(transform, position).ok(),
-      ),
+      pointer,
+      turn: Direction::ALL
+        .into_iter()
+        .find(|direction| keys.any_just_pressed(direction.keys()))
+        .or(swipe),
     };
   }
 }
@@ -82,6 +99,7 @@ mod tests {
         axis: Vec2::new(-1.0, 1.0),
         pause: true,
         pointer: None,
+        turn: Some(Direction::Left),
       },
     );
   }

@@ -4,6 +4,7 @@ use {
     asset::RenderAssetUsages,
     camera::ScalingMode,
     input::InputSystems,
+    math::I16Vec2,
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     window::WindowResolution,
@@ -16,19 +17,21 @@ use {
 };
 
 pub use self::{
-  art::Art, bitmap::Bitmap, controls::Controls, engine::Engine, error::Error,
-  game::Game, ink::Ink, label::Label, outcome::Outcome, phase::Phase, rng::Rng,
-  screen::Screen, status::Status,
+  art::Art, bitmap::Bitmap, controls::Controls, direction::Direction,
+  engine::Engine, error::Error, game::Game, grid::Grid, ink::Ink, label::Label,
+  outcome::Outcome, phase::Phase, rng::Rng, screen::Screen, status::Status,
 };
 
 mod art;
 mod bitmap;
 mod blink;
 mod controls;
+mod direction;
 mod engine;
 mod error;
 mod font;
 mod game;
+mod grid;
 mod ink;
 mod label;
 mod outcome;
