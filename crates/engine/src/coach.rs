@@ -18,7 +18,7 @@ pub(crate) struct Coach {
 impl Coach {
   const BEAT: f32 = 0.35;
 
-  const CAPS: Vec2 = Vec2::new(-124.0, 0.0);
+  const CAPS: Vec2 = Vec2::new(-132.0, 0.0);
 
   const CHEER: f32 = 0.9;
 
@@ -39,8 +39,6 @@ impl Coach {
   const RETRY: &str = "TRY AGAIN!";
 
   const SKIP: &str = "ESC SKIPS";
-
-  const TEXT: f32 = 24.0;
 
   const TRIES: u8 = 2;
 
@@ -151,7 +149,7 @@ impl Coach {
 
     let done = u16::try_from(index)?;
 
-    let left = 184 - (count * 8).saturating_sub(4) / 2;
+    let left = Screen::WIDTH / 2 - (count * 8).saturating_sub(4) / 2;
 
     for pip in 0..count {
       let ink = if pip < done {
@@ -200,7 +198,7 @@ impl Coach {
       .with_children(|strip| {
         strip.spawn((
           Label::new(text, ink, 1),
-          Transform::from_xyz(Self::TEXT, 4.0, 1.0),
+          Transform::from_xyz(0.0, 4.0, 1.0),
         ));
 
         if let Some((hint, ink)) = hint {
