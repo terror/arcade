@@ -5,8 +5,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Art, Bitmap, Controls, Direction, Game, Goal, Grid, Ink, Label, Lesson,
-    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Sound, Status,
+    Art, Bitmap, Controls, Cue, Direction, Game, Goal, Grid, Ink, Label,
+    Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Sound,
+    Status,
   },
   std::{
     collections::{HashMap, HashSet},
@@ -37,16 +38,22 @@ pub const GAME: Game = Game {
   description: "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
   lessons: &[
     Lesson {
+      cue: Cue::SIDES,
       goal: Goal::Changed("column"),
-      text: "MOVE THE TRIO\nWITH A AND D",
+      spot: "",
+      text: "MOVE THE FALLING TRIO",
     },
     Lesson {
-      goal: Goal::Above("tiles", 0),
-      text: "W TURNS IT. S DROPS IT",
+      cue: Cue::Keys(&[Direction::Up]),
+      goal: Goal::Used,
+      spot: "",
+      text: "TURN IT",
     },
     Lesson {
-      goal: Goal::Above("score", 0),
-      text: "LINK FOUR OF A COLOUR\nTO POP THEM",
+      cue: Cue::Keys(&[Direction::Down]),
+      goal: Goal::Gain("score", 1),
+      spot: "",
+      text: "DROP IT. LINK FOUR TO POP",
     },
   ],
   name: "Tumble",

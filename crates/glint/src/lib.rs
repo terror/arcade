@@ -7,9 +7,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Direction, Game,
-    Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result,
-    Rng, Screen, Shake, Sound, Status,
+    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Cue, Direction,
+    Game, Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout,
+    Result, Rng, Screen, Shake, Sound, Status,
   },
   std::collections::{HashMap, HashSet},
 };
@@ -42,12 +42,22 @@ pub const GAME: Game = Game {
   description: "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
   lessons: &[
     Lesson {
-      goal: Goal::Changed("beam"),
-      text: "AIM WITH W A S D.\nSPACE FLIPS A MIRROR",
+      cue: Cue::STEER,
+      goal: Goal::Changed("cursor"),
+      spot: "",
+      text: "PICK A MIRROR",
     },
     Lesson {
-      goal: Goal::Above("bloomed", 0),
-      text: "KEEP A SEEDLING IN THE\nBEAM UNTIL IT BLOOMS",
+      cue: Cue::Tap,
+      goal: Goal::Changed("beam"),
+      spot: "",
+      text: "SPACE FLIPS IT",
+    },
+    Lesson {
+      cue: Cue::Watch,
+      goal: Goal::Gain("bloomed", 1),
+      spot: "",
+      text: "KEEP A SEEDLING IN THE BEAM",
     },
   ],
   name: "Glint",

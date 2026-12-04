@@ -101,7 +101,7 @@ fn write(path: &Path, contents: &str) -> Result {
 mod tests {
   use {
     super::*,
-    engine::{Bitmap, Goal, Lesson},
+    engine::{Bitmap, Cue, Goal, Lesson},
     indoc::indoc,
     std::io::BufReader,
   };
@@ -111,7 +111,9 @@ mod tests {
     cover: || Bitmap::parse("05"),
     description: "baz",
     lessons: &[Lesson {
+      cue: Cue::Tap,
       goal: Goal::Above("foo", 1),
+      spot: "",
       text: "bar",
     }],
     name: "Bob",

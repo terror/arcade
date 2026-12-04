@@ -7,9 +7,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Game, Goal, Ink,
-    Label, Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Sound, Status,
+    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Cue, Game, Goal,
+    Ink, Label, Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen,
+    Shake, Sound, Status,
   },
   std::time::Duration,
 };
@@ -36,16 +36,22 @@ pub const GAME: Game = Game {
   description: "Lead a murmuration of starlings through a sky full of diving hawks. Gather strays, scatter at the last moment, and bring the flock home to roost.",
   lessons: &[
     Lesson {
-      goal: Goal::Changed("x"),
-      text: "FLY WITH W A S D",
+      cue: Cue::STEER,
+      goal: Goal::Used,
+      spot: "",
+      text: "FLY THE FLOCK",
     },
     Lesson {
-      goal: Goal::Above("recruits", 0),
-      text: "SWEEP UP WHITE STRAYS\nTO GROW THE FLOCK",
+      cue: Cue::Watch,
+      goal: Goal::Gain("recruits", 1),
+      spot: "",
+      text: "SWEEP UP A WHITE STRAY",
     },
     Lesson {
-      goal: Goal::Wait(3.0),
-      text: "HAWKS DIVE FROM THE MARKER.\nSPACE SCATTERS THE FLOCK",
+      cue: Cue::Tap,
+      goal: Goal::Used,
+      spot: "",
+      text: "SPACE SCATTERS FROM HAWKS",
     },
   ],
   name: "Murmur",

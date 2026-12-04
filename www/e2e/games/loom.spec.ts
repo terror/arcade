@@ -53,3 +53,22 @@ test('remembers the best score', async ({ cabinet }) => {
   await cabinet.watch('best').toBe(score);
   await cabinet.count('plays').toBe(1);
 });
+
+test.describe('on first use', () => {
+  test.use({ tutored: false });
+
+  test('restarts instead of ending while practising', async ({ cabinet }) => {
+    await cabinet.start();
+    await cabinet.watch('coach').toBe('ask');
+
+    await cabinet.holding('ArrowUp', () => cabinet.count('tangles').toBe(1));
+    await cabinet.press('ArrowUp');
+    await cabinet.count('tangles').toBe(2);
+    await cabinet.press('ArrowUp');
+
+    await cabinet.watch('coach').toBe('ask');
+    await cabinet.count('tangles').toBe(0);
+    await cabinet.watch('phase').toBe('playing');
+    await cabinet.count('plays').toBe(0);
+  });
+});

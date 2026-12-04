@@ -6,7 +6,7 @@ use {
   },
   bevy::prelude::*,
   engine::{
-    Animation, Art, Bitmap, Body, Burst, Controls, Direction, Game, Glide,
+    Animation, Art, Bitmap, Body, Burst, Controls, Cue, Direction, Game, Glide,
     Goal, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng,
     Screen, Shake, Sound, Status,
   },
@@ -38,16 +38,22 @@ pub const GAME: Game = Game {
   description: "Run the only lift in a hotel for monsters. Carry every guest to their floor before they lose patience and storm off.",
   lessons: &[
     Lesson {
+      cue: Cue::CLIMB,
       goal: Goal::Changed("goal"),
-      text: "W AND S SEND THE LIFT\nUP AND DOWN",
+      spot: "",
+      text: "SEND THE LIFT UP OR DOWN",
     },
     Lesson {
+      cue: Cue::Watch,
       goal: Goal::Above("riding", 0),
-      text: "STOP AT A FLOOR TO\nPICK UP A GUEST",
+      spot: "",
+      text: "STOP AT A FLOOR FOR A GUEST",
     },
     Lesson {
-      goal: Goal::Above("delivered", 0),
-      text: "TAKE THEM TO THE FLOOR\nABOVE THEIR HEAD",
+      cue: Cue::Watch,
+      goal: Goal::Gain("delivered", 1),
+      spot: "",
+      text: "TAKE THEM TO THEIR FLOOR",
     },
   ],
   name: "Bellhop",

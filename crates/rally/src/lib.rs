@@ -8,7 +8,7 @@ use {
     shape::{Aabb2d, IntersectsVolume},
   },
   engine::{
-    Art, Bitmap, Controls, Game, Goal, Ink, Label, Lesson, Outcome, Phase,
+    Art, Bitmap, Controls, Cue, Game, Goal, Ink, Label, Lesson, Outcome, Phase,
     Result, Rng, Screen, Sound, Status,
   },
 };
@@ -28,12 +28,16 @@ pub const GAME: Game = Game {
   description: "Keep the ball in play and outlast the machine. First to seven takes the match.",
   lessons: &[
     Lesson {
-      goal: Goal::Wait(4.0),
-      text: "MOVE YOUR PADDLE\nWITH W AND S",
+      cue: Cue::CLIMB,
+      goal: Goal::Used,
+      spot: "",
+      text: "MOVE YOUR PADDLE",
     },
     Lesson {
-      goal: Goal::Above("player", 0),
-      text: "GET THE BALL PAST THE\nMACHINE. FIRST TO SEVEN",
+      cue: Cue::Watch,
+      goal: Goal::Gain("player", 1),
+      spot: "",
+      text: "GET THE BALL PAST THE MACHINE",
     },
   ],
   name: "Rally",

@@ -64,7 +64,7 @@ impl Overlay {
     time: Res<Time<Virtual>>,
     mut query: Query<&mut Visibility, With<Paused>>,
   ) {
-    let visibility = if time.is_paused() && !coach.card {
+    let visibility = if time.is_paused() && coach.stage != Stage::Ask {
       Visibility::Inherited
     } else {
       Visibility::Hidden
@@ -167,7 +167,7 @@ mod tests {
   #[test]
   fn paused() {
     #[track_caller]
-    fn case(card: bool, paused: bool, expected: Visibility) {
+    fn case(stage: Stage, paused: bool, expected: Visibility) {
       let mut world = World::new();
 
       let mut time = Time::<Virtual>::default();
@@ -177,7 +177,7 @@ mod tests {
       }
 
       let mut coach = Coach::default();
-      coach.card = card;
+      coach.stage = stage;
 
       world.insert_resource(coach);
       world.insert_resource(time);
@@ -189,9 +189,9 @@ mod tests {
       assert_eq!(*world.get::<Visibility>(panel).unwrap(), expected);
     }
 
-    case(false, false, Visibility::Hidden);
-    case(false, true, Visibility::Inherited);
-    case(true, true, Visibility::Hidden);
+    case(Stage::Idle, false, Visibility::Hidden);
+    case(Stage::Try, true, Visibility::Inherited);
+    case(Stage::Ask, true, Visibility::Hidden);
   }
 
   #[test]

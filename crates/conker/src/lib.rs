@@ -5,9 +5,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Canvas, Controls, Game, Goal, Ink, Label,
-    Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Sound, Status,
+    Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Game, Goal, Ink,
+    Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen,
+    Shake, Sound, Status,
   },
   std::f32::consts::TAU,
 };
@@ -30,16 +30,22 @@ pub const GAME: Game = Game {
   description: "Run rings around the yard to whip your conker up to speed. Only a fast conker cracks the wasps and spiky husks closing in.",
   lessons: &[
     Lesson {
+      cue: Cue::STEER,
       goal: Goal::Changed("x"),
-      text: "RUN WITH W A S D",
+      spot: "",
+      text: "RUN AROUND",
     },
     Lesson {
+      cue: Cue::Watch,
       goal: Goal::Above("speed", 60),
-      text: "RUN IN CIRCLES TO\nWHIRL THE CONKER",
+      spot: "",
+      text: "RUN IN CIRCLES TO WHIRL IT",
     },
     Lesson {
-      goal: Goal::Above("score", 0),
-      text: "ONLY A FAST CONKER\nCRACKS A WASP",
+      cue: Cue::Watch,
+      goal: Goal::Gain("score", 1),
+      spot: "",
+      text: "A FAST CONKER CRACKS A WASP",
     },
   ],
   name: "Conker",

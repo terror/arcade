@@ -20,6 +20,10 @@ impl Readout {
     (readout, label)
   }
 
+  pub(crate) fn key(&self) -> &'static str {
+    self.key
+  }
+
   pub(crate) fn sync(
     status: Res<Status>,
     mut readouts: Query<(&Readout, &mut Label)>,

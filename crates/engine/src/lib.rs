@@ -1,7 +1,8 @@
 use {
   self::{
-    blink::Blink, card::Card, coach::Coach, font::Font, gesture::Gesture,
-    overlay::Overlay, paused::Paused, repeat::Repeat, speaker::Speaker,
+    blink::Blink, cap::Cap, card::Card, coach::Coach, font::Font,
+    gesture::Gesture, keycap::Keycap, overlay::Overlay, paused::Paused,
+    pointer::Pointer, repeat::Repeat, speaker::Speaker, stage::Stage,
   },
   bevy::{
     asset::RenderAssetUsages,
@@ -23,11 +24,12 @@ use {
 
 pub use self::{
   animation::Animation, art::Art, bitmap::Bitmap, body::Body, burst::Burst,
-  canvas::Canvas, controls::Controls, direction::Direction, engine::Engine,
-  error::Error, game::Game, glide::Glide, goal::Goal, grid::Grid, ink::Ink,
-  label::Label, lesson::Lesson, lifetime::Lifetime, motion::Motion, note::Note,
-  outcome::Outcome, phase::Phase, readout::Readout, rng::Rng, save::Save,
-  screen::Screen, shake::Shake, sound::Sound, status::Status, wave::Wave,
+  canvas::Canvas, controls::Controls, cue::Cue, direction::Direction,
+  engine::Engine, error::Error, game::Game, glide::Glide, goal::Goal,
+  grid::Grid, ink::Ink, label::Label, lesson::Lesson, lifetime::Lifetime,
+  motion::Motion, note::Note, outcome::Outcome, phase::Phase, readout::Readout,
+  rng::Rng, save::Save, screen::Screen, shake::Shake, sound::Sound, spot::Spot,
+  status::Status, wave::Wave,
 };
 
 mod animation;
@@ -37,9 +39,11 @@ mod blink;
 mod body;
 mod burst;
 mod canvas;
+mod cap;
 mod card;
 mod coach;
 mod controls;
+mod cue;
 mod direction;
 mod engine;
 mod error;
@@ -50,6 +54,7 @@ mod glide;
 mod goal;
 mod grid;
 mod ink;
+mod keycap;
 mod label;
 mod lesson;
 mod lifetime;
@@ -59,6 +64,7 @@ mod outcome;
 mod overlay;
 mod paused;
 mod phase;
+mod pointer;
 mod readout;
 mod repeat;
 mod rng;
@@ -67,6 +73,8 @@ mod screen;
 mod shake;
 mod sound;
 mod speaker;
+mod spot;
+mod stage;
 mod status;
 mod wave;
 

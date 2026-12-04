@@ -7,9 +7,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Canvas, Controls, Direction, Game, Glide,
-    Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result,
-    Rng, Screen, Shake, Sound, Status,
+    Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Direction, Game,
+    Glide, Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout,
+    Result, Rng, Screen, Shake, Sound, Status,
   },
   std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -42,16 +42,22 @@ pub const GAME: Game = Game {
   description: "Turn the arrow rockets before the fuse burns down, then watch the chain reaction you set up. Every round the crowd demands a longer chain.",
   lessons: &[
     Lesson {
+      cue: Cue::Tap,
+      goal: Goal::Used,
+      spot: "",
+      text: "SPACE TURNS A ROCKET",
+    },
+    Lesson {
+      cue: Cue::STEER,
       goal: Goal::Changed("cursor"),
-      text: "PICK A ROCKET\nWITH W A S D",
+      spot: "",
+      text: "PICK ANOTHER ROCKET",
     },
     Lesson {
-      goal: Goal::Above("round", 1),
-      text: "SPACE TURNS IT. THE GOLD\nROCKET STARTS THE CHAIN",
-    },
-    Lesson {
-      goal: Goal::Wait(2.0),
-      text: "EVERY CHAIN MUST BEAT\nTHE CROWD'S QUOTA",
+      cue: Cue::Watch,
+      goal: Goal::Gain("round", 1),
+      spot: "",
+      text: "CHAIN MUST BEAT THE QUOTA",
     },
   ],
   name: "Fuse",

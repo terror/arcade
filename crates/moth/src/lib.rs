@@ -6,7 +6,7 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Controls, Game, Goal, Grid, Ink, Label,
+    Animation, Art, Bitmap, Burst, Controls, Cue, Game, Goal, Grid, Ink, Label,
     Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound, Status,
     approach,
   },
@@ -35,16 +35,22 @@ pub const GAME: Game = Game {
   description: "A hopeless moth climbs the night by circling lanterns and flinging itself at the next one. Let go at the right moment, and never trust a light that flickers.",
   lessons: &[
     Lesson {
-      goal: Goal::Changed("held"),
-      text: "HOLD SPACE TO ORBIT\nA LANTERN",
+      cue: Cue::Hold,
+      goal: Goal::Used,
+      spot: "",
+      text: "HOLD SPACE TO ORBIT",
     },
     Lesson {
-      goal: Goal::Above("flights", 0),
-      text: "LET GO TO FLING YOURSELF\nAT THE NEXT LIGHT",
+      cue: Cue::Release,
+      goal: Goal::Gain("flights", 1),
+      spot: "",
+      text: "LET GO TO FLING",
     },
     Lesson {
-      goal: Goal::Above("height", 20),
-      text: "CLIMB. LANTERNS BURN OUT\nSO KEEP MOVING",
+      cue: Cue::Hold,
+      goal: Goal::Gain("flights", 2),
+      spot: "",
+      text: "HOLD AGAIN TO CATCH A LIGHT",
     },
   ],
   name: "Moth",

@@ -8,8 +8,8 @@ use {
     shape::{Aabb2d, IntersectsVolume},
   },
   engine::{
-    Art, Bitmap, Controls, Game, Goal, Ink, Lesson, Outcome, Phase, Readout,
-    Result, Rng, Screen, Sound, Status,
+    Art, Bitmap, Controls, Cue, Game, Goal, Ink, Lesson, Outcome, Phase,
+    Readout, Result, Rng, Screen, Sound, Status,
   },
   std::collections::HashMap,
 };
@@ -30,12 +30,16 @@ pub const GAME: Game = Game {
   description: "Knock down every wall with one ball and a steady hand. Three misses and it is over.",
   lessons: &[
     Lesson {
-      goal: Goal::Wait(4.0),
-      text: "SLIDE THE PADDLE\nWITH A AND D",
+      cue: Cue::SIDES,
+      goal: Goal::Used,
+      spot: "",
+      text: "SLIDE THE PADDLE",
     },
     Lesson {
-      goal: Goal::Above("score", 0),
-      text: "KEEP THE BALL UP AND\nKNOCK OUT EVERY BRICK",
+      cue: Cue::Watch,
+      goal: Goal::Gain("score", 1),
+      spot: "",
+      text: "BOUNCE THE BALL INTO BRICKS",
     },
   ],
   name: "Rubble",

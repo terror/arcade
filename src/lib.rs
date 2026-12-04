@@ -59,7 +59,7 @@ pub fn run(slug: &str) -> Result {
 mod tests {
   use {
     super::*,
-    engine::{Bitmap, Ink},
+    engine::{Bitmap, Cue, Goal, Ink},
   };
 
   #[test]
@@ -70,20 +70,23 @@ mod tests {
   }
 
   #[test]
-  fn lessons_fit_the_card() {
+  fn lessons_fit_the_strip() {
     for game in GAMES {
-      assert_ne!((game.slug, game.lessons.len()), (game.slug, 0));
+      assert_ne!(
+        (game.slug, game.lessons.first().map(|lesson| lesson.cue)),
+        (game.slug, Some(Cue::Watch)),
+      );
 
       for lesson in game.lessons {
         assert_eq!(
           (
             game.slug,
-            lesson.text.lines().count() <= 2,
-            lesson.text.lines().all(|line| {
-              line.len() <= 28 && Bitmap::text(line, Ink::Bone).is_ok()
-            }),
+            lesson.text,
+            lesson.text.len() <= 30,
+            Bitmap::text(lesson.text, Ink::Bone).is_ok(),
+            lesson.cue == Cue::Watch && lesson.goal == Goal::Used,
           ),
-          (game.slug, true, true),
+          (game.slug, lesson.text, true, true, false),
         );
       }
     }

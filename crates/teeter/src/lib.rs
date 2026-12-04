@@ -6,7 +6,7 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Body, Burst, Controls, Game, Goal, Ink, Label,
+    Animation, Art, Bitmap, Body, Burst, Controls, Cue, Game, Goal, Ink, Label,
     Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound,
     Status,
   },
@@ -32,16 +32,22 @@ pub const GAME: Game = Game {
   description: "Ride a unicycle under a teetering tower of crockery and catch whatever the kitchen lobs. Drive under the lean before it all comes down.",
   lessons: &[
     Lesson {
+      cue: Cue::SIDES,
       goal: Goal::Changed("x"),
-      text: "RIDE WITH A AND D",
+      spot: "",
+      text: "RIDE LEFT AND RIGHT",
     },
     Lesson {
+      cue: Cue::Watch,
       goal: Goal::Wait(4.0),
-      text: "DRIVE UNDER THE LEAN TO\nKEEP THE TOWER UP",
+      spot: "",
+      text: "DRIVE UNDER THE LEAN",
     },
     Lesson {
-      goal: Goal::Above("score", 0),
-      text: "CATCH WHAT THE KITCHEN\nLOBS ON TOP",
+      cue: Cue::Watch,
+      goal: Goal::Gain("score", 1),
+      spot: "",
+      text: "CATCH A DISH ON TOP",
     },
   ],
   name: "Teeter",

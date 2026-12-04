@@ -6,9 +6,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Canvas, Controls, Direction, Game, Goal,
-    Ink, Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Sound, Status,
+    Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Direction, Game,
+    Goal, Ink, Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen,
+    Shake, Sound, Status,
   },
   std::collections::HashMap,
 };
@@ -36,12 +36,16 @@ pub const GAME: Game = Game {
   description: "Four shuttles cross the loom, each on a beat of its own. Catch them in the ring to weave your scarf before the threads tangle.",
   lessons: &[
     Lesson {
-      goal: Goal::Above("rows", 0),
-      text: "PRESS A SHUTTLE'S ARROW AS\nIT CROSSES THE RING",
+      cue: Cue::STEER,
+      goal: Goal::Gain("rows", 1),
+      spot: "",
+      text: "PRESS EACH SHUTTLE'S ARROW",
     },
     Lesson {
-      goal: Goal::Above("rows", 3),
-      text: "A MISS OR A STRAY PRESS\nTANGLES THE THREAD",
+      cue: Cue::Watch,
+      goal: Goal::Gain("rows", 3),
+      spot: "",
+      text: "ONLY PRESS ON THE RING",
     },
   ],
   name: "Loom",

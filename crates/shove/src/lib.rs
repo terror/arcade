@@ -6,7 +6,7 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Goal,
+    Animation, Art, Bitmap, Burst, Controls, Cue, Direction, Game, Glide, Goal,
     Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng,
     Screen, Shake, Sound, Status,
   },
@@ -41,12 +41,16 @@ pub const GAME: Game = Game {
   description: "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
   lessons: &[
     Lesson {
+      cue: Cue::STEER,
       goal: Goal::Changed("frog"),
-      text: "HOP WITH W A S D",
+      spot: "",
+      text: "HOP AROUND THE RAFT",
     },
     Lesson {
-      goal: Goal::Above("splashed", 0),
-      text: "WALK INTO A CRITTER TO\nSHOVE IT OVERBOARD",
+      cue: Cue::Watch,
+      goal: Goal::Gain("splashed", 1),
+      spot: "",
+      text: "WALK INTO A CRITTER TO SHOVE",
     },
   ],
   name: "Shove",

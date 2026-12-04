@@ -7,9 +7,9 @@ use {
   },
   bevy::prelude::*,
   engine::{
-    Animation, Art, Bitmap, Burst, Controls, Direction, Game, Glide, Goal, Ink,
-    Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound,
-    Status,
+    Animation, Art, Bitmap, Burst, Controls, Cue, Direction, Game, Glide, Goal,
+    Ink, Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
+    Sound, Status,
   },
   std::collections::HashMap,
 };
@@ -39,12 +39,16 @@ pub const GAME: Game = Game {
   description: "A pelican postal clerk flings each parcel down the chute that shows its shape. Management keeps reissuing the signs, so read every memo.",
   lessons: &[
     Lesson {
-      goal: Goal::Above("sorted", 0),
-      text: "FLING EACH PARCEL TO THE\nSIGN WITH ITS SHAPE",
+      cue: Cue::STEER,
+      goal: Goal::Gain("sorted", 1),
+      spot: "",
+      text: "FLING IT TO ITS SHAPE'S SIGN",
     },
     Lesson {
-      goal: Goal::Above("memos", 0),
-      text: "MEMOS SWAP THE SIGNS.\nREAD THEM",
+      cue: Cue::Watch,
+      goal: Goal::Gain("memos", 1),
+      spot: "",
+      text: "MEMOS SWAP THE SIGNS",
     },
   ],
   name: "Parcel",

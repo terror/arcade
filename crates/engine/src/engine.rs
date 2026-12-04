@@ -38,7 +38,9 @@ impl Plugin for Engine {
         (
           Controls::read,
           Controls::repeat,
-          Coach::guide.run_if(in_state(Phase::Playing)),
+          (Coach::seek, Coach::guide, Coach::rescue)
+            .chain()
+            .run_if(in_state(Phase::Playing)),
         )
           .chain()
           .after(InputSystems),
@@ -49,9 +51,11 @@ impl Plugin for Engine {
           Animation::tick,
           Blink::tick,
           Canvas::paint,
-          Coach::draw.run_if(
+          (Coach::draw, Coach::report).run_if(
             resource_changed::<Coach>.or_eager(resource_changed::<Save>),
           ),
+          Coach::point,
+          Coach::press,
           (
             Readout::sync.run_if(resource_changed::<Status>),
             Label::render,
@@ -80,6 +84,7 @@ impl Plugin for Engine {
         (Save::record, Overlay::over, Speaker::over).chain(),
       )
       .add_systems(OnEnter(Phase::Playing), (Coach::open, Speaker::start))
+      .add_systems(OnExit(Phase::Playing), Coach::close)
       .add_systems(PostUpdate, Speaker::play)
       .add_systems(OnEnter(Phase::Title), Overlay::title);
 

@@ -6,9 +6,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Canvas, Controls, Direction, Game, Goal,
-    Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng,
-    Screen, Shake, Sound, Status,
+    Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Direction, Game,
+    Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result,
+    Rng, Screen, Shake, Sound, Status,
   },
   std::collections::HashSet,
 };
@@ -36,16 +36,22 @@ pub const GAME: Game = Game {
   description: "Trim a hedge that will not stop growing into the shape the snail judge has commissioned. Match the outline before the snail arrives or be sacked.",
   lessons: &[
     Lesson {
-      goal: Goal::Wait(3.0),
-      text: "MOVE THE SHEARS\nWITH W A S D",
+      cue: Cue::STEER,
+      goal: Goal::Used,
+      spot: "",
+      text: "MOVE THE SHEARS",
     },
     Lesson {
-      goal: Goal::Above("snips", 0),
+      cue: Cue::Hold,
+      goal: Goal::Gain("snips", 1),
+      spot: "",
       text: "HOLD SPACE TO SNIP",
     },
     Lesson {
+      cue: Cue::Watch,
       goal: Goal::Wait(4.0),
-      text: "TRIM TO THE DOTTED SHAPE\nBEFORE THE SNAIL ARRIVES",
+      spot: "",
+      text: "TRIM TO THE DOTTED SHAPE",
     },
   ],
   name: "Topiary",

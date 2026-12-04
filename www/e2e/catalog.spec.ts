@@ -31,7 +31,7 @@ for (const game of catalog) {
       test('teaches step by step and remembers', async ({ cabinet }) => {
         await cabinet.start();
         await cabinet.watch('lesson').toBe('1');
-        await cabinet.watch('card').toBe('true');
+        await cabinet.watch('coach').toBe('ask');
 
         for (const lesson of game.lessons) {
           if (lesson.goal) {
@@ -43,14 +43,14 @@ for (const game of catalog) {
         }
 
         await cabinet.press('Escape');
-        await cabinet.watch('card').toBe('false');
+        await cabinet.watch('coach').toBe('idle');
         await cabinet.watch('lesson').toBe('');
 
         await cabinet.page.reload();
         await cabinet.ready();
         await cabinet.start();
         await cabinet.watch('lesson').toBe('');
-        await cabinet.watch('card').toBe('false');
+        await cabinet.watch('coach').toBe('idle');
       });
     });
 

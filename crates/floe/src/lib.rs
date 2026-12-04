@@ -6,8 +6,8 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Game, Glide, Goal,
-    Grid, Ink, Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout,
+    Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Cue, Game, Glide,
+    Goal, Grid, Ink, Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout,
     Result, Rng, Screen, Shake, Sound, Status,
   },
   std::{collections::HashMap, f32::consts::FRAC_PI_2},
@@ -37,12 +37,16 @@ pub const GAME: Game = Game {
   description: "Skate a slippery penguin across ice that cracks behind every step. Belly-slide through fish for combos before the floe melts away.",
   lessons: &[
     Lesson {
-      goal: Goal::Above("cracked", 0),
-      text: "SKATE WITH W A S D.\nICE CRACKS BEHIND YOU",
+      cue: Cue::STEER,
+      goal: Goal::Gain("cracked", 1),
+      spot: "",
+      text: "SKATE! ICE CRACKS BEHIND YOU",
     },
     Lesson {
-      goal: Goal::Above("fish", 0),
-      text: "GRAB FISH. STAY OFF\nCRACKS AND OPEN WATER",
+      cue: Cue::Watch,
+      goal: Goal::Gain("fish", 1),
+      spot: "",
+      text: "GRAB A FISH",
     },
   ],
   name: "Floe",

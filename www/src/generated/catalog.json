@@ -18,16 +18,16 @@
     "description": "Lead a murmuration of starlings through a sky full of diving hawks. Gather strays, scatter at the last moment, and bring the flock home to roost.",
     "lessons": [
       {
-        "goal": "x",
-        "text": "FLY WITH W A S D"
+        "goal": null,
+        "text": "FLY THE FLOCK"
       },
       {
         "goal": "recruits",
-        "text": "SWEEP UP WHITE STRAYS\nTO GROW THE FLOCK"
+        "text": "SWEEP UP A WHITE STRAY"
       },
       {
         "goal": null,
-        "text": "HAWKS DIVE FROM THE MARKER.\nSPACE SCATTERS THE FLOCK"
+        "text": "SPACE SCATTERS FROM HAWKS"
       }
     ],
     "name": "Murmur",
@@ -52,16 +52,16 @@
     "description": "Turn the arrow rockets before the fuse burns down, then watch the chain reaction you set up. Every round the crowd demands a longer chain.",
     "lessons": [
       {
+        "goal": null,
+        "text": "SPACE TURNS A ROCKET"
+      },
+      {
         "goal": "cursor",
-        "text": "PICK A ROCKET\nWITH W A S D"
+        "text": "PICK ANOTHER ROCKET"
       },
       {
         "goal": "round",
-        "text": "SPACE TURNS IT. THE GOLD\nROCKET STARTS THE CHAIN"
-      },
-      {
-        "goal": null,
-        "text": "EVERY CHAIN MUST BEAT\nTHE CROWD'S QUOTA"
+        "text": "CHAIN MUST BEAT THE QUOTA"
       }
     ],
     "name": "Fuse",
@@ -86,12 +86,16 @@
     "description": "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
     "lessons": [
       {
+        "goal": "cursor",
+        "text": "PICK A MIRROR"
+      },
+      {
         "goal": "beam",
-        "text": "AIM WITH W A S D.\nSPACE FLIPS A MIRROR"
+        "text": "SPACE FLIPS IT"
       },
       {
         "goal": "bloomed",
-        "text": "KEEP A SEEDLING IN THE\nBEAM UNTIL IT BLOOMS"
+        "text": "KEEP A SEEDLING IN THE BEAM"
       }
     ],
     "name": "Glint",
@@ -116,16 +120,16 @@
     "description": "A hopeless moth climbs the night by circling lanterns and flinging itself at the next one. Let go at the right moment, and never trust a light that flickers.",
     "lessons": [
       {
-        "goal": "held",
-        "text": "HOLD SPACE TO ORBIT\nA LANTERN"
+        "goal": null,
+        "text": "HOLD SPACE TO ORBIT"
       },
       {
         "goal": "flights",
-        "text": "LET GO TO FLING YOURSELF\nAT THE NEXT LIGHT"
+        "text": "LET GO TO FLING"
       },
       {
-        "goal": "height",
-        "text": "CLIMB. LANTERNS BURN OUT\nSO KEEP MOVING"
+        "goal": "flights",
+        "text": "HOLD AGAIN TO CATCH A LIGHT"
       }
     ],
     "name": "Moth",
@@ -151,11 +155,11 @@
     "lessons": [
       {
         "goal": "frog",
-        "text": "HOP WITH W A S D"
+        "text": "HOP AROUND THE RAFT"
       },
       {
         "goal": "splashed",
-        "text": "WALK INTO A CRITTER TO\nSHOVE IT OVERBOARD"
+        "text": "WALK INTO A CRITTER TO SHOVE"
       }
     ],
     "name": "Shove",
@@ -185,15 +189,15 @@
     "lessons": [
       {
         "goal": "chute",
-        "text": "MOVE THE HOPPER\nWITH A AND D"
+        "text": "MOVE THE HOPPER"
       },
       {
         "goal": "drops",
-        "text": "SPACE DROPS A GUMBALL"
+        "text": "DROP A GUMBALL"
       },
       {
         "goal": "score",
-        "text": "PADDLES FLIP AFTER A PASS.\nFEED THE MATCHING MONSTER"
+        "text": "FEED THE MATCHING MONSTER"
       }
     ],
     "name": "Toggle",
@@ -219,15 +223,15 @@
     "lessons": [
       {
         "goal": "x",
-        "text": "RUN WITH W A S D"
+        "text": "RUN AROUND"
       },
       {
         "goal": "speed",
-        "text": "RUN IN CIRCLES TO\nWHIRL THE CONKER"
+        "text": "RUN IN CIRCLES TO WHIRL IT"
       },
       {
         "goal": "score",
-        "text": "ONLY A FAST CONKER\nCRACKS A WASP"
+        "text": "A FAST CONKER CRACKS A WASP"
       }
     ],
     "name": "Conker",
@@ -249,15 +253,15 @@
     "lessons": [
       {
         "goal": "x",
-        "text": "RIDE WITH A AND D"
+        "text": "RIDE LEFT AND RIGHT"
       },
       {
         "goal": null,
-        "text": "DRIVE UNDER THE LEAN TO\nKEEP THE TOWER UP"
+        "text": "DRIVE UNDER THE LEAN"
       },
       {
         "goal": "score",
-        "text": "CATCH WHAT THE KITCHEN\nLOBS ON TOP"
+        "text": "CATCH A DISH ON TOP"
       }
     ],
     "name": "Teeter",
@@ -283,7 +287,7 @@
     "lessons": [
       {
         "goal": null,
-        "text": "MOVE THE SHEARS\nWITH W A S D"
+        "text": "MOVE THE SHEARS"
       },
       {
         "goal": "snips",
@@ -291,7 +295,7 @@
       },
       {
         "goal": null,
-        "text": "TRIM TO THE DOTTED SHAPE\nBEFORE THE SNAIL ARRIVES"
+        "text": "TRIM TO THE DOTTED SHAPE"
       }
     ],
     "name": "Topiary",
@@ -317,15 +321,15 @@
     "lessons": [
       {
         "goal": "goal",
-        "text": "W AND S SEND THE LIFT\nUP AND DOWN"
+        "text": "SEND THE LIFT UP OR DOWN"
       },
       {
         "goal": "riding",
-        "text": "STOP AT A FLOOR TO\nPICK UP A GUEST"
+        "text": "STOP AT A FLOOR FOR A GUEST"
       },
       {
         "goal": "delivered",
-        "text": "TAKE THEM TO THE FLOOR\nABOVE THEIR HEAD"
+        "text": "TAKE THEM TO THEIR FLOOR"
       }
     ],
     "name": "Bellhop",
@@ -351,15 +355,15 @@
     "lessons": [
       {
         "goal": "x",
-        "text": "RUN WITH W A S D"
+        "text": "RUN THE DOG"
       },
       {
-        "goal": "round",
-        "text": "SHEEP FLEE FROM YOU.\nDRIVE THEM INTO THE PEN"
+        "goal": "penned",
+        "text": "DRIVE SHEEP INTO THE PEN"
       },
       {
         "goal": "barks",
-        "text": "SPACE BARKS TO SHIFT\nA STUBBORN ONE"
+        "text": "SPACE BARKS"
       }
     ],
     "name": "Muster",
@@ -385,11 +389,11 @@
     "lessons": [
       {
         "goal": "cracked",
-        "text": "SKATE WITH W A S D.\nICE CRACKS BEHIND YOU"
+        "text": "SKATE! ICE CRACKS BEHIND YOU"
       },
       {
         "goal": "fish",
-        "text": "GRAB FISH. STAY OFF\nCRACKS AND OPEN WATER"
+        "text": "GRAB A FISH"
       }
     ],
     "name": "Floe",
@@ -415,11 +419,11 @@
     "lessons": [
       {
         "goal": "rows",
-        "text": "PRESS A SHUTTLE'S ARROW AS\nIT CROSSES THE RING"
+        "text": "PRESS EACH SHUTTLE'S ARROW"
       },
       {
         "goal": "rows",
-        "text": "A MISS OR A STRAY PRESS\nTANGLES THE THREAD"
+        "text": "ONLY PRESS ON THE RING"
       }
     ],
     "name": "Loom",
@@ -445,15 +449,15 @@
     "lessons": [
       {
         "goal": "x",
-        "text": "DRIFT WITH A AND D"
+        "text": "DRIFT THE CLOUD"
       },
       {
         "goal": null,
-        "text": "HOLD STILL TO RAIN\nON A PLANTER"
+        "text": "HOLD STILL TO RAIN"
       },
       {
         "goal": null,
-        "text": "REFILL OVER THE POND.\nNEVER SOAK A CACTUS"
+        "text": "REFILL OVER THE POND"
       }
     ],
     "name": "Nimbus",
@@ -479,11 +483,11 @@
     "lessons": [
       {
         "goal": "sorted",
-        "text": "FLING EACH PARCEL TO THE\nSIGN WITH ITS SHAPE"
+        "text": "FLING IT TO ITS SHAPE'S SIGN"
       },
       {
         "goal": "memos",
-        "text": "MEMOS SWAP THE SIGNS.\nREAD THEM"
+        "text": "MEMOS SWAP THE SIGNS"
       }
     ],
     "name": "Parcel",
@@ -513,15 +517,15 @@
     "lessons": [
       {
         "goal": "column",
-        "text": "MOVE THE TRIO\nWITH A AND D"
+        "text": "MOVE THE FALLING TRIO"
       },
       {
-        "goal": "tiles",
-        "text": "W TURNS IT. S DROPS IT"
+        "goal": null,
+        "text": "TURN IT"
       },
       {
         "goal": "score",
-        "text": "LINK FOUR OF A COLOUR\nTO POP THEM"
+        "text": "DROP IT. LINK FOUR TO POP"
       }
     ],
     "name": "Tumble",
@@ -547,11 +551,11 @@
     "lessons": [
       {
         "goal": null,
-        "text": "MOVE WITH A AND D"
+        "text": "SLIDE YOUR SHIP"
       },
       {
         "goal": "score",
-        "text": "SPACE FIRES. CLEAR THE\nSWARM BEFORE IT LANDS"
+        "text": "FIRE! SHOOT A DRONE"
       }
     ],
     "name": "Barrage",
@@ -577,11 +581,11 @@
     "lessons": [
       {
         "goal": "heading",
-        "text": "STEER WITH W A S D"
+        "text": "STEER THE SNAKE"
       },
       {
         "goal": "score",
-        "text": "EAT BERRIES TO GROW.\nDON'T HIT YOURSELF"
+        "text": "EAT A BERRY TO GROW"
       }
     ],
     "name": "Coil",
@@ -607,11 +611,11 @@
     "lessons": [
       {
         "goal": null,
-        "text": "SLIDE THE PADDLE\nWITH A AND D"
+        "text": "SLIDE THE PADDLE"
       },
       {
         "goal": "score",
-        "text": "KEEP THE BALL UP AND\nKNOCK OUT EVERY BRICK"
+        "text": "BOUNCE THE BALL INTO BRICKS"
       }
     ],
     "name": "Rubble",
@@ -637,11 +641,11 @@
     "lessons": [
       {
         "goal": null,
-        "text": "MOVE YOUR PADDLE\nWITH W AND S"
+        "text": "MOVE YOUR PADDLE"
       },
       {
         "goal": "player",
-        "text": "GET THE BALL PAST THE\nMACHINE. FIRST TO SEVEN"
+        "text": "GET THE BALL PAST THE MACHINE"
       }
     ],
     "name": "Rally",

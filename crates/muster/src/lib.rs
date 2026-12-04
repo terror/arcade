@@ -6,9 +6,9 @@ use {
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
-    Animation, Art, Bitmap, Burst, Controls, Game, Goal, Ink, Label, Lesson,
-    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound,
-    Status,
+    Animation, Art, Bitmap, Burst, Controls, Cue, Game, Goal, Ink, Label,
+    Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
+    Sound, Status,
   },
   std::{f32::consts::TAU, iter, time::Duration},
 };
@@ -35,16 +35,22 @@ pub const GAME: Game = Game {
   description: "Round up a flock with opinions and drive it through the gate before dusk. Bark to shift the sulkers, lure the goat, and see off the wolf.",
   lessons: &[
     Lesson {
+      cue: Cue::STEER,
       goal: Goal::Changed("x"),
-      text: "RUN WITH W A S D",
+      spot: "",
+      text: "RUN THE DOG",
     },
     Lesson {
-      goal: Goal::Above("round", 1),
-      text: "SHEEP FLEE FROM YOU.\nDRIVE THEM INTO THE PEN",
+      cue: Cue::Watch,
+      goal: Goal::Gain("penned", 1),
+      spot: "",
+      text: "DRIVE SHEEP INTO THE PEN",
     },
     Lesson {
-      goal: Goal::Above("barks", 0),
-      text: "SPACE BARKS TO SHIFT\nA STUBBORN ONE",
+      cue: Cue::Tap,
+      goal: Goal::Gain("barks", 1),
+      spot: "",
+      text: "SPACE BARKS",
     },
   ],
   name: "Muster",
