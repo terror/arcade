@@ -80,11 +80,6 @@ export function Cabinet({ game }: { game: Game }) {
           Mute
         </li>
       </ul>
-      <ol className='font-display text-muted-foreground mx-auto flex list-decimal flex-col gap-1 pl-6 text-xs uppercase'>
-        {game.lessons.map((lesson) => (
-          <li key={lesson.text}>{lesson.text.replace('\n', ' ')}</li>
-        ))}
-      </ol>
     </section>
   );
 }
