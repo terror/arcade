@@ -7,11 +7,13 @@ impl Hud {
     flock: Query<(), With<Starling>>,
     leader: Single<&Transform, With<Leader>>,
     round: Res<Round>,
+    scatter: Res<Scatter>,
     mut status: ResMut<Status>,
   ) {
     for (key, value) in [
       ("flock", flock.iter().count().to_string()),
       ("recruits", round.recruits.to_string()),
+      ("scatters", scatter.bursts.to_string()),
       ("score", round.score.to_string()),
       ("stage", round.stage().number().to_string()),
       ("time", round.remaining().to_string()),
@@ -42,6 +44,11 @@ mod tests {
       sorties: 0,
     });
 
+    world.insert_resource(Scatter {
+      bursts: 3,
+      ..default()
+    });
+
     world.spawn(Starling);
     world.spawn((Leader, Transform::from_xyz(-12.6, 0.0, 0.0)));
 
@@ -52,11 +59,14 @@ mod tests {
     let status = world.resource::<Status>();
 
     assert_eq!(
-      ["flock", "recruits", "score", "stage", "time", "x"]
-        .map(|key| status.get(key)),
+      [
+        "flock", "recruits", "scatters", "score", "stage", "time", "x"
+      ]
+      .map(|key| status.get(key)),
       [
         Some("1"),
         Some("2"),
+        Some("3"),
         Some("30"),
         Some("2"),
         Some("90"),

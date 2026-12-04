@@ -66,9 +66,7 @@ impl Belt {
   }
 
   fn deal(&mut self, memo: &Memo, rng: &mut Rng) -> (Kind, Shape) {
-    let scripted = usize::try_from(self.dealt)
-      .ok()
-      .and_then(|index| Self::OPENING.get(index).copied());
+    let scripted = self.scripted();
 
     self.dealt += 1;
 
@@ -130,6 +128,12 @@ impl Belt {
     u16::try_from(dealt).map_or(Self::RUSH, |dealt| {
       (Self::PACE - Self::QUICKEN * f32::from(dealt)).max(Self::RUSH)
     })
+  }
+
+  pub(crate) fn scripted(&self) -> Option<Shape> {
+    usize::try_from(self.dealt)
+      .ok()
+      .and_then(|index| Self::OPENING.get(index).copied())
   }
 
   pub(crate) fn slot(slot: u8) -> Vec2 {

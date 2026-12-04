@@ -1,6 +1,6 @@
 use {
   self::{
-    ball::Ball, board::Board, clock::Clock, cup::Cup, face::Face,
+    aim::Aim, ball::Ball, board::Board, clock::Clock, cup::Cup, face::Face,
     funnel::Funnel, gauge::Gauge, hopper::Hopper, hud::Hud, lattice::Lattice,
     lean::Lean, paddle::Paddle, preview::Preview, round::Round, skin::Skin,
     slot::Slot, temper::Temper, toggle::Toggle, transient::Transient,
@@ -9,7 +9,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Cue, Direction, Game, Glide, Goal,
     Grid, Ink, Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout,
-    Result, Rng, Screen, Shake, Sound, Status,
+    Result, Rng, Screen, Shake, Sound, Spot, Status,
   },
   std::{
     collections::{HashMap, VecDeque},
@@ -17,6 +17,7 @@ use {
   },
 };
 
+mod aim;
 mod ball;
 mod board;
 mod clock;
@@ -48,22 +49,28 @@ pub const GAME: Game = Game {
   description: "Drop gumballs through a lattice of flip-flop paddles to feed the matching monsters. Every paddle reverses after a pass, so read the machine before the timer runs out.",
   lessons: &[
     Lesson {
-      cue: Cue::SIDES,
-      goal: Goal::Changed("chute"),
-      spot: "",
-      text: "MOVE THE HOPPER",
+      cue: Cue::Tap,
+      goal: Goal::Gain("score", 1),
+      spot: "aim",
+      text: "FEED THE MATCHING MONSTER",
     },
     Lesson {
-      cue: Cue::Tap,
-      goal: Goal::Gain("drops", 1),
-      spot: "",
-      text: "DROP A GUMBALL",
+      cue: Cue::SIDES,
+      goal: Goal::Gain("score", 1),
+      spot: "aim",
+      text: "AIM AT THE MATCHING MONSTER",
+    },
+    Lesson {
+      cue: Cue::CLIMB,
+      goal: Goal::Gain("score", 1),
+      spot: "aim",
+      text: "SWAP TO A GUMBALL THAT FITS",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Gain("score", 1),
-      spot: "",
-      text: "FEED THE MATCHING MONSTER",
+      goal: Goal::Gain("streak", 2),
+      spot: "streak",
+      text: "KEEP THE STREAK GOING",
     },
   ],
   name: "Toggle",

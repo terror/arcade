@@ -17,6 +17,10 @@ impl Round {
 
     points
   }
+
+  pub(crate) fn bonus(self) -> u32 {
+    self.score - Self::POINTS * self.fish
+  }
 }
 
 #[cfg(test)]
@@ -28,8 +32,8 @@ mod tests {
     let mut round = Round::default();
 
     assert_eq!(
-      (round.bank(0), round.bank(2), round),
-      (10, 30, Round { fish: 2, score: 40 }),
+      (round.bank(0), round.bank(2), round, round.bonus()),
+      (10, 30, Round { fish: 2, score: 40 }, 20),
     );
   }
 }

@@ -2,10 +2,12 @@ use super::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Resource)]
 pub(crate) struct Round {
+  pub(crate) aimed: u32,
   pub(crate) chain: Option<u16>,
   pub(crate) number: u16,
   pub(crate) quota: u16,
   pub(crate) score: u32,
+  pub(crate) turns: u32,
 }
 
 impl Round {
@@ -22,8 +24,10 @@ impl Round {
   const TALLY: f32 = -86.0;
 
   pub(crate) fn advance(&mut self) {
+    self.aimed += u32::from(self.turns > 0);
     self.number += 1;
     self.quota += 1;
+    self.turns = 0;
   }
 
   pub(crate) fn fuse(self) -> f32 {
@@ -72,10 +76,12 @@ impl Round {
 impl Default for Round {
   fn default() -> Self {
     Self {
+      aimed: 0,
       chain: None,
       number: 1,
       quota: Self::QUOTA,
       score: 0,
+      turns: 0,
     }
   }
 }

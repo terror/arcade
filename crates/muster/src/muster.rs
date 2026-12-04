@@ -177,6 +177,7 @@ mod tests {
         barks: 2,
         breath: Timer::from_seconds(9.0, TimerMode::Once),
         press: 1.0,
+        roused: 1,
       })
       .id();
 

@@ -37,6 +37,7 @@ impl Plugin for Loom {
           Warp::feed,
           Shuttle::slide,
           Shuttle::lapse,
+          Shuttle::mark,
           Knot::pulse,
         )
           .chain()

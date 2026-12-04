@@ -39,12 +39,13 @@ impl Knot {
   }
 
   pub(crate) fn pulse(
-    knot: Single<(&mut Knot, &mut Visibility)>,
+    knot: Single<(Entity, &mut Knot, &mut Visibility)>,
     tally: Res<Tally>,
     warp: Res<Warp>,
+    mut commands: Commands,
     mut rng: ResMut<Rng>,
   ) {
-    let (mut knot, mut visibility) = knot.into_inner();
+    let (entity, mut knot, mut visibility) = knot.into_inner();
 
     if warp.beat >= knot.turn {
       if knot.open {
@@ -57,11 +58,17 @@ impl Knot {
       }
     }
 
-    visibility.set_if_neq(if knot.open {
+    let changed = visibility.set_if_neq(if knot.open {
       Visibility::Inherited
     } else {
       Visibility::Hidden
     });
+
+    if changed && knot.open {
+      commands.entity(entity).insert(Spot("knot"));
+    } else if changed {
+      commands.entity(entity).remove::<Spot>();
+    }
   }
 
   fn shut(&mut self, beat: f32, rng: &mut Rng) {
@@ -150,25 +157,47 @@ mod tests {
       open: bool,
       turn: f32,
       rows: u32,
-      expected: (bool, f32, Visibility),
+      expected: (bool, f32, Visibility, Option<&str>),
     ) {
       let (mut world, knot) =
         world(Knot { open, turn }, Tally { rows, ..default() });
 
+      if open {
+        world
+          .entity_mut(knot)
+          .insert((Spot("knot"), Visibility::Inherited));
+      }
+
       world.run_system_once(Knot::pulse).unwrap();
 
-      let (knot, visibility) = (
+      let (spot, knot, visibility) = (
+        world.get::<Spot>(knot).map(|spot| spot.0),
         world.get::<Knot>(knot).unwrap(),
         world.get::<Visibility>(knot).unwrap(),
       );
 
-      assert_eq!((knot.open, knot.turn, *visibility), expected);
+      assert_eq!((knot.open, knot.turn, *visibility, spot), expected);
     }
 
-    case(false, 0.0, 15, (false, 0.0, Visibility::Hidden));
-    case(false, 0.0, 16, (true, 43.0, Visibility::Inherited));
-    case(false, 41.0, 16, (false, 41.0, Visibility::Hidden));
-    case(true, 41.0, 16, (true, 41.0, Visibility::Inherited));
-    case(true, 40.0, 16, (false, 52.000_732, Visibility::Hidden));
+    case(false, 0.0, 15, (false, 0.0, Visibility::Hidden, None));
+    case(
+      false,
+      0.0,
+      16,
+      (true, 43.0, Visibility::Inherited, Some("knot")),
+    );
+    case(false, 41.0, 16, (false, 41.0, Visibility::Hidden, None));
+    case(
+      true,
+      41.0,
+      16,
+      (true, 41.0, Visibility::Inherited, Some("knot")),
+    );
+    case(
+      true,
+      40.0,
+      16,
+      (false, 52.000_732, Visibility::Hidden, None),
+    );
   }
 }

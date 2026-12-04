@@ -133,10 +133,13 @@ impl House {
     commands.spawn((
       Reticle,
       Skin::animate(reticle, Reticle::PULSE),
+      Spot("reticle"),
       Transform::from_translation(
         Self::GRID.center(Cursor::default().0).as_vec2().extend(3.0),
       ),
     ));
+
+    commands.spawn(Hint);
 
     for (title, key, width, ink, x) in [
       ("SCORE", "score", 5, Ink::Bone, -Self::HUD),
@@ -185,7 +188,13 @@ mod tests {
       (
         world.query::<&Animation>().iter(&world).count(),
         world.query::<&Canvas>().iter(&world).count(),
+        world.query::<&Hint>().iter(&world).count(),
         world.query::<&Readout>().iter(&world).count(),
+        world
+          .query_filtered::<&Spot, With<Reticle>>()
+          .single(&world)
+          .unwrap()
+          .0,
         world
           .query_filtered::<&Transform, With<Reticle>>()
           .single(&world)
@@ -193,7 +202,7 @@ mod tests {
           .translation,
         world.contains_resource::<Skin>(),
       ),
-      (2, 1, 3, Vec3::new(-132.0, 12.0, 3.0), true),
+      (2, 1, 1, 3, "reticle", Vec3::new(-132.0, 12.0, 3.0), true,),
     );
   }
 }

@@ -4,6 +4,7 @@ use super::*;
 pub(crate) struct Progress {
   pub(crate) level: u8,
   pub(crate) lives: u8,
+  pub(crate) returns: u32,
   pub(crate) score: u32,
 }
 
@@ -27,6 +28,7 @@ impl Default for Progress {
     Self {
       level: 1,
       lives: Self::LIVES,
+      returns: 0,
       score: 0,
     }
   }

@@ -10,11 +10,41 @@ impl Pelican {
 
   pub(crate) const BLINK: f32 = 0.25;
 
+  const CROWN: Vec2 = Vec2::new(0.0, 14.0);
+
   const FLING: f32 = 420.0;
 
   pub(crate) const HOME: Vec2 = Vec2::new(0.0, 4.0);
 
   const SPARKS: u8 = 6;
+
+  const SPOT: &str = "cracked";
+
+  pub(crate) fn alert(
+    packages: Query<(&Package, &Transform)>,
+    spots: Query<(Entity, &Spot)>,
+    mut commands: Commands,
+  ) {
+    let cracked = packages
+      .iter()
+      .any(|(package, transform)| package.cracked(transform.translation.xy()));
+
+    let anchor = spots
+      .iter()
+      .find(|(_, spot)| spot.0 == Self::SPOT)
+      .map(|(entity, _)| entity);
+
+    match (cracked, anchor) {
+      (true, None) => {
+        commands.spawn((
+          Spot(Self::SPOT),
+          Transform::from_translation(Self::CROWN.extend(0.0)),
+        ));
+      }
+      (false, Some(anchor)) => commands.entity(anchor).despawn(),
+      _ => {}
+    }
+  }
 
   pub(crate) fn fling(
     controls: Res<Controls>,
@@ -76,6 +106,7 @@ impl Pelican {
     skin: Res<Skin>,
     time: Res<Time<Virtual>>,
     mut commands: Commands,
+    mut ledger: ResMut<Ledger>,
     mut packages: Query<(Entity, &mut Package, &Transform)>,
   ) {
     if !controls.tap || time.is_paused() {
@@ -85,13 +116,11 @@ impl Pelican {
     for (entity, mut package, transform) in &mut packages {
       let position = transform.translation.xy();
 
-      if package.kind != Kind::Fragile
-        || package.stamped
-        || !package.held(position)
-      {
+      if !package.cracked(position) {
         continue;
       }
 
+      ledger.stamps += 1;
       package.stamped = true;
 
       commands.entity(entity).insert(package.look(&skin));
@@ -129,6 +158,48 @@ mod tests {
     world.spawn(front.bundle(&Skin::default(), position));
 
     world
+  }
+
+  #[test]
+  fn alert() {
+    #[track_caller]
+    fn case(kind: Kind, expected: &[Vec3]) {
+      let mut world = world(
+        Controls::default(),
+        Package {
+          kind: Kind::Fragile,
+          shape: Shape::Square,
+          slot: 0,
+          stamped: false,
+        },
+        false,
+      );
+
+      world.spawn((Spot("foo"), Transform::default()));
+
+      for kind in [Kind::Fragile, Kind::Fragile, kind] {
+        world
+          .query::<&mut Package>()
+          .single_mut(&mut world)
+          .unwrap()
+          .kind = kind;
+
+        world.run_system_once(Pelican::alert).unwrap();
+      }
+
+      assert_eq!(
+        world
+          .query::<(&Spot, &Transform)>()
+          .iter(&world)
+          .filter(|(spot, _)| spot.0 == "cracked")
+          .map(|(_, transform)| transform.translation)
+          .collect::<Vec<Vec3>>(),
+        expected,
+      );
+    }
+
+    case(Kind::Fragile, &[Vec3::new(0.0, 14.0, 0.0)]);
+    case(Kind::Plain, &[]);
   }
 
   #[test]
@@ -327,7 +398,7 @@ mod tests {
       tap: bool,
       front: (Kind, u8),
       paused: bool,
-      expected: (bool, usize, &[Sound]),
+      expected: (bool, u32, usize, &[Sound]),
     ) {
       let mut world = world(
         Controls { tap, ..default() },
@@ -353,6 +424,7 @@ mod tests {
       assert_eq!(
         (
           world.query::<&Package>().single(&world).unwrap().stamped,
+          world.resource::<Ledger>().stamps,
           sparks,
           sounds.as_slice(),
         ),
@@ -360,10 +432,15 @@ mod tests {
       );
     }
 
-    case(false, (Kind::Fragile, 0), false, (false, 0, &[]));
-    case(true, (Kind::Fragile, 0), true, (false, 0, &[]));
-    case(true, (Kind::Fragile, 1), false, (false, 0, &[]));
-    case(true, (Kind::Plain, 0), false, (false, 0, &[]));
-    case(true, (Kind::Fragile, 0), false, (true, 6, &[Sound::Blip]));
+    case(false, (Kind::Fragile, 0), false, (false, 0, 0, &[]));
+    case(true, (Kind::Fragile, 0), true, (false, 0, 0, &[]));
+    case(true, (Kind::Fragile, 1), false, (false, 0, 0, &[]));
+    case(true, (Kind::Plain, 0), false, (false, 0, 0, &[]));
+    case(
+      true,
+      (Kind::Fragile, 0),
+      false,
+      (true, 1, 6, &[Sound::Blip]),
+    );
   }
 }

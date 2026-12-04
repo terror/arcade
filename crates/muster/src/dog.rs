@@ -6,6 +6,7 @@ pub(crate) struct Dog {
   pub(crate) barks: u32,
   pub(crate) breath: Timer,
   pub(crate) press: f32,
+  pub(crate) roused: u32,
 }
 
 impl Dog {
@@ -72,6 +73,10 @@ impl Dog {
       let distance = away.length();
 
       if sheep.mood.herdable() && distance < Self::REACH {
+        if sheep.mood == Mood::Sulking {
+          dog.roused += 1;
+        }
+
         sheep.startle(
           away.normalize_or(Vec2::X)
             * Self::SHOVE
@@ -119,6 +124,7 @@ impl Default for Dog {
       barks: 0,
       breath,
       press: 0.0,
+      roused: 0,
     }
   }
 }
@@ -141,7 +147,7 @@ mod tests {
       controls: Controls,
       dog: Dog,
       paused: bool,
-      expected: (u32, [(Mood, f32); 3], bool, usize),
+      expected: (u32, u32, [(Mood, f32); 3], bool, usize),
       sounds: &[Sound],
     ) {
       let mut world = World::new();
@@ -185,6 +191,11 @@ mod tests {
 
       let rings = world.query::<&Lifetime>().iter(&world).count();
 
+      let (barks, roused) = world
+        .get::<Dog>(dog)
+        .map(|dog| (dog.barks, dog.roused))
+        .unwrap();
+
       let played = world
         .query::<&Sound>()
         .iter(&world)
@@ -194,7 +205,8 @@ mod tests {
       assert_eq!(
         (
           (
-            world.get::<Dog>(dog).unwrap().barks,
+            barks,
+            roused,
             flock.map(|sheep| {
               let sheep = world.get::<Sheep>(sheep).unwrap();
               (sheep.mood, sheep.velocity.x)
@@ -214,6 +226,7 @@ mod tests {
     };
 
     let quiet = (
+      0,
       0,
       [
         (Mood::Sulking, 0.0),
@@ -254,6 +267,7 @@ mod tests {
       Dog::default(),
       false,
       (
+        1,
         1,
         [
           (Mood::Grazing, 112.5),

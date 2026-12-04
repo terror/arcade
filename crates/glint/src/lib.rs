@@ -1,15 +1,15 @@
 use {
   self::{
-    beam::Beam, cursor::Cursor, glint::Glint, house::House, hud::Hud,
-    kind::Kind, look::Look, mirrors::Mirrors, mood::Mood, plant::Plant,
-    plot::Plot, reticle::Reticle, skin::Skin, sower::Sower, stage::Stage,
-    tally::Tally, tilt::Tilt,
+    beam::Beam, cursor::Cursor, glint::Glint, hint::Hint, house::House,
+    hud::Hud, kind::Kind, look::Look, mirrors::Mirrors, mood::Mood,
+    plant::Plant, plot::Plot, reticle::Reticle, skin::Skin, sower::Sower,
+    stage::Stage, tally::Tally, tilt::Tilt,
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Cue, Direction,
     Game, Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout,
-    Result, Rng, Screen, Shake, Sound, Status,
+    Result, Rng, Screen, Shake, Sound, Spot, Status,
   },
   std::collections::{HashMap, HashSet},
 };
@@ -17,6 +17,7 @@ use {
 mod beam;
 mod cursor;
 mod glint;
+mod hint;
 mod house;
 mod hud;
 mod kind;
@@ -42,22 +43,28 @@ pub const GAME: Game = Game {
   description: "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
   lessons: &[
     Lesson {
-      cue: Cue::STEER,
-      goal: Goal::Changed("cursor"),
-      spot: "",
-      text: "PICK A MIRROR",
-    },
-    Lesson {
       cue: Cue::Tap,
       goal: Goal::Changed("beam"),
-      spot: "",
-      text: "SPACE FLIPS IT",
+      spot: "reticle",
+      text: "FLIP THE MIRROR",
+    },
+    Lesson {
+      cue: Cue::STEER,
+      goal: Goal::Changed("mirror"),
+      spot: "reticle",
+      text: "MOVE TO ANOTHER MIRROR",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Gain("bloomed", 1),
-      spot: "",
-      text: "KEEP A SEEDLING IN THE BEAM",
+      goal: Goal::Gain("kindled", 1),
+      spot: "mirror",
+      text: "FLIP THIS MIRROR TO LIGHT IT",
+    },
+    Lesson {
+      cue: Cue::Watch,
+      goal: Goal::Gain("kindled", 1),
+      spot: "mirror",
+      text: "LIGHT THEM BEFORE THEY WILT",
     },
   ],
   name: "Glint",

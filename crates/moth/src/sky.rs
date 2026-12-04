@@ -123,6 +123,7 @@ impl Sky {
     commands.spawn((
       Flier::default(),
       Animation::new(skin.moth.to_vec(), Flier::FLAP),
+      Spot("moth"),
       Sprite::from_image(skin.moth[0].clone()),
       Transform::from_xyz(0.0, 0.0, 3.0),
     ));

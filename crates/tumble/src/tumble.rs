@@ -61,6 +61,8 @@ mod tests {
     world.insert_resource(Hand {
       next: Piece::mono(Ink::Gold),
       piece: None,
+      shifts: 1,
+      turns: 2,
     });
 
     world.insert_resource(Round {

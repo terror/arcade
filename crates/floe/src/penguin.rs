@@ -13,7 +13,11 @@ pub(crate) struct Penguin {
 impl Penguin {
   const ACCELERATION: f32 = 120.0;
 
+  const AIM: f32 = 5.0;
+
   const BURST: f32 = 160.0;
+
+  const CLEAR: f32 = 88.0;
 
   const DRAG: f32 = 0.3;
 
@@ -27,7 +31,11 @@ impl Penguin {
 
   const LIMIT: f32 = 80.0;
 
+  const NEAR: f32 = 48.0;
+
   const QUICK: f32 = 0.3;
+
+  const RANGE: f32 = 56.0;
 
   const REST: f32 = 0.9;
 
@@ -146,6 +154,76 @@ impl Penguin {
     *penguin = Self::default();
     *transform = Self::home();
     *visibility = Visibility::Inherited;
+  }
+
+  pub(crate) fn scout(
+    beacon: Single<(Entity, Option<&Spot>, &Transform), With<Beacon>>,
+    fish: Query<&Transform, With<Fish>>,
+    ice: Res<Ice>,
+    penguin: Single<(&Body, &Penguin, &Transform)>,
+    mut commands: Commands,
+    mut status: ResMut<Status>,
+  ) {
+    let (entity, spot, anchor) = *beacon;
+
+    let (body, penguin, transform) = *penguin;
+
+    let position = transform.translation.xy();
+
+    let speed = body.velocity.length();
+
+    let moving = penguin.sink.is_none() && speed > Self::STROLL;
+
+    let water = if moving {
+      ice.water(
+        position,
+        body.velocity / speed,
+        (speed / Self::DRAG).min(Self::NEAR),
+      )
+    } else {
+      None
+    };
+
+    let peril = (penguin.sink.is_some() || water.is_some()).to_string();
+
+    if status.get("peril") != Some(peril.as_str()) {
+      status.set("peril", peril);
+    }
+
+    let target = if let Some(point) = water.filter(|_| !penguin.sliding()) {
+      Some(("water", point))
+    } else if moving
+      && penguin.dash.is_finished()
+      && ice.water(position, penguin.heading, Self::CLEAR).is_none()
+    {
+      fish
+        .iter()
+        .map(|fish| fish.translation.xy())
+        .find(|fish| {
+          let offset = *fish - position;
+
+          (0.0..Self::RANGE).contains(&offset.dot(penguin.heading))
+            && offset.perp_dot(penguin.heading).abs() < Self::AIM
+        })
+        .map(|fish| ("prey", fish))
+    } else {
+      None
+    };
+
+    match target {
+      Some((name, point))
+        if spot.is_none_or(|spot| spot.0 != name)
+          || anchor.translation.xy() != point =>
+      {
+        commands
+          .entity(entity)
+          .insert((Spot(name), Transform::from_translation(point.extend(0.0))));
+      }
+      None if spot.is_some() => {
+        commands.entity(entity).remove::<Spot>();
+      }
+      _ => {}
+    }
   }
 
   pub(crate) fn sliding(&self) -> bool {
@@ -472,6 +550,65 @@ mod tests {
         &Visibility::Inherited,
       ),
     );
+  }
+
+  #[test]
+  fn scout() {
+    #[track_caller]
+    fn case(
+      penguin: Penguin,
+      x: f32,
+      speed: f32,
+      expected: (Option<&str>, Vec3, Option<&str>),
+    ) {
+      let (mut world, _) = world(
+        Controls::default(),
+        penguin,
+        Vec2::new(x, 0.0),
+        Vec2::new(speed, 0.0),
+      );
+
+      world.init_resource::<Status>();
+
+      world.spawn((Fish(I16Vec2::ZERO), Transform::from_xyz(48.0, 0.0, 3.0)));
+
+      let beacon = world
+        .spawn((Beacon, Spot("foo"), Transform::default()))
+        .id();
+
+      world.run_system_once(Penguin::scout).unwrap();
+
+      assert_eq!(
+        (
+          world.get::<Spot>(beacon).map(|spot| spot.0),
+          world.get::<Transform>(beacon).unwrap().translation,
+          world.resource::<Status>().get("peril"),
+        ),
+        expected,
+      );
+    }
+
+    case(
+      Penguin::default(),
+      0.0,
+      0.0,
+      (None, Vec3::ZERO, Some("false")),
+    );
+    case(sunk(1.0), 0.0, 80.0, (None, Vec3::ZERO, Some("true")));
+    case(sliding(), 0.0, 80.0, (None, Vec3::ZERO, Some("false")));
+    case(
+      Penguin::default(),
+      0.0,
+      80.0,
+      (Some("prey"), Vec3::new(48.0, 0.0, 0.0), Some("false")),
+    );
+    case(
+      Penguin::default(),
+      80.0,
+      80.0,
+      (Some("water"), Vec3::new(128.0, 0.0, 0.0), Some("true")),
+    );
+    case(sliding(), 80.0, 80.0, (None, Vec3::ZERO, Some("true")));
   }
 
   #[test]

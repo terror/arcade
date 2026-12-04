@@ -4,6 +4,8 @@ use super::*;
 pub(crate) struct Hand {
   pub(crate) next: Piece,
   pub(crate) piece: Option<Piece>,
+  pub(crate) shifts: u32,
+  pub(crate) turns: u32,
 }
 
 impl Hand {
@@ -97,7 +99,9 @@ impl Hand {
       .as_ref()
       .map(|piece| piece.shifted(step.vector()));
 
-    hand.place(&well, shifted.into_iter());
+    if hand.place(&well, shifted.into_iter()) {
+      hand.shifts += 1;
+    }
   }
 
   pub(crate) fn steer(
@@ -114,14 +118,23 @@ impl Hand {
     let placed = if controls.tap || controls.turn == Some(Direction::Up) {
       let rotated = piece.rotated();
 
-      hand.place(
+      let placed = hand.place(
         &well,
         [0, -1, 1]
           .into_iter()
           .map(|kick| rotated.shifted(I16Vec2::new(kick, 0))),
-      )
+      );
+
+      hand.turns += u32::from(placed);
+
+      placed
     } else if let Some(turn) = controls.turn {
-      hand.place(&well, [piece.shifted(turn.vector())].into_iter())
+      let placed =
+        hand.place(&well, [piece.shifted(turn.vector())].into_iter());
+
+      hand.shifts += u32::from(placed && turn != Direction::Down);
+
+      placed
     } else {
       false
     };
@@ -137,6 +150,8 @@ impl Default for Hand {
     Self {
       next: Piece::mono(Ink::Cherry),
       piece: Some(Piece::mono(Ink::Cherry)),
+      shifts: 0,
+      turns: 0,
     }
   }
 }
@@ -154,6 +169,7 @@ mod tests {
     world.insert_resource(Hand {
       next: Piece::mono(Ink::Gold),
       piece: Some(piece),
+      ..default()
     });
 
     world.insert_resource(controls);
@@ -247,7 +263,7 @@ mod tests {
   #[test]
   fn slide() {
     #[track_caller]
-    fn case(axis: f32, elapsed: u64, expected: Option<(i16, i16)>) {
+    fn case(axis: f32, elapsed: u64, expected: (Option<(i16, i16)>, u32)) {
       let mut world = world(
         Controls {
           axis: Vec2::new(axis, 0.0),
@@ -259,13 +275,13 @@ mod tests {
 
       world.run_system_once(Hand::slide).unwrap();
 
-      assert_eq!(origin(&world), expected);
+      assert_eq!((origin(&world), world.resource::<Hand>().shifts), expected,);
     }
 
-    case(0.0, 300, Some((3, 14)));
-    case(1.0, 100, Some((3, 14)));
-    case(1.0, 300, Some((4, 14)));
-    case(-1.0, 300, Some((2, 14)));
+    case(0.0, 300, (Some((3, 14)), 0));
+    case(1.0, 100, (Some((3, 14)), 0));
+    case(1.0, 300, (Some((4, 14)), 1));
+    case(-1.0, 300, (Some((2, 14)), 1));
   }
 
   #[test]
@@ -275,6 +291,7 @@ mod tests {
       controls: Controls,
       column: i16,
       expected: Vec<(i16, i16)>,
+      counts: (u32, u32),
       cues: &[Sound],
     ) {
       let mut world = world(
@@ -302,6 +319,10 @@ mod tests {
         expected,
       );
 
+      let hand = world.resource::<Hand>();
+
+      assert_eq!((hand.shifts, hand.turns), counts);
+
       assert_eq!(sounds, cues);
     }
 
@@ -310,35 +331,46 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), 3, vec![(3, 15), (3, 14), (3, 13)], &[]);
+    case(
+      Controls::default(),
+      3,
+      vec![(3, 15), (3, 14), (3, 13)],
+      (0, 0),
+      &[],
+    );
     case(
       turn(Direction::Left),
       3,
       vec![(2, 15), (2, 14), (2, 13)],
+      (1, 0),
       &[Sound::Blip],
     );
     case(
       turn(Direction::Left),
       0,
       vec![(0, 15), (0, 14), (0, 13)],
+      (0, 0),
       &[],
     );
     case(
       turn(Direction::Down),
       3,
       vec![(3, 14), (3, 13), (3, 12)],
+      (0, 0),
       &[Sound::Blip],
     );
     case(
       turn(Direction::Up),
       3,
       vec![(4, 14), (3, 14), (2, 14)],
+      (0, 1),
       &[Sound::Blip],
     );
     case(
       turn(Direction::Up),
       0,
       vec![(2, 14), (1, 14), (0, 14)],
+      (0, 1),
       &[Sound::Blip],
     );
 
@@ -349,6 +381,7 @@ mod tests {
       },
       7,
       vec![(7, 14), (6, 14), (5, 14)],
+      (0, 1),
       &[Sound::Blip],
     );
   }

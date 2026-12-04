@@ -97,6 +97,7 @@ impl Ball {
       );
 
       position.y = Self::rest(paddle.x).y;
+      progress.returns += 1;
       commands.spawn(Sound::Bounce);
     }
 
@@ -241,7 +242,10 @@ mod tests {
       (
         Vec2::new(20.0, -82.0),
         Vec2::new(0.0, 103.0),
-        Progress::default(),
+        Progress {
+          returns: 1,
+          ..default()
+        },
         vec![Sound::Bounce],
       ),
     );

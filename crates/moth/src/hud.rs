@@ -12,6 +12,7 @@ impl Hud {
       ("flights", climb.flights.to_string()),
       ("height", climb.height.to_string()),
       ("held", (flier.grip == Grip::Held).to_string()),
+      ("hops", climb.hops.to_string()),
       ("latched", flier.latch.is_some().to_string()),
       ("score", climb.score().to_string()),
     ] {
@@ -35,6 +36,7 @@ mod tests {
       carry: 0.5,
       flights: 2,
       height: 40,
+      hops: 1,
     });
 
     world.init_resource::<Status>();
@@ -46,12 +48,13 @@ mod tests {
     let status = world.resource::<Status>();
 
     assert_eq!(
-      ["flights", "height", "held", "latched", "score"]
+      ["flights", "height", "held", "hops", "latched", "score"]
         .map(|key| status.get(key)),
       [
         Some("2"),
         Some("40"),
         Some("false"),
+        Some("1"),
         Some("false"),
         Some("65")
       ],

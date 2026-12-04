@@ -26,6 +26,10 @@ impl Package {
     )
   }
 
+  pub(crate) fn cracked(self, position: Vec2) -> bool {
+    self.kind == Kind::Fragile && !self.stamped && self.held(position)
+  }
+
   pub(crate) fn goal(self, signs: Signs) -> Option<Direction> {
     let chute = signs.chute(self.shape)?;
 
@@ -58,6 +62,26 @@ impl Package {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn cracked() {
+    #[track_caller]
+    fn case(kind: Kind, stamped: bool, x: f32, expected: bool) {
+      let package = Package {
+        kind,
+        shape: Shape::Circle,
+        slot: 0,
+        stamped,
+      };
+
+      assert_eq!(package.cracked(Vec2::new(x, 0.0)), expected);
+    }
+
+    case(Kind::Fragile, false, 0.0, true);
+    case(Kind::Fragile, false, -37.0, false);
+    case(Kind::Fragile, true, 0.0, false);
+    case(Kind::Plain, false, 0.0, false);
+  }
 
   #[test]
   fn held() {

@@ -2,7 +2,9 @@ use super::*;
 
 #[derive(Debug, Default, PartialEq, Resource)]
 pub(crate) struct Score {
+  pub(crate) edges: u32,
   pub(crate) left: u8,
+  pub(crate) returns: u32,
   pub(crate) right: u8,
 }
 
@@ -49,7 +51,15 @@ mod tests {
   fn winner() {
     #[track_caller]
     fn case(left: u8, right: u8, expected: Option<Side>) {
-      assert_eq!(Score { left, right }.winner(), expected);
+      assert_eq!(
+        Score {
+          left,
+          right,
+          ..default()
+        }
+        .winner(),
+        expected,
+      );
     }
 
     case(0, 0, None);

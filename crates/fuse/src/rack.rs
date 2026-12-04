@@ -12,6 +12,7 @@ impl Rack {
     cursor: Res<Cursor>,
     rack: Res<Rack>,
     skin: Res<Skin>,
+    mut anchors: Query<(&Spot, &mut Transform)>,
     mut canvas: Single<&mut Canvas>,
   ) {
     let (width, height) = Yard::SIZE;
@@ -30,6 +31,23 @@ impl Rack {
     bitmap.stamp(&Skin::cursor(), center.x, center.y);
 
     canvas.0 = bitmap;
+
+    let Some((cell, rocket)) = rack
+      .starter()
+      .and_then(|cell| Some((cell, rack.0.get(&cell)?)))
+    else {
+      return;
+    };
+
+    let next = Some(cell + rocket.heading.vector())
+      .filter(|next| Yard::GRID.contains(*next))
+      .unwrap_or(cell);
+
+    for (spot, mut transform) in &mut anchors {
+      let cell = if spot.0 == "next" { next } else { cell };
+
+      transform.translation = Yard::GRID.center(cell).as_vec2().extend(0.0);
+    }
   }
 
   pub(crate) fn opening() -> Self {
@@ -219,6 +237,39 @@ mod tests {
       (bitmap.width(), bitmap.height(), bitmap.pixels().count()),
       (192, 144, 168),
     );
+  }
+
+  #[test]
+  fn draw_anchors() {
+    #[track_caller]
+    fn case(rows: &[&str], expected: [Vec3; 2]) {
+      let mut world = World::new();
+
+      world.insert_resource(Rack::parse(rows));
+      world.init_resource::<Cursor>();
+      world.init_resource::<Skin>();
+
+      world.spawn(Canvas(Bitmap::new(1, 1)));
+
+      let anchors = ["next", "starter"]
+        .map(|name| world.spawn((Spot(name), Transform::default())).id());
+
+      world.run_system_once(Rack::draw).unwrap();
+
+      assert_eq!(
+        anchors.map(|anchor| {
+          world.get::<Transform>(anchor).unwrap().translation
+        }),
+        expected,
+      );
+    }
+
+    case(&[">>"], [Vec3::ZERO; 2]);
+    case(
+      &["E>"],
+      [Vec3::new(-60.0, -60.0, 0.0), Vec3::new(-84.0, -60.0, 0.0)],
+    );
+    case(&["W>"], [Vec3::new(-84.0, -60.0, 0.0); 2]);
   }
 
   #[test]

@@ -9,7 +9,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Cue, Game, Goal,
     Ink, Label, Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen,
-    Shake, Sound, Status,
+    Shake, Sound, Spot, Status,
   },
   std::time::Duration,
 };
@@ -37,21 +37,21 @@ pub const GAME: Game = Game {
   lessons: &[
     Lesson {
       cue: Cue::STEER,
-      goal: Goal::Used,
-      spot: "",
-      text: "FLY THE FLOCK",
+      goal: Goal::Gain("recruits", 1),
+      spot: "stray",
+      text: "FLY TO A WHITE STRAY",
+    },
+    Lesson {
+      cue: Cue::Tap,
+      goal: Goal::Gain("scatters", 1),
+      spot: "hawk",
+      text: "SCATTER FROM THE HAWK",
     },
     Lesson {
       cue: Cue::Watch,
       goal: Goal::Gain("recruits", 1),
-      spot: "",
-      text: "SWEEP UP A WHITE STRAY",
-    },
-    Lesson {
-      cue: Cue::Tap,
-      goal: Goal::Used,
-      spot: "",
-      text: "SPACE SCATTERS FROM HAWKS",
+      spot: "flock",
+      text: "GROW THE FLOCK TO SCORE MORE",
     },
   ],
   name: "Murmur",

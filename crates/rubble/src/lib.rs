@@ -9,7 +9,7 @@ use {
   },
   engine::{
     Art, Bitmap, Controls, Cue, Game, Goal, Ink, Lesson, Outcome, Phase,
-    Readout, Result, Rng, Screen, Sound, Status,
+    Readout, Result, Rng, Screen, Sound, Spot, Status,
   },
   std::collections::HashMap,
 };
@@ -32,14 +32,20 @@ pub const GAME: Game = Game {
     Lesson {
       cue: Cue::SIDES,
       goal: Goal::Used,
-      spot: "",
+      spot: "paddle",
       text: "SLIDE THE PADDLE",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Gain("score", 1),
-      spot: "",
-      text: "BOUNCE THE BALL INTO BRICKS",
+      goal: Goal::Gain("returns", 2),
+      spot: "ball",
+      text: "BOUNCE THE BALL BACK",
+    },
+    Lesson {
+      cue: Cue::Watch,
+      goal: Goal::Gain("score", 20),
+      spot: "score",
+      text: "BREAK BRICKS TO SCORE",
     },
   ],
   name: "Rubble",

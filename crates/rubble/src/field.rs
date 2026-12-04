@@ -32,12 +32,14 @@ impl Field {
 
     commands.spawn((
       Ball::default(),
+      Spot("ball"),
       Art::ball()?.sprite(&mut images),
       Transform::from_translation(Ball::rest(0.0).extend(3.0)),
     ));
 
     commands.spawn((
       Paddle,
+      Spot("paddle"),
       Paddle::bitmap().sprite(&mut images),
       Transform::from_xyz(0.0, Paddle::Y.into(), 2.0),
     ));
@@ -61,11 +63,33 @@ impl Field {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, bevy::ecs::system::RunSystemOnce};
 
   #[test]
   fn cover() {
     let cover = Field::cover().unwrap();
     assert_eq!((cover.width(), cover.height()), (320, 240));
+  }
+
+  #[test]
+  fn setup() {
+    let mut world = World::new();
+
+    world.init_resource::<Assets<Image>>();
+
+    world
+      .run_system_once::<_, Result<(), BevyError>, _>(Field::setup)
+      .unwrap()
+      .unwrap();
+
+    let mut spots = world
+      .query::<(&Spot, &Transform)>()
+      .iter(&world)
+      .map(|(spot, transform)| (spot.0, transform.translation.y))
+      .collect::<Vec<(&str, f32)>>();
+
+    spots.sort_by(|a, b| a.0.cmp(b.0));
+
+    assert_eq!(spots, [("ball", -82.0), ("paddle", -88.0)]);
   }
 }

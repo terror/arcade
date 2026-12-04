@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Cue, Game, Goal, Ink, Label,
     Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Sound, Status,
+    Sound, Spot, Status,
   },
   std::{f32::consts::TAU, iter, time::Duration},
 };
@@ -36,21 +36,27 @@ pub const GAME: Game = Game {
   lessons: &[
     Lesson {
       cue: Cue::STEER,
-      goal: Goal::Changed("x"),
-      spot: "",
-      text: "RUN THE DOG",
+      goal: Goal::Gain("penned", 1),
+      spot: "gate",
+      text: "DRIVE THE SHEEP INTO THE PEN",
     },
     Lesson {
-      cue: Cue::Watch,
-      goal: Goal::Gain("penned", 1),
-      spot: "",
-      text: "DRIVE SHEEP INTO THE PEN",
+      cue: Cue::STEER,
+      goal: Goal::Gain("round", 1),
+      spot: "light",
+      text: "PEN THEM ALL BEFORE DUSK",
+    },
+    Lesson {
+      cue: Cue::STEER,
+      goal: Goal::Above("goats", 0),
+      spot: "goat",
+      text: "LEAD THE GOAT INTO THE PEN",
     },
     Lesson {
       cue: Cue::Tap,
-      goal: Goal::Gain("barks", 1),
-      spot: "",
-      text: "SPACE BARKS",
+      goal: Goal::Gain("roused", 1),
+      spot: "sulker",
+      text: "BARK NEAR THE SULKING SHEEP",
     },
   ],
   name: "Muster",

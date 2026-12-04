@@ -126,10 +126,12 @@ mod tests {
       (
         400,
         Round {
+          aimed: 0,
           chain: Some(2),
           number: 5,
           quota: 6,
           score: 218,
+          turns: 0,
         },
         "FIZZLE",
       ),
@@ -139,7 +141,7 @@ mod tests {
   #[test]
   fn opening() {
     #[track_caller]
-    fn case(inputs: Vec<Controls>, expected: (u16, u32), ticks: usize) {
+    fn case(inputs: Vec<Controls>, expected: (u32, u16, u32), ticks: usize) {
       let mut world = world();
 
       for controls in inputs {
@@ -158,10 +160,12 @@ mod tests {
         (*world.resource::<Round>(), elapsed),
         (
           Round {
-            chain: Some(expected.0),
+            aimed: expected.0,
+            chain: Some(expected.1),
             number: 2,
             quota: 3,
-            score: expected.1,
+            score: expected.2,
+            turns: 0,
           },
           ticks,
         ),
@@ -178,9 +182,9 @@ mod tests {
       ..default()
     };
 
-    case(vec![], (3, 9), 74);
-    case(vec![tap()], (6, 36), 85);
-    case(vec![point, tap()], (9, 81), 94);
+    case(vec![], (0, 3, 9), 74);
+    case(vec![tap()], (1, 6, 36), 85);
+    case(vec![point, tap()], (1, 9, 81), 94);
   }
 
   #[test]
@@ -239,10 +243,12 @@ mod tests {
     world.insert_resource(Rack::parse(&["N"]));
 
     world.insert_resource(Round {
+      aimed: 2,
       chain: Some(1),
       number: 4,
       quota: 5,
       score: 60,
+      turns: 3,
     });
 
     world.insert_resource(Wick::new(1.0));

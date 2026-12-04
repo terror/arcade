@@ -10,6 +10,7 @@ pub(crate) struct Raft {
   pub(crate) planks: HashMap<I16Vec2, Option<u8>>,
   pub(crate) score: u32,
   pub(crate) serial: u32,
+  pub(crate) shoved: u32,
   pub(crate) splashed: u32,
   pub(crate) sunk: Vec<Critter>,
 }
@@ -145,6 +146,12 @@ impl Raft {
     perch
   }
 
+  pub(crate) fn brink(&self) -> bool {
+    Direction::ALL.into_iter().any(|direction| {
+      !self.planks.contains_key(&(self.frog + direction.vector()))
+    })
+  }
+
   fn crawl(&mut self) {
     for index in 0..self.critters.len() {
       let critter = self.critters[index];
@@ -277,6 +284,7 @@ impl Raft {
     }
 
     self.frog = target;
+    self.shoved += u32::try_from(line.len()).unwrap_or_default();
 
     let overboard = line
       .last()
@@ -382,6 +390,7 @@ impl Default for Raft {
       planks: Board::GRID.cells().map(|cell| (cell, None)).collect(),
       score: 0,
       serial: 0,
+      shoved: 0,
       splashed: 0,
       sunk: Vec::new(),
     }
@@ -475,6 +484,18 @@ mod tests {
     case(4, &[Some(Direction::Left), None], 150, (1, 3, 1, 6.0));
     case(4, &[], 6000, (1, 4, 0, 1.0));
     case(-1, &[None], 6000, (0, -1, 1, 6.0));
+  }
+
+  #[test]
+  fn brink() {
+    #[track_caller]
+    fn case(frog: (i16, i16), expected: bool) {
+      assert_eq!(raft(frog, &[]).brink(), expected);
+    }
+
+    case((4, 4), false);
+    case((8, 4), true);
+    case((-1, 4), true);
   }
 
   #[test]
@@ -639,7 +660,7 @@ mod tests {
     fn case(
       frog: i16,
       critters: &[(i16, Kind)],
-      expected: (i16, &[i16], u32, u32, u32),
+      expected: (i16, &[i16], u32, u32, u32, u32),
     ) {
       let critters = critters
         .iter()
@@ -662,26 +683,27 @@ mod tests {
           raft.splashed,
           raft.score,
           raft.chain,
+          raft.shoved,
         ),
         expected,
       );
     }
 
-    case(3, &[], (4, &[], 0, 0, 0));
-    case(8, &[], (8, &[], 0, 0, 0));
-    case(3, &[(5, CRAB)], (4, &[5], 0, 0, 0));
+    case(3, &[], (4, &[], 0, 0, 0, 0));
+    case(8, &[], (8, &[], 0, 0, 0, 0));
+    case(3, &[(5, CRAB)], (4, &[5], 0, 0, 0, 0));
     case(
       3,
       &[(4, CRAB), (5, TURTLE), (6, CRAB)],
-      (4, &[5, 6, 7], 0, 0, 0),
+      (4, &[5, 6, 7], 0, 0, 0, 3),
     );
     case(
       3,
       &[(4, CRAB), (5, CRAB), (6, CRAB), (7, CRAB)],
-      (3, &[4, 5, 6, 7], 0, 0, 0),
+      (3, &[4, 5, 6, 7], 0, 0, 0, 0),
     );
-    case(3, &[(4, TURTLE), (5, TURTLE)], (3, &[4, 5], 0, 0, 0));
-    case(6, &[(7, CRAB), (8, CRAB)], (7, &[8], 1, 20, 1));
+    case(3, &[(4, TURTLE), (5, TURTLE)], (3, &[4, 5], 0, 0, 0, 0));
+    case(6, &[(7, CRAB), (8, CRAB)], (7, &[8], 1, 20, 1, 2));
   }
 
   #[test]

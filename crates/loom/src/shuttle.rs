@@ -62,6 +62,18 @@ impl Shuttle {
     }
   }
 
+  pub(crate) fn mark(
+    shuttles: Query<(Entity, &Shuttle), Without<Spot>>,
+    warp: Res<Warp>,
+    mut commands: Commands,
+  ) {
+    for (entity, shuttle) in &shuttles {
+      if shuttle.crossing(warp.beat) {
+        commands.entity(entity).insert(shuttle.spot());
+      }
+    }
+  }
+
   fn point(self, beat: f32) -> Vec2 {
     self.lane.point(self.arrival - beat)
   }
@@ -74,6 +86,15 @@ impl Shuttle {
       transform.translation =
         shuttle.point(warp.beat).extend(transform.translation.z);
     }
+  }
+
+  fn spot(self) -> Spot {
+    Spot(match self.key() {
+      Direction::Down => "down",
+      Direction::Left => "left",
+      Direction::Right => "right",
+      Direction::Up => "up",
+    })
   }
 
   pub(crate) fn strike(
@@ -178,6 +199,24 @@ mod tests {
           ..default()
         },
       ),
+    );
+  }
+
+  #[test]
+  fn mark() {
+    let mut world = world(2.5);
+
+    let shuttles = [(3.0, 0, false), (3.0, 2, true), (6.0, 1, false)].map(
+      |(arrival, lane, reverse)| {
+        world.spawn(shuttle(arrival, lane, reverse)).id()
+      },
+    );
+
+    world.run_system_once(Shuttle::mark).unwrap();
+
+    assert_eq!(
+      shuttles.map(|shuttle| world.get::<Spot>(shuttle).map(|spot| spot.0)),
+      [Some("left"), Some("down"), None],
     );
   }
 

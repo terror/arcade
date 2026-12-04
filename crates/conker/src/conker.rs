@@ -161,6 +161,7 @@ mod tests {
 
     world.insert_resource(Round {
       combo: 2,
+      cracked: 1,
       guard: 1.0,
       hearts: 0,
       score: 30,

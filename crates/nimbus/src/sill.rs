@@ -123,6 +123,7 @@ impl Sill {
 
     commands.spawn((
       Cloud,
+      Spot("cloud"),
       Canvas(skin.cloud(Mood::Smug, false).clone()),
       Transform::from_xyz(0.0, Cloud::Y, 4.0),
     ));
@@ -159,11 +160,32 @@ impl Sill {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, bevy::ecs::system::RunSystemOnce};
 
   #[test]
   fn cover() {
     let cover = Sill::cover().unwrap();
     assert_eq!((cover.width(), cover.height()), (320, 240));
+  }
+
+  #[test]
+  fn setup() {
+    let mut world = World::new();
+
+    world.init_resource::<Assets<Image>>();
+
+    world
+      .run_system_once::<_, Result<(), BevyError>, _>(Sill::setup)
+      .unwrap()
+      .unwrap();
+
+    assert_eq!(
+      world
+        .query_filtered::<&Spot, With<Cloud>>()
+        .iter(&world)
+        .map(|spot| spot.0)
+        .collect::<Vec<&str>>(),
+      ["cloud"],
+    );
   }
 }

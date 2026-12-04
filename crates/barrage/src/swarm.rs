@@ -79,13 +79,17 @@ impl Swarm {
         });
 
     if let Some(bomber) = bomber {
-      commands.spawn((
+      let mut bomb = commands.spawn((
         Bomb,
         Sprite::from_image(skin.bomb.clone()),
         Transform::from_translation(
           (bomber - Vec2::Y * Drone::SIZE.y).extend(2.0),
         ),
       ));
+
+      if (bomber.x - target).abs() < Bomb::reach().x {
+        bomb.insert(Spot("bomb"));
+      }
 
       commands.spawn(Sound::Slide);
     }
@@ -148,6 +152,7 @@ impl Swarm {
 
       commands.spawn((
         drone,
+        Spot("drone"),
         Sprite::from_image(frames.first().cloned().unwrap_or_default()),
         Animation::new(frames, Self::FLAP),
         Transform::from_translation(swarm.position(drone).extend(1.0)),
@@ -219,10 +224,14 @@ mod tests {
   #[test]
   fn bomb() {
     #[track_caller]
-    fn case(elapsed: u64, expected: (Vec<Vec3>, Vec<Sound>)) {
+    fn case(
+      elapsed: u64,
+      ship: f32,
+      expected: (Vec<(Vec3, bool)>, Vec<Sound>),
+    ) {
       let mut world = world(elapsed);
 
-      world.spawn((Ship, Transform::from_xyz(20.0, -90.0, 2.0)));
+      world.spawn((Ship, Transform::from_xyz(ship, -90.0, 2.0)));
 
       for (x, y) in [(0.0, 20.0), (26.0, 50.0), (26.0, 34.0), (52.0, 34.0)] {
         world
@@ -234,10 +243,10 @@ mod tests {
       assert_eq!(
         (
           world
-            .query_filtered::<&Transform, With<Bomb>>()
+            .query_filtered::<(&Transform, Has<Spot>), With<Bomb>>()
             .iter(&world)
-            .map(|transform| transform.translation)
-            .collect::<Vec<Vec3>>(),
+            .map(|(transform, aimed)| (transform.translation, aimed))
+            .collect::<Vec<(Vec3, bool)>>(),
           world
             .query::<&Sound>()
             .iter(&world)
@@ -248,8 +257,22 @@ mod tests {
       );
     }
 
-    case(1000, (Vec::new(), Vec::new()));
-    case(1200, (vec![Vec3::new(26.0, 26.0, 2.0)], vec![Sound::Slide]));
+    case(1000, 20.0, (Vec::new(), Vec::new()));
+
+    case(
+      1200,
+      20.0,
+      (vec![(Vec3::new(26.0, 26.0, 2.0), true)], vec![Sound::Slide]),
+    );
+
+    case(
+      1200,
+      16.0,
+      (
+        vec![(Vec3::new(26.0, 26.0, 2.0), false)],
+        vec![Sound::Slide],
+      ),
+    );
   }
 
   #[test]

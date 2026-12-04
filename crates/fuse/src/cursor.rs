@@ -13,6 +13,7 @@ impl Cursor {
     mut commands: Commands,
     mut cursor: ResMut<Cursor>,
     mut rack: ResMut<Rack>,
+    mut round: ResMut<Round>,
   ) {
     if time.is_paused() {
       return;
@@ -31,6 +32,7 @@ impl Cursor {
       rack.rotate(cell);
 
       if rack.0.get(&cell).copied() != rocket {
+        round.turns += 1;
         commands.spawn(Sound::Blip);
       }
     }
@@ -54,7 +56,7 @@ mod tests {
       controls: Controls,
       paused: bool,
       running: usize,
-      expected: ((i16, i16), Direction, &[Sound]),
+      expected: ((i16, i16), Direction, &[Sound], u32),
     ) {
       let mut world = World::new();
 
@@ -76,6 +78,7 @@ mod tests {
       world.insert_resource(time);
       world.init_resource::<Cursor>();
       world.init_resource::<Rack>();
+      world.init_resource::<Round>();
 
       world.run_system_once(Cursor::steer).unwrap();
 
@@ -92,6 +95,7 @@ mod tests {
           (cursor.x, cursor.y),
           world.resource::<Rack>().0[&I16Vec2::new(3, 3)].heading,
           sounds.as_slice(),
+          world.resource::<Round>().turns,
         ),
         expected,
       );
@@ -102,10 +106,20 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), false, 0, ((3, 3), Direction::Up, &[]));
-    case(tap(), false, 0, ((3, 3), Direction::Right, &[Sound::Blip]));
-    case(tap(), true, 0, ((3, 3), Direction::Up, &[]));
-    case(tap(), false, 1, ((3, 3), Direction::Up, &[]));
+    case(
+      Controls::default(),
+      false,
+      0,
+      ((3, 3), Direction::Up, &[], 0),
+    );
+    case(
+      tap(),
+      false,
+      0,
+      ((3, 3), Direction::Right, &[Sound::Blip], 1),
+    );
+    case(tap(), true, 0, ((3, 3), Direction::Up, &[], 0));
+    case(tap(), false, 1, ((3, 3), Direction::Up, &[], 0));
 
     case(
       Controls {
@@ -114,7 +128,7 @@ mod tests {
       },
       false,
       0,
-      ((4, 3), Direction::Up, &[Sound::Blip]),
+      ((4, 3), Direction::Up, &[Sound::Blip], 0),
     );
 
     case(
@@ -124,7 +138,7 @@ mod tests {
       },
       false,
       0,
-      ((3, 4), Direction::Up, &[Sound::Blip]),
+      ((3, 4), Direction::Up, &[Sound::Blip], 0),
     );
   }
 }

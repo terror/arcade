@@ -114,6 +114,7 @@ impl Shoal {
   fn spawn(commands: &mut Commands, cell: I16Vec2) {
     commands.spawn((
       Fish(cell),
+      Spot("catch"),
       Transform::from_translation(
         Sea::GRID.center(cell).as_vec2().extend(Fish::LAYER),
       ),
@@ -319,8 +320,13 @@ mod tests {
       (
         fish(&mut world),
         world.query::<&Lifetime>().iter(&world).count(),
+        world
+          .query::<&Spot>()
+          .iter(&world)
+          .map(|spot| spot.0)
+          .collect::<Vec<&str>>(),
       ),
-      (vec![Vec3::new(48.0, 0.0, 3.0)], 4),
+      (vec![Vec3::new(48.0, 0.0, 3.0)], 4, vec!["catch"]),
     );
   }
 }

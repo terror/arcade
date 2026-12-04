@@ -7,7 +7,8 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Controls, Cue, Game, Goal, Grid, Ink, Lesson,
-    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Sound, Status,
+    Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Sound, Spot,
+    Status,
   },
 };
 
@@ -31,16 +32,22 @@ pub const GAME: Game = Game {
   description: "Hold the line against a weaving swarm. Keep firing, keep moving, and never let them land.",
   lessons: &[
     Lesson {
-      cue: Cue::SIDES,
-      goal: Goal::Used,
-      spot: "",
-      text: "SLIDE YOUR SHIP",
+      cue: Cue::Hold,
+      goal: Goal::Gain("score", 1),
+      spot: "ship",
+      text: "HOLD TO FIRE",
     },
     Lesson {
-      cue: Cue::Tap,
-      goal: Goal::Gain("score", 1),
-      spot: "",
-      text: "FIRE! SHOOT A DRONE",
+      cue: Cue::SIDES,
+      goal: Goal::Gain("dodged", 1),
+      spot: "bomb",
+      text: "DODGE THE BOMB",
+    },
+    Lesson {
+      cue: Cue::Watch,
+      goal: Goal::Gain("score", 100),
+      spot: "drone",
+      text: "SHOOT THEM BEFORE THEY LAND",
     },
   ],
   name: "Barrage",

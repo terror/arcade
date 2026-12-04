@@ -45,6 +45,7 @@ impl Stray {
       Stray,
       Animation::new(skin.stray.to_vec(), Self::FLAP),
       Sprite::from_image(frame.clone()),
+      Spot("stray"),
       Transform::from_translation(position.extend(2.0)),
     )
   }

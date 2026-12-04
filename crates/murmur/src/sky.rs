@@ -194,10 +194,14 @@ mod tests {
         world.query::<&Leader>().iter(&world).count(),
         world.query::<&Readout>().iter(&world).count(),
         world.query::<&Starling>().iter(&world).count(),
-        world.query::<&Stray>().iter(&world).count(),
+        world
+          .query_filtered::<&Spot, With<Stray>>()
+          .iter(&world)
+          .map(|spot| spot.0)
+          .collect::<Vec<&str>>(),
         world.contains_resource::<Skin>(),
       ),
-      (1, 1, 1, 3, 12, 2, true),
+      (1, 1, 1, 3, 12, vec!["stray"; 2], true),
     );
   }
 

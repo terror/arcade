@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Direction, Game,
     Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result,
-    Rng, Screen, Shake, Sound, Status,
+    Rng, Screen, Shake, Sound, Spot, Status,
   },
   std::collections::HashSet,
 };
@@ -36,22 +36,22 @@ pub const GAME: Game = Game {
   description: "Trim a hedge that will not stop growing into the shape the snail judge has commissioned. Match the outline before the snail arrives or be sacked.",
   lessons: &[
     Lesson {
-      cue: Cue::STEER,
-      goal: Goal::Used,
-      spot: "",
-      text: "MOVE THE SHEARS",
+      cue: Cue::Hold,
+      goal: Goal::Gain("match", 1),
+      spot: "shears",
+      text: "SNIP LEAVES OUTSIDE THE DOTS",
     },
     Lesson {
-      cue: Cue::Hold,
-      goal: Goal::Gain("snips", 1),
-      spot: "",
-      text: "HOLD SPACE TO SNIP",
+      cue: Cue::STEER,
+      goal: Goal::Above("match", 59),
+      spot: "match",
+      text: "SNIP ALL AROUND TO MATCH 60",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Wait(4.0),
-      spot: "",
-      text: "TRIM TO THE DOTTED SHAPE",
+      goal: Goal::Gain("score", 1),
+      spot: "snail",
+      text: "FINISH BEFORE THE SNAIL DOES",
     },
   ],
   name: "Topiary",

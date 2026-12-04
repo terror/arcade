@@ -9,7 +9,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Direction, Game,
     Glide, Goal, Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout,
-    Result, Rng, Screen, Shake, Sound, Status,
+    Result, Rng, Screen, Shake, Sound, Spot, Status,
   },
   std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -43,21 +43,21 @@ pub const GAME: Game = Game {
   lessons: &[
     Lesson {
       cue: Cue::Tap,
-      goal: Goal::Used,
-      spot: "",
-      text: "SPACE TURNS A ROCKET",
+      goal: Goal::Gain("turns", 1),
+      spot: "starter",
+      text: "TURN THE GOLD ROCKET",
     },
     Lesson {
       cue: Cue::STEER,
       goal: Goal::Changed("cursor"),
-      spot: "",
-      text: "PICK ANOTHER ROCKET",
+      spot: "next",
+      text: "MOVE TO THE NEXT ROCKET",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Gain("round", 1),
-      spot: "",
-      text: "CHAIN MUST BEAT THE QUOTA",
+      goal: Goal::Gain("aimed", 1),
+      spot: "quota",
+      text: "MAKE THE CHAIN REACH THE QUOTA",
     },
   ],
   name: "Fuse",

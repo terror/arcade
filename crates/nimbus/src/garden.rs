@@ -38,7 +38,8 @@ impl Garden {
     garden: Res<Garden>,
     skin: Res<Skin>,
     time: Res<Time>,
-    mut pots: Query<(&Pot, &mut Canvas)>,
+    mut commands: Commands,
+    mut pots: Query<(Entity, &Pot, &mut Canvas, Option<&Spot>)>,
   ) {
     let seconds = time.elapsed_secs();
 
@@ -46,7 +47,7 @@ impl Garden {
 
     let flash = seconds % Self::FLASH < Self::FLASH / 2.0;
 
-    for (pot, mut canvas) in &mut pots {
+    for (entity, pot, mut canvas, spot) in &mut pots {
       let Some(planter) = garden.0.get(pot.0) else {
         continue;
       };
@@ -55,6 +56,18 @@ impl Garden {
 
       if canvas.0 != bitmap {
         canvas.0 = bitmap;
+      }
+
+      let name = planter.spot();
+
+      if spot.map(|spot| spot.0) == name {
+        continue;
+      }
+
+      if let Some(name) = name {
+        commands.entity(entity).insert(Spot(name));
+      } else {
+        commands.entity(entity).remove::<Spot>();
       }
     }
   }
@@ -106,6 +119,10 @@ impl Garden {
       .map(|index| (index, Planter::default()));
 
     let planted = rng.pick(&flowers).map(|index| (index, Planter::cactus()));
+
+    if planted.is_some() {
+      round.streak = 0;
+    }
 
     for (index, planter) in retired.into_iter().chain(planted) {
       garden.0[index] = planter;
@@ -205,16 +222,26 @@ mod tests {
     world.insert_resource(Garden([
       Planter::default(),
       Planter::cactus(),
-      Planter::default(),
+      dead(),
       Planter::default(),
       Planter::default(),
     ]));
 
-    let pot = world.spawn((Pot(1), Canvas(Bitmap::new(1, 1)))).id();
+    let pots = [0, 1, 2].map(|index| {
+      world
+        .spawn((Pot(index), Canvas(Bitmap::new(1, 1)), Spot("foo")))
+        .id()
+    });
 
     world.run_system_once(Garden::draw).unwrap();
 
-    assert_eq!(world.get::<Canvas>(pot).unwrap().0, expected);
+    assert_eq!(
+      (
+        &world.get::<Canvas>(pots[1]).unwrap().0,
+        pots.map(|pot| world.get::<Spot>(pot).map(|spot| spot.0)),
+      ),
+      (&expected, [Some("pot"), Some("cactus"), None]),
+    );
   }
 
   #[test]
@@ -257,7 +284,7 @@ mod tests {
     fn case(
       time: f32,
       cacti: &[usize],
-      expected: (&str, f32, usize, &[Sound]),
+      expected: (&str, f32, u32, usize, &[Sound]),
     ) {
       let mut world = World::new();
 
@@ -269,7 +296,11 @@ mod tests {
 
       world.insert_resource(garden);
       world.insert_resource(Rng::new(1));
-      world.insert_resource(Round { time, ..default() });
+      world.insert_resource(Round {
+        streak: 5,
+        time,
+        ..default()
+      });
 
       world.run_system_once(Garden::swap).unwrap();
 
@@ -293,6 +324,7 @@ mod tests {
         (
           kinds.as_str(),
           world.resource::<Round>().swap,
+          world.resource::<Round>().streak,
           world.query::<&Lifetime>().iter(&world).count(),
           sounds.as_slice(),
         ),
@@ -300,12 +332,12 @@ mod tests {
       );
     }
 
-    case(39.0, &[], ("fffff", 40.0, 0, &[]));
-    case(40.0, &[], ("ffffc", 80.0, 8, &[Sound::Pop]));
+    case(39.0, &[], ("fffff", 40.0, 5, 0, &[]));
+    case(40.0, &[], ("ffffc", 80.0, 0, 8, &[Sound::Pop]));
     case(
       40.0,
       &[0, 4],
-      ("cfcff", 80.0, 16, &[Sound::Pop, Sound::Pop]),
+      ("cfcff", 80.0, 0, 16, &[Sound::Pop, Sound::Pop]),
     );
   }
 

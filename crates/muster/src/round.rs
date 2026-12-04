@@ -147,6 +147,10 @@ impl Round {
     }
   }
 
+  pub(crate) fn running(&self) -> bool {
+    self.dealt && self.cheer.elapsed().is_zero()
+  }
+
   fn span(number: u8) -> f32 {
     (12.0 + 6.0 * f32::from(number.saturating_sub(1))).min(42.0)
   }
@@ -395,5 +399,21 @@ mod tests {
     case(2, (18.0, 9.0, 0.078_125));
     case(7, (42.0, 7.0, 0.156_25));
     case(99, (42.0, 4.0, 0.1875));
+  }
+
+  #[test]
+  fn running() {
+    #[track_caller]
+    fn case(dealt: bool, cheered: u64, expected: bool) {
+      let mut round = Round { dealt, ..default() };
+
+      round.cheer.tick(Duration::from_millis(cheered));
+
+      assert_eq!(round.running(), expected);
+    }
+
+    case(false, 0, false);
+    case(true, 0, true);
+    case(true, 100, false);
   }
 }

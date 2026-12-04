@@ -22,6 +22,7 @@ impl Hud {
       ("queue", packages.iter().count().to_string()),
       ("score", ledger.score.to_string()),
       ("sorted", ledger.sorted.to_string()),
+      ("stamps", ledger.stamps.to_string()),
       ("streak", ledger.streak.to_string()),
       ("want", want),
     ] {
@@ -39,13 +40,14 @@ mod tests {
   #[test]
   fn sync() {
     #[track_caller]
-    fn case(position: Vec2, expected: [&str; 7]) {
+    fn case(position: Vec2, expected: [&str; 8]) {
       let mut world = World::new();
 
       world.insert_resource(Ledger {
         errors: 1,
         score: 30,
         sorted: 2,
+        stamps: 3,
         streak: 2,
       });
 
@@ -75,14 +77,15 @@ mod tests {
 
       assert_eq!(
         [
-          "errors", "memos", "queue", "score", "sorted", "streak", "want"
+          "errors", "memos", "queue", "score", "sorted", "stamps", "streak",
+          "want",
         ]
         .map(|key| status.get(key)),
         expected.map(Some),
       );
     }
 
-    case(Belt::ENTRY, ["1", "4", "2", "30", "2", "2", "none"]);
-    case(Pelican::BEAK, ["1", "4", "2", "30", "2", "2", "left"]);
+    case(Belt::ENTRY, ["1", "4", "2", "30", "2", "3", "2", "none"]);
+    case(Pelican::BEAK, ["1", "4", "2", "30", "2", "3", "2", "left"]);
   }
 }

@@ -7,7 +7,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Game, Goal, Ink,
     Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen,
-    Shake, Sound, Status,
+    Shake, Sound, Spot, Status,
   },
   std::f32::consts::TAU,
 };
@@ -31,21 +31,27 @@ pub const GAME: Game = Game {
   lessons: &[
     Lesson {
       cue: Cue::STEER,
-      goal: Goal::Changed("x"),
-      spot: "",
-      text: "RUN AROUND",
+      goal: Goal::Above("speed", 60),
+      spot: "kid",
+      text: "RUN AROUND THE YARD",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Above("speed", 60),
-      spot: "",
-      text: "RUN IN CIRCLES TO WHIRL IT",
+      goal: Goal::Above("speed", 149),
+      spot: "speed",
+      text: "RUN IN CIRCLES TO REACH 150",
     },
     Lesson {
       cue: Cue::Watch,
       goal: Goal::Gain("score", 1),
-      spot: "",
-      text: "A FAST CONKER CRACKS A WASP",
+      spot: "wasp",
+      text: "WHIRL IT INTO A WASP",
+    },
+    Lesson {
+      cue: Cue::Watch,
+      goal: Goal::Gain("cracked", 1),
+      spot: "husk",
+      text: "WHIRL PAST 180 TO CRACK HUSKS",
     },
   ],
   name: "Conker",

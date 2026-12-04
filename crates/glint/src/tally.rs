@@ -3,6 +3,7 @@ use super::*;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Resource)]
 pub(crate) struct Tally {
   pub(crate) bloomed: u32,
+  pub(crate) kindled: u32,
   pub(crate) lit: u32,
   pub(crate) score: u32,
   pub(crate) wilted: u8,

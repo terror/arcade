@@ -1,19 +1,20 @@
 use {
   self::{
-    cafe::Cafe, dish::Dish, hud::Hud, kind::Kind, kitchen::Kitchen,
-    score::Score, skin::Skin, teeter::Teeter, tier::Tier, tower::Tower,
-    transient::Transient, waiter::Waiter,
+    cafe::Cafe, crown::Crown, dish::Dish, hud::Hud, kind::Kind,
+    kitchen::Kitchen, score::Score, skin::Skin, teeter::Teeter, tier::Tier,
+    tower::Tower, transient::Transient, waiter::Waiter,
   },
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Body, Burst, Controls, Cue, Game, Goal, Ink, Label,
     Lesson, Motion, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound,
-    Status,
+    Spot, Status,
   },
   std::f32::consts::FRAC_PI_3,
 };
 
 mod cafe;
+mod crown;
 mod dish;
 mod hud;
 mod kind;
@@ -34,20 +35,20 @@ pub const GAME: Game = Game {
     Lesson {
       cue: Cue::SIDES,
       goal: Goal::Changed("x"),
-      spot: "",
+      spot: "tower",
       text: "RIDE LEFT AND RIGHT",
     },
     Lesson {
-      cue: Cue::Watch,
-      goal: Goal::Wait(4.0),
-      spot: "",
+      cue: Cue::SIDES,
+      goal: Goal::Gain("saves", 3),
+      spot: "tower",
       text: "DRIVE UNDER THE LEAN",
     },
     Lesson {
       cue: Cue::Watch,
       goal: Goal::Gain("score", 1),
-      spot: "",
-      text: "CATCH A DISH ON TOP",
+      spot: "dish",
+      text: "CATCH THE DISH ON TOP",
     },
   ],
   name: "Teeter",

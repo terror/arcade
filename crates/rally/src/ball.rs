@@ -10,6 +10,8 @@ impl Ball {
 
   const ANGLE: f32 = 0.9;
 
+  const EDGE: f32 = 0.5;
+
   const LIMIT: f32 = 320.0;
 
   const SIZE: f32 = 6.0;
@@ -68,11 +70,22 @@ impl Ball {
         .intersects(&Aabb2d::new(center, Paddle::SIZE / 2.0));
 
       if overlapping && ball.velocity.x * side.sign() > 0.0 {
+        let offset =
+          (position.y - center.y) / f32::midpoint(Paddle::SIZE.y, Self::SIZE);
+
         ball.velocity = Self::deflect(
-          (position.y - center.y) / f32::midpoint(Paddle::SIZE.y, Self::SIZE),
+          offset,
           (ball.velocity.length() * Self::ACCELERATION).min(Self::LIMIT),
           side,
         );
+
+        if side == Side::Left {
+          score.returns += 1;
+
+          if offset.abs() >= Self::EDGE {
+            score.edges += 1;
+          }
+        }
 
         position.x =
           center.x - side.sign() * (Paddle::SIZE.x + Self::SIZE) / 2.0;
@@ -210,7 +223,25 @@ mod tests {
       (
         Vec2::new(-138.0, 0.0),
         Vec2::new(104.999_99, 0.0),
-        Score::default(),
+        Score {
+          returns: 1,
+          ..default()
+        },
+        vec![Sound::Bounce],
+      ),
+    );
+
+    case(
+      Vec2::new(-130.0, 10.0),
+      Vec2::new(-100.0, 0.0),
+      (
+        Vec2::new(-138.0, 10.0),
+        Vec2::new(90.625_946, 53.0277),
+        Score {
+          edges: 1,
+          returns: 1,
+          ..default()
+        },
         vec![Sound::Bounce],
       ),
     );
@@ -221,7 +252,10 @@ mod tests {
       (
         Vec2::ZERO,
         Vec2::ZERO,
-        Score { left: 1, right: 0 },
+        Score {
+          left: 1,
+          ..default()
+        },
         vec![Sound::Coin],
       ),
     );
@@ -232,7 +266,10 @@ mod tests {
       (
         Vec2::ZERO,
         Vec2::ZERO,
-        Score { left: 0, right: 1 },
+        Score {
+          right: 1,
+          ..default()
+        },
         vec![Sound::Hurt],
       ),
     );

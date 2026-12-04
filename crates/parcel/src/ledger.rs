@@ -5,6 +5,7 @@ pub(crate) struct Ledger {
   pub(crate) errors: u8,
   pub(crate) score: u32,
   pub(crate) sorted: u32,
+  pub(crate) stamps: u32,
   pub(crate) streak: u32,
 }
 

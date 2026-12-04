@@ -116,6 +116,11 @@ impl Meadow {
     ));
 
     commands.spawn((
+      Spot("gate"),
+      Transform::from_translation(Pen::MOUTH.extend(0.0)),
+    ));
+
+    commands.spawn((
       Daylight,
       Sprite::from_color(Ink::Gold, Daylight::SIZE),
       Transform::from_xyz(0.0, (-Screen::BAND).into(), 1.0),
@@ -173,9 +178,14 @@ mod tests {
         world.query::<&Dog>().iter(&world).count(),
         world.query::<&Label>().iter(&world).count(),
         world.query::<&Readout>().iter(&world).count(),
+        world
+          .query::<(&Spot, &Transform)>()
+          .iter(&world)
+          .map(|(spot, transform)| (spot.0, transform.translation))
+          .collect::<Vec<(&str, Vec3)>>(),
         world.contains_resource::<Skin>(),
       ),
-      (1, 1, 6, 4, true),
+      (1, 1, 6, 4, vec![("gate", Vec3::new(112.0, 0.0, 0.0))], true),
     );
   }
 }

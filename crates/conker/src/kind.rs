@@ -110,6 +110,13 @@ impl Kind {
     }
   }
 
+  pub(crate) fn spot(self) -> Spot {
+    Spot(match self {
+      Self::Husk => "husk",
+      Self::Wasp => "wasp",
+    })
+  }
+
   pub(crate) fn threshold(self) -> f32 {
     match self {
       Self::Husk => 180.0,
@@ -132,7 +139,7 @@ mod tests {
   #[test]
   fn traits() {
     #[track_caller]
-    fn case(kind: Kind, expected: ([f32; 6], Ink, u32, [Vec2; 2])) {
+    fn case(kind: Kind, expected: ([f32; 6], Ink, u32, [Vec2; 2], &str)) {
       assert_eq!(
         (
           [
@@ -146,6 +153,7 @@ mod tests {
           kind.ink(),
           kind.points(),
           kind.frames().unwrap().map(|frame| frame.size()),
+          kind.spot().0,
         ),
         expected,
       );
@@ -158,6 +166,7 @@ mod tests {
         Ink::Lime,
         30,
         [Vec2::splat(11.0); 2],
+        "husk",
       ),
     );
 
@@ -168,6 +177,7 @@ mod tests {
         Ink::Gold,
         10,
         [Vec2::new(10.0, 8.0); 2],
+        "wasp",
       ),
     );
   }

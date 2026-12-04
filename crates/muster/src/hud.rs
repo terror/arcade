@@ -11,13 +11,20 @@ impl Hud {
   ) {
     let (dog, transform) = *dog;
 
+    let goats = sheep
+      .iter()
+      .filter(|sheep| sheep.kind == Kind::Goat && !sheep.mood.loose())
+      .count();
+
     let loose = sheep.iter().filter(|sheep| sheep.mood.loose()).count();
 
     for (key, value) in [
       ("barks", dog.barks.to_string()),
       ("fails", round.fails.to_string()),
+      ("goats", goats.to_string()),
       ("penned", round.penned.to_string()),
       ("round", round.number.to_string()),
+      ("roused", dog.roused.to_string()),
       ("score", round.score.to_string()),
       ("sheep", loose.to_string()),
       (
@@ -59,6 +66,7 @@ mod tests {
     world.spawn((
       Dog {
         barks: 5,
+        roused: 2,
         ..default()
       },
       Transform::from_xyz(-12.6, 0.0, 3.0),
@@ -71,14 +79,22 @@ mod tests {
       });
     }
 
+    world.spawn(Sheep {
+      mood: Mood::Penned(1),
+      ..Sheep::new(Kind::Goat, 9.0)
+    });
+
     world.run_system_once(Hud::sync).unwrap();
 
     let status = world.resource::<Status>();
 
     assert_eq!(
-      ["barks", "fails", "penned", "round", "score", "sheep", "x"]
-        .map(|key| status.get(key)),
-      ["5", "1", "2", "4", "70", "3", "-13"].map(Some),
+      [
+        "barks", "fails", "goats", "penned", "round", "roused", "score",
+        "sheep", "x",
+      ]
+      .map(|key| status.get(key)),
+      ["5", "1", "1", "2", "4", "2", "70", "3", "-13"].map(Some),
     );
   }
 }

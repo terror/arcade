@@ -64,6 +64,7 @@ mod tests {
     world.insert_resource(Progress {
       level: 2,
       lives: 0,
+      returns: 4,
       score: 30,
     });
 

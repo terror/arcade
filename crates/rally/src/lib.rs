@@ -9,7 +9,7 @@ use {
   },
   engine::{
     Art, Bitmap, Controls, Cue, Game, Goal, Ink, Label, Lesson, Outcome, Phase,
-    Result, Rng, Screen, Sound, Status,
+    Result, Rng, Screen, Sound, Spot, Status,
   },
 };
 
@@ -30,14 +30,26 @@ pub const GAME: Game = Game {
     Lesson {
       cue: Cue::CLIMB,
       goal: Goal::Used,
-      spot: "",
+      spot: "paddle",
       text: "MOVE YOUR PADDLE",
     },
     Lesson {
       cue: Cue::Watch,
+      goal: Goal::Gain("returns", 2),
+      spot: "ball",
+      text: "HIT THE BALL BACK",
+    },
+    Lesson {
+      cue: Cue::CLIMB,
+      goal: Goal::Gain("edges", 1),
+      spot: "paddle",
+      text: "HIT IT WITH THE PADDLE EDGE",
+    },
+    Lesson {
+      cue: Cue::Watch,
       goal: Goal::Gain("player", 1),
-      spot: "",
-      text: "GET THE BALL PAST THE MACHINE",
+      spot: "machine",
+      text: "GET IT PAST THE MACHINE",
     },
   ],
   name: "Rally",

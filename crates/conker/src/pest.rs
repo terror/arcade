@@ -21,6 +21,7 @@ impl Pest {
 
     (
       Self::new(kind),
+      kind.spot(),
       Sprite::from_image(frames.first().cloned().unwrap_or_default()),
       Animation::new(frames, kind.beat()),
       Transform::from_translation(point.extend(4.0)),
@@ -148,8 +149,14 @@ mod tests {
         world.get::<Pest>(pest),
         world.get::<Transform>(pest).unwrap().translation,
         world.get::<Animation>(pest).is_some(),
+        world.get::<Spot>(pest).map(|spot| spot.0),
       ),
-      (Some(&Pest::new(Kind::Husk)), Vec3::new(1.0, 2.0, 4.0), true,),
+      (
+        Some(&Pest::new(Kind::Husk)),
+        Vec3::new(1.0, 2.0, 4.0),
+        true,
+        Some("husk"),
+      ),
     );
   }
 

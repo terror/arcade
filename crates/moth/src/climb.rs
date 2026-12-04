@@ -6,6 +6,7 @@ pub(crate) struct Climb {
   pub(crate) carry: f32,
   pub(crate) flights: u32,
   pub(crate) height: u32,
+  pub(crate) hops: u32,
 }
 
 impl Climb {
@@ -45,6 +46,7 @@ mod tests {
           carry: 0.25,
           flights: 0,
           height: 3,
+          hops: 0,
         },
         28,
       ),

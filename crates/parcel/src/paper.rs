@@ -10,9 +10,23 @@ impl Paper {
 
   pub(crate) fn drift(
     memo: Res<Memo>,
-    paper: Single<(&mut Transform, &mut Visibility), With<Paper>>,
+    paper: Single<
+      (Entity, &mut Transform, &mut Visibility, Has<Spot>),
+      With<Paper>,
+    >,
+    mut commands: Commands,
   ) {
-    let (mut transform, mut visibility) = paper.into_inner();
+    let (entity, mut transform, mut visibility, spotted) = paper.into_inner();
+
+    match (memo.swapped(), spotted) {
+      (true, false) => {
+        commands.entity(entity).insert(Spot("memo"));
+      }
+      (false, true) => {
+        commands.entity(entity).remove::<Spot>();
+      }
+      _ => {}
+    }
 
     if let Some(position) = memo.position() {
       transform.translation = position.round().extend(Self::LAYER);
@@ -30,7 +44,11 @@ mod tests {
   #[test]
   fn drift() {
     #[track_caller]
-    fn case(memo: Memo, expected: (Vec3, Visibility)) {
+    fn case(
+      memo: Memo,
+      spotted: bool,
+      expected: (Vec3, Visibility, Option<&str>),
+    ) {
       let mut world = World::new();
 
       world.insert_resource(memo);
@@ -39,25 +57,50 @@ mod tests {
         .spawn((Paper, Transform::default(), Visibility::Hidden))
         .id();
 
+      if spotted {
+        world.entity_mut(paper).insert(Spot("foo"));
+      }
+
       world.run_system_once(Paper::drift).unwrap();
 
       assert_eq!(
         (
           world.get::<Transform>(paper).unwrap().translation,
           *world.get::<Visibility>(paper).unwrap(),
+          world.get::<Spot>(paper).map(|spot| spot.0),
         ),
         expected,
       );
     }
 
-    case(Memo::default(), (Vec3::ZERO, Visibility::Hidden));
+    case(
+      Memo::default(),
+      true,
+      (Vec3::ZERO, Visibility::Hidden, None),
+    );
 
     case(
       Memo {
         pending: Some(Order::Fragile),
         ..default()
       },
-      (Vec3::new(44.0, 89.0, 5.0), Visibility::Inherited),
+      false,
+      (Vec3::new(44.0, 89.0, 5.0), Visibility::Inherited, None),
+    );
+
+    case(
+      Memo {
+        flash: 1.0,
+        issued: 1,
+        landed: Some(Order::Swap(Direction::Left, Direction::Up)),
+        ..default()
+      },
+      false,
+      (
+        Vec3::new(44.0, -3.0, 5.0),
+        Visibility::Inherited,
+        Some("memo"),
+      ),
     );
   }
 }

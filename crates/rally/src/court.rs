@@ -50,13 +50,18 @@ impl Court {
 
     commands.spawn((
       Ball::default(),
+      Spot("ball"),
       Art::ball()?.sprite(&mut images),
       Transform::from_xyz(0.0, 0.0, 2.0),
     ));
 
-    for (side, name) in [(Side::Left, "YOU"), (Side::Right, "CPU")] {
+    for (side, name, spot) in [
+      (Side::Left, "YOU", "paddle"),
+      (Side::Right, "CPU", "machine"),
+    ] {
       commands.spawn((
         Paddle(side),
+        Spot(spot),
         Paddle::bitmap(side).sprite(&mut images),
         Transform::from_xyz(side.sign() * f32::from(Paddle::X), 0.0, 1.0),
       ));
@@ -92,11 +97,36 @@ impl Court {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, bevy::ecs::system::RunSystemOnce};
 
   #[test]
   fn cover() {
     let cover = Court::cover().unwrap();
     assert_eq!((cover.width(), cover.height()), (320, 240));
+  }
+
+  #[test]
+  fn setup() {
+    let mut world = World::new();
+
+    world.init_resource::<Assets<Image>>();
+
+    world
+      .run_system_once::<_, Result<(), BevyError>, _>(Court::setup)
+      .unwrap()
+      .unwrap();
+
+    let mut spots = world
+      .query::<(&Spot, &Transform)>()
+      .iter(&world)
+      .map(|(spot, transform)| (spot.0, transform.translation.x))
+      .collect::<Vec<(&str, f32)>>();
+
+    spots.sort_by(|a, b| a.0.cmp(b.0));
+
+    assert_eq!(
+      spots,
+      [("ball", 0.0), ("machine", 144.0), ("paddle", -144.0)],
+    );
   }
 }

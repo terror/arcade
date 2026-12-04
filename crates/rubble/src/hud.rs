@@ -6,6 +6,7 @@ impl Hud {
   pub(crate) fn sync(progress: Res<Progress>, mut status: ResMut<Status>) {
     status.set("level", progress.level);
     status.set("lives", progress.lives);
+    status.set("returns", progress.returns);
     status.set("score", progress.score);
   }
 }
@@ -21,6 +22,7 @@ mod tests {
     world.insert_resource(Progress {
       level: 2,
       lives: 1,
+      returns: 4,
       score: 30,
     });
 
@@ -31,8 +33,8 @@ mod tests {
     let status = world.resource::<Status>();
 
     assert_eq!(
-      ["level", "lives", "score"].map(|key| status.get(key)),
-      [Some("2"), Some("1"), Some("30")],
+      ["level", "lives", "returns", "score"].map(|key| status.get(key)),
+      [Some("2"), Some("1"), Some("4"), Some("30")],
     );
   }
 }

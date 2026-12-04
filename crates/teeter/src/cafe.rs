@@ -109,6 +109,8 @@ impl Cafe {
       commands.spawn((Tier(index), Visibility::Hidden));
     }
 
+    commands.spawn((Crown, Spot("tower")));
+
     for (title, key, width, ink, x) in [
       ("SCORE", "score", 5, Ink::Bone, -Self::HUD),
       ("LEAN", "lean", 2, Ink::Gold, 0),
@@ -167,9 +169,14 @@ mod tests {
         world.query::<&Waiter>().iter(&world).count(),
         world.query::<&Tier>().iter(&world).count(),
         world.query::<&Readout>().iter(&world).count(),
+        world
+          .query_filtered::<&Spot, With<Crown>>()
+          .single(&world)
+          .unwrap()
+          .0,
         world.contains_resource::<Skin>(),
       ),
-      (1, 16, 3, true),
+      (1, 16, 3, "tower", true),
     );
   }
 }

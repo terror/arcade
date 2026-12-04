@@ -56,7 +56,9 @@ impl Plugin for Moth {
       .add_systems(
         Update,
         (
-          Flier::grip.run_if(in_state(Phase::Playing)),
+          (Flier::grip, Lantern::beckon)
+            .chain()
+            .run_if(in_state(Phase::Playing)),
           Hud::sync,
           Lantern::glow,
         )
@@ -88,6 +90,7 @@ mod tests {
       carry: 0.5,
       flights: 3,
       height: 90,
+      hops: 2,
     });
 
     world.insert_resource(Course {
@@ -181,6 +184,17 @@ mod tests {
 
     start(&mut app);
     status(&app, ["0", "0", "true", "0"]);
+
+    let world = app.world_mut();
+
+    assert_eq!(
+      world
+        .query_filtered::<&Spot, With<Flier>>()
+        .single(world)
+        .unwrap()
+        .0,
+      "moth",
+    );
 
     hold(&mut app, true, 24);
     status(&app, ["0", "0", "true", "0"]);

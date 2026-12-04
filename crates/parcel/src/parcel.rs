@@ -53,6 +53,8 @@ impl Plugin for Parcel {
             .run_if(in_state(Phase::Playing)),
           Hud::sync,
           Paper::drift,
+          Pelican::alert,
+          Sign::point,
           Sign::show,
           Ticker::show,
         )
@@ -211,6 +213,7 @@ mod tests {
       errors: 3,
       score: 30,
       sorted: 2,
+      stamps: 1,
       streak: 1,
     });
 

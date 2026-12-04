@@ -7,7 +7,7 @@ use {
   engine::{
     Art, Bitmap, Controls, Cue, Direction, Game, Goal, Grid, Ink, Label,
     Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng, Screen, Sound,
-    Status,
+    Spot, Status,
   },
   std::{
     collections::{HashMap, HashSet},
@@ -39,21 +39,27 @@ pub const GAME: Game = Game {
   lessons: &[
     Lesson {
       cue: Cue::SIDES,
-      goal: Goal::Changed("column"),
-      spot: "",
+      goal: Goal::Gain("shifts", 1),
+      spot: "trio",
       text: "MOVE THE FALLING TRIO",
     },
     Lesson {
       cue: Cue::Keys(&[Direction::Up]),
-      goal: Goal::Used,
-      spot: "",
+      goal: Goal::Gain("turns", 1),
+      spot: "trio",
       text: "TURN IT",
     },
     Lesson {
       cue: Cue::Keys(&[Direction::Down]),
+      goal: Goal::Used,
+      spot: "trio",
+      text: "DROP IT",
+    },
+    Lesson {
+      cue: Cue::Keys(&[Direction::Down, Direction::Left, Direction::Right]),
       goal: Goal::Gain("score", 1),
-      spot: "",
-      text: "DROP IT. LINK FOUR TO POP",
+      spot: "match",
+      text: "LAND IT ON THE SAME COLOUR",
     },
   ],
   name: "Tumble",

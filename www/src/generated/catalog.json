@@ -18,16 +18,16 @@
     "description": "Lead a murmuration of starlings through a sky full of diving hawks. Gather strays, scatter at the last moment, and bring the flock home to roost.",
     "lessons": [
       {
-        "goal": null,
-        "text": "FLY THE FLOCK"
+        "goal": "recruits",
+        "text": "FLY TO A WHITE STRAY"
+      },
+      {
+        "goal": "scatters",
+        "text": "SCATTER FROM THE HAWK"
       },
       {
         "goal": "recruits",
-        "text": "SWEEP UP A WHITE STRAY"
-      },
-      {
-        "goal": null,
-        "text": "SPACE SCATTERS FROM HAWKS"
+        "text": "GROW THE FLOCK TO SCORE MORE"
       }
     ],
     "name": "Murmur",
@@ -52,16 +52,16 @@
     "description": "Turn the arrow rockets before the fuse burns down, then watch the chain reaction you set up. Every round the crowd demands a longer chain.",
     "lessons": [
       {
-        "goal": null,
-        "text": "SPACE TURNS A ROCKET"
+        "goal": "turns",
+        "text": "TURN THE GOLD ROCKET"
       },
       {
         "goal": "cursor",
-        "text": "PICK ANOTHER ROCKET"
+        "text": "MOVE TO THE NEXT ROCKET"
       },
       {
-        "goal": "round",
-        "text": "CHAIN MUST BEAT THE QUOTA"
+        "goal": "aimed",
+        "text": "MAKE THE CHAIN REACH THE QUOTA"
       }
     ],
     "name": "Fuse",
@@ -86,16 +86,20 @@
     "description": "Flip mirrors to bounce a single sunbeam around the greenhouse. Keep the fussy seedlings lit, keep the mushrooms in the shade, and choose who to betray.",
     "lessons": [
       {
-        "goal": "cursor",
-        "text": "PICK A MIRROR"
-      },
-      {
         "goal": "beam",
-        "text": "SPACE FLIPS IT"
+        "text": "FLIP THE MIRROR"
       },
       {
-        "goal": "bloomed",
-        "text": "KEEP A SEEDLING IN THE BEAM"
+        "goal": "mirror",
+        "text": "MOVE TO ANOTHER MIRROR"
+      },
+      {
+        "goal": "kindled",
+        "text": "FLIP THIS MIRROR TO LIGHT IT"
+      },
+      {
+        "goal": "kindled",
+        "text": "LIGHT THEM BEFORE THEY WILT"
       }
     ],
     "name": "Glint",
@@ -120,16 +124,20 @@
     "description": "A hopeless moth climbs the night by circling lanterns and flinging itself at the next one. Let go at the right moment, and never trust a light that flickers.",
     "lessons": [
       {
-        "goal": null,
-        "text": "HOLD SPACE TO ORBIT"
+        "goal": "held",
+        "text": "HOLD TO GRIP THE LIGHT"
       },
       {
         "goal": "flights",
-        "text": "LET GO TO FLING"
+        "text": "LET GO TO FLY TO THAT LIGHT"
       },
       {
-        "goal": "flights",
-        "text": "HOLD AGAIN TO CATCH A LIGHT"
+        "goal": "hops",
+        "text": "HOLD AGAIN TO CATCH IT"
+      },
+      {
+        "goal": "hops",
+        "text": "LEAVE BEFORE IT BURNS OUT"
       }
     ],
     "name": "Moth",
@@ -155,11 +163,19 @@
     "lessons": [
       {
         "goal": "frog",
-        "text": "HOP AROUND THE RAFT"
+        "text": "HOP TOWARD THE CRAB"
+      },
+      {
+        "goal": "shoved",
+        "text": "WALK INTO IT TO SHOVE"
       },
       {
         "goal": "splashed",
-        "text": "WALK INTO A CRITTER TO SHOVE"
+        "text": "SHOVE IT OVERBOARD"
+      },
+      {
+        "goal": "brink",
+        "text": "STEP BACK FROM THE EDGE"
       }
     ],
     "name": "Shove",
@@ -188,16 +204,20 @@
     "description": "Drop gumballs through a lattice of flip-flop paddles to feed the matching monsters. Every paddle reverses after a pass, so read the machine before the timer runs out.",
     "lessons": [
       {
-        "goal": "chute",
-        "text": "MOVE THE HOPPER"
-      },
-      {
-        "goal": "drops",
-        "text": "DROP A GUMBALL"
+        "goal": "score",
+        "text": "FEED THE MATCHING MONSTER"
       },
       {
         "goal": "score",
-        "text": "FEED THE MATCHING MONSTER"
+        "text": "AIM AT THE MATCHING MONSTER"
+      },
+      {
+        "goal": "score",
+        "text": "SWAP TO A GUMBALL THAT FITS"
+      },
+      {
+        "goal": "streak",
+        "text": "KEEP THE STREAK GOING"
       }
     ],
     "name": "Toggle",
@@ -222,16 +242,20 @@
     "description": "Run rings around the yard to whip your conker up to speed. Only a fast conker cracks the wasps and spiky husks closing in.",
     "lessons": [
       {
-        "goal": "x",
-        "text": "RUN AROUND"
+        "goal": "speed",
+        "text": "RUN AROUND THE YARD"
       },
       {
         "goal": "speed",
-        "text": "RUN IN CIRCLES TO WHIRL IT"
+        "text": "RUN IN CIRCLES TO REACH 150"
       },
       {
         "goal": "score",
-        "text": "A FAST CONKER CRACKS A WASP"
+        "text": "WHIRL IT INTO A WASP"
+      },
+      {
+        "goal": "cracked",
+        "text": "WHIRL PAST 180 TO CRACK HUSKS"
       }
     ],
     "name": "Conker",
@@ -256,12 +280,12 @@
         "text": "RIDE LEFT AND RIGHT"
       },
       {
-        "goal": null,
+        "goal": "saves",
         "text": "DRIVE UNDER THE LEAN"
       },
       {
         "goal": "score",
-        "text": "CATCH A DISH ON TOP"
+        "text": "CATCH THE DISH ON TOP"
       }
     ],
     "name": "Teeter",
@@ -286,16 +310,16 @@
     "description": "Trim a hedge that will not stop growing into the shape the snail judge has commissioned. Match the outline before the snail arrives or be sacked.",
     "lessons": [
       {
-        "goal": null,
-        "text": "MOVE THE SHEARS"
+        "goal": "match",
+        "text": "SNIP LEAVES OUTSIDE THE DOTS"
       },
       {
-        "goal": "snips",
-        "text": "HOLD SPACE TO SNIP"
+        "goal": "match",
+        "text": "SNIP ALL AROUND TO MATCH 60"
       },
       {
-        "goal": null,
-        "text": "TRIM TO THE DOTTED SHAPE"
+        "goal": "score",
+        "text": "FINISH BEFORE THE SNAIL DOES"
       }
     ],
     "name": "Topiary",
@@ -321,15 +345,19 @@
     "lessons": [
       {
         "goal": "goal",
-        "text": "SEND THE LIFT UP OR DOWN"
+        "text": "SEND THE LIFT UP"
       },
       {
         "goal": "riding",
-        "text": "STOP AT A FLOOR FOR A GUEST"
+        "text": "STOP AT THE GUEST'S FLOOR"
       },
       {
         "goal": "delivered",
         "text": "TAKE THEM TO THEIR FLOOR"
+      },
+      {
+        "goal": "rescued",
+        "text": "FETCH THEM BEFORE THEY STORM"
       }
     ],
     "name": "Bellhop",
@@ -354,16 +382,20 @@
     "description": "Round up a flock with opinions and drive it through the gate before dusk. Bark to shift the sulkers, lure the goat, and see off the wolf.",
     "lessons": [
       {
-        "goal": "x",
-        "text": "RUN THE DOG"
-      },
-      {
         "goal": "penned",
-        "text": "DRIVE SHEEP INTO THE PEN"
+        "text": "DRIVE THE SHEEP INTO THE PEN"
       },
       {
-        "goal": "barks",
-        "text": "SPACE BARKS"
+        "goal": "round",
+        "text": "PEN THEM ALL BEFORE DUSK"
+      },
+      {
+        "goal": "goats",
+        "text": "LEAD THE GOAT INTO THE PEN"
+      },
+      {
+        "goal": "roused",
+        "text": "BARK NEAR THE SULKING SHEEP"
       }
     ],
     "name": "Muster",
@@ -389,11 +421,19 @@
     "lessons": [
       {
         "goal": "cracked",
-        "text": "SKATE! ICE CRACKS BEHIND YOU"
+        "text": "SKATE TOWARD THE FISH"
+      },
+      {
+        "goal": "peril",
+        "text": "TURN BACK FROM THE WATER"
       },
       {
         "goal": "fish",
-        "text": "GRAB A FISH"
+        "text": "EAT A FISH TO SCORE"
+      },
+      {
+        "goal": "bonus",
+        "text": "BELLY-SLIDE THROUGH THE FISH"
       }
     ],
     "name": "Floe",
@@ -419,11 +459,19 @@
     "lessons": [
       {
         "goal": "rows",
-        "text": "PRESS EACH SHUTTLE'S ARROW"
+        "text": "CATCH IT IN THE RING"
+      },
+      {
+        "goal": "streak",
+        "text": "PRESS ONLY IN THE RING"
       },
       {
         "goal": "rows",
-        "text": "ONLY PRESS ON THE RING"
+        "text": "PRESS THE SIDE IT COMES FROM"
+      },
+      {
+        "goal": null,
+        "text": "TIE THE GOLD KNOT"
       }
     ],
     "name": "Loom",
@@ -452,12 +500,16 @@
         "text": "DRIFT THE CLOUD"
       },
       {
-        "goal": null,
-        "text": "HOLD STILL TO RAIN"
+        "goal": "streak",
+        "text": "STOP OVER A POT TO RAIN"
       },
       {
-        "goal": null,
+        "goal": "water",
         "text": "REFILL OVER THE POND"
+      },
+      {
+        "goal": "streak",
+        "text": "WATER FLOWERS, NOT THE CACTUS"
       }
     ],
     "name": "Nimbus",
@@ -483,11 +535,19 @@
     "lessons": [
       {
         "goal": "sorted",
-        "text": "FLING IT TO ITS SHAPE'S SIGN"
+        "text": "FLING PARCELS TO THEIR SHAPE"
       },
       {
-        "goal": "memos",
-        "text": "MEMOS SWAP THE SIGNS"
+        "goal": "streak",
+        "text": "KEEP SORTING WITHOUT ERRORS"
+      },
+      {
+        "goal": "sorted",
+        "text": "MEMO! CHECK THE SIGNS AGAIN"
+      },
+      {
+        "goal": "stamps",
+        "text": "STAMP CRACKED BOXES FIRST"
       }
     ],
     "name": "Parcel",
@@ -516,16 +576,20 @@
     "description": "Stack falling trios and link four of a colour to pop them. Plan the chain reactions before the well fills.",
     "lessons": [
       {
-        "goal": "column",
+        "goal": "shifts",
         "text": "MOVE THE FALLING TRIO"
       },
       {
-        "goal": null,
+        "goal": "turns",
         "text": "TURN IT"
       },
       {
+        "goal": null,
+        "text": "DROP IT"
+      },
+      {
         "goal": "score",
-        "text": "DROP IT. LINK FOUR TO POP"
+        "text": "LAND IT ON THE SAME COLOUR"
       }
     ],
     "name": "Tumble",
@@ -550,12 +614,16 @@
     "description": "Hold the line against a weaving swarm. Keep firing, keep moving, and never let them land.",
     "lessons": [
       {
-        "goal": null,
-        "text": "SLIDE YOUR SHIP"
+        "goal": "score",
+        "text": "HOLD TO FIRE"
+      },
+      {
+        "goal": "dodged",
+        "text": "DODGE THE BOMB"
       },
       {
         "goal": "score",
-        "text": "FIRE! SHOOT A DRONE"
+        "text": "SHOOT THEM BEFORE THEY LAND"
       }
     ],
     "name": "Barrage",
@@ -581,11 +649,15 @@
     "lessons": [
       {
         "goal": "heading",
-        "text": "STEER THE SNAKE"
+        "text": "TURN THE SNAKE"
+      },
+      {
+        "goal": "heading",
+        "text": "TURN AWAY FROM THE WALL"
       },
       {
         "goal": "score",
-        "text": "EAT A BERRY TO GROW"
+        "text": "EAT THE BERRY"
       }
     ],
     "name": "Coil",
@@ -614,8 +686,12 @@
         "text": "SLIDE THE PADDLE"
       },
       {
+        "goal": "returns",
+        "text": "BOUNCE THE BALL BACK"
+      },
+      {
         "goal": "score",
-        "text": "BOUNCE THE BALL INTO BRICKS"
+        "text": "BREAK BRICKS TO SCORE"
       }
     ],
     "name": "Rubble",
@@ -644,8 +720,16 @@
         "text": "MOVE YOUR PADDLE"
       },
       {
+        "goal": "returns",
+        "text": "HIT THE BALL BACK"
+      },
+      {
+        "goal": "edges",
+        "text": "HIT IT WITH THE PADDLE EDGE"
+      },
+      {
         "goal": "player",
-        "text": "GET THE BALL PAST THE MACHINE"
+        "text": "GET IT PAST THE MACHINE"
       }
     ],
     "name": "Rally",

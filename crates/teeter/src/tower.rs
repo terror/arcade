@@ -4,6 +4,7 @@ use super::*;
 pub(crate) struct Tower {
   pub(crate) dishes: Vec<Kind>,
   pub(crate) lean: f32,
+  pub(crate) saves: u32,
   pub(crate) spill: Option<Timer>,
   pub(crate) spin: f32,
 }
@@ -124,8 +125,14 @@ impl Tower {
 
     let push = waiter.shove * tower.lean.cos();
 
+    let falling = tower.lean * tower.spin > 0.0;
+
     tower.spin += (pull - push) / (Self::ARM + tower.height());
     tower.lean += tower.spin * delta;
+
+    if falling && tower.lean * tower.spin <= 0.0 {
+      tower.saves += 1;
+    }
   }
 
   pub(crate) fn tiers(&self) -> impl Iterator<Item = (Kind, f32)> {
@@ -180,6 +187,7 @@ impl Default for Tower {
     Self {
       dishes: vec![Kind::Plate; Self::BASE],
       lean: Self::LEAN.to_radians(),
+      saves: 0,
       spill: None,
       spin: 0.0,
     }
@@ -347,11 +355,17 @@ mod tests {
   #[test]
   fn sway() {
     #[track_caller]
-    fn case(lean: f32, spill: Option<Timer>, expected: (f32, f32)) {
+    fn case(
+      lean: f32,
+      spin: f32,
+      spill: Option<Timer>,
+      expected: (f32, f32, u32),
+    ) {
       let mut world = world(Tower {
         dishes: vec![Kind::Plate; 6],
         lean,
         spill,
+        spin,
         ..default()
       });
 
@@ -359,13 +373,15 @@ mod tests {
 
       let tower = world.resource::<Tower>();
 
-      assert_eq!((tower.lean, tower.spin), expected);
+      assert_eq!((tower.lean, tower.spin, tower.saves), expected);
     }
 
-    case(0.0, None, (-0.0625, -0.125));
-    case(FRAC_PI_2, None, (1.727_046_4, 0.3125));
-    case(-FRAC_PI_2, None, (-1.727_046_4, -0.3125));
-    case(0.5, Some(Timer::default()), (0.5, 0.0));
+    case(0.0, 0.0, None, (-0.0625, -0.125, 0));
+    case(FRAC_PI_2, 0.0, None, (1.727_046_4, 0.3125, 0));
+    case(-FRAC_PI_2, 0.0, None, (-1.727_046_4, -0.3125, 0));
+    case(0.5, 0.0, Some(Timer::default()), (0.5, 0.0, 0));
+    case(0.1, 0.05, None, (0.078_411_214, -0.043_177_58, 1));
+    case(0.5, 0.05, None, (0.545_061_35, 0.090_122_655, 0));
   }
 
   #[test]

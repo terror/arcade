@@ -116,6 +116,7 @@ impl Sea {
       Transform::from_xyz(0.0, 0.0, 1.0),
     ));
 
+    commands.spawn((Beacon, Transform::default()));
     commands.spawn(Orca::bundle(&skin));
     commands.spawn(Penguin::bundle(&skin));
 
@@ -159,13 +160,14 @@ mod tests {
 
     assert_eq!(
       (
+        world.query::<&Beacon>().iter(&world).count(),
         world.query::<&Canvas>().iter(&world).count(),
         world.query::<&Orca>().iter(&world).count(),
         world.query::<&Penguin>().iter(&world).count(),
         world.query::<&Readout>().iter(&world).count(),
         world.contains_resource::<Skin>(),
       ),
-      (1, 1, 1, 3, true),
+      (1, 1, 1, 1, 3, true),
     );
   }
 }

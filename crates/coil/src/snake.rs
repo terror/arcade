@@ -12,6 +12,8 @@ impl Snake {
 
   const LENGTH: i16 = 3;
 
+  const MARGIN: i16 = 3;
+
   const PACE: u64 = 125;
 
   const POINTS: u32 = 10;
@@ -19,6 +21,24 @@ impl Snake {
   const QUICKEN: u64 = 2;
 
   const SPRINT: u64 = 60;
+
+  fn brink(&self) -> Option<I16Vec2> {
+    let head = self
+      .body
+      .front()
+      .copied()
+      .filter(|_| self.turns.is_empty())?;
+
+    let ahead = |offset: i16| head + self.heading.vector() * offset;
+
+    if Pit::GRID.contains(ahead(Self::MARGIN + 1)) {
+      return None;
+    }
+
+    (0..=Self::MARGIN)
+      .map(ahead)
+      .rfind(|cell| Pit::GRID.contains(*cell))
+  }
 
   pub(crate) fn crawl(
     time: Res<Time>,
@@ -67,11 +87,22 @@ impl Snake {
 
     commands.spawn((
       Piece,
+      Spot("berry"),
       Sprite::from_image(skin.berry.clone()),
       Transform::from_translation(
         Pit::GRID.center(berry.0).as_vec2().extend(1.0),
       ),
     ));
+
+    if let Some(brink) = snake.brink() {
+      commands.spawn((
+        Piece,
+        Spot("wall"),
+        Transform::from_translation(
+          Pit::GRID.center(brink).as_vec2().extend(2.0),
+        ),
+      ));
+    }
 
     for (index, cell) in snake.body.iter().enumerate() {
       let (image, angle) = if index == 0 {
@@ -83,7 +114,7 @@ impl Snake {
         (skin.body.clone(), 0.0)
       };
 
-      commands.spawn((
+      let mut piece = commands.spawn((
         Piece,
         Sprite::from_image(image),
         Transform::from_translation(
@@ -91,6 +122,10 @@ impl Snake {
         )
         .with_rotation(Quat::from_rotation_z(angle)),
       ));
+
+      if index == 0 {
+        piece.insert(Spot("head"));
+      }
     }
   }
 
@@ -197,6 +232,32 @@ mod tests {
       heading,
       turns: VecDeque::new(),
     }
+  }
+
+  #[test]
+  fn brink() {
+    #[track_caller]
+    fn case(
+      heading: Direction,
+      head: (i16, i16),
+      turn: Option<Direction>,
+      expected: Option<(i16, i16)>,
+    ) {
+      let mut snake = snake(heading, &[head]);
+
+      snake.turns.extend(turn);
+
+      assert_eq!(
+        snake.brink(),
+        expected.map(|(column, row)| I16Vec2::new(column, row)),
+      );
+    }
+
+    case(Direction::Right, (34, 5), None, None);
+    case(Direction::Right, (35, 5), None, Some((38, 5)));
+    case(Direction::Right, (35, 5), Some(Direction::Up), None);
+    case(Direction::Down, (7, 0), None, Some((7, 0)));
+    case(Direction::Left, (35, 5), None, None);
   }
 
   #[test]
@@ -308,6 +369,34 @@ mod tests {
         (Vec3::new(-152.0, -96.0, 1.0), Quat::IDENTITY),
         (Vec3::new(-144.0, -96.0, 2.0), Quat::IDENTITY),
         (Vec3::new(-136.0, -96.0, 2.0), Quat::IDENTITY),
+      ],
+    );
+  }
+
+  #[test]
+  fn draw_spots() {
+    let mut world = World::new();
+
+    world.insert_resource(Berry(I16Vec2::new(5, 5)));
+    world.insert_resource(snake(Direction::Left, &[(1, 0), (2, 0)]));
+    world.init_resource::<Skin>();
+
+    world.run_system_once(Snake::draw).unwrap();
+
+    let mut spots = world
+      .query_filtered::<(&Spot, &Transform), With<Piece>>()
+      .iter(&world)
+      .map(|(spot, transform)| (spot.0, transform.translation.xy()))
+      .collect::<Vec<(&str, Vec2)>>();
+
+    spots.sort_by(|a, b| a.0.cmp(b.0));
+
+    assert_eq!(
+      spots,
+      [
+        ("berry", Vec2::new(-112.0, -56.0)),
+        ("head", Vec2::new(-144.0, -96.0)),
+        ("wall", Vec2::new(-152.0, -96.0)),
       ],
     );
   }

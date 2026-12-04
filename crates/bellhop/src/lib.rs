@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Body, Burst, Controls, Cue, Direction, Game, Glide,
     Goal, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng,
-    Screen, Shake, Sound, Status,
+    Screen, Shake, Sound, Spot, Status,
   },
   std::collections::HashMap,
 };
@@ -38,22 +38,28 @@ pub const GAME: Game = Game {
   description: "Run the only lift in a hotel for monsters. Carry every guest to their floor before they lose patience and storm off.",
   lessons: &[
     Lesson {
-      cue: Cue::CLIMB,
+      cue: Cue::Keys(&[Direction::Up]),
       goal: Goal::Changed("goal"),
-      spot: "",
-      text: "SEND THE LIFT UP OR DOWN",
+      spot: "car",
+      text: "SEND THE LIFT UP",
     },
     Lesson {
       cue: Cue::Watch,
       goal: Goal::Above("riding", 0),
-      spot: "",
-      text: "STOP AT A FLOOR FOR A GUEST",
+      spot: "guest",
+      text: "STOP AT THE GUEST'S FLOOR",
     },
     Lesson {
       cue: Cue::Watch,
       goal: Goal::Gain("delivered", 1),
-      spot: "",
+      spot: "rider",
       text: "TAKE THEM TO THEIR FLOOR",
+    },
+    Lesson {
+      cue: Cue::CLIMB,
+      goal: Goal::Gain("rescued", 1),
+      spot: "fretting",
+      text: "FETCH THEM BEFORE THEY STORM",
     },
   ],
   name: "Bellhop",

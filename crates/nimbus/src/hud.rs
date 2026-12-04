@@ -20,6 +20,7 @@ impl Hud {
       ("dead", garden.dead().to_string()),
       ("moist", gauges.x.to_string()),
       ("score", round.score.to_string()),
+      ("streak", round.streak.to_string()),
       ("water", gauges.y.to_string()),
       ("x", gauges.z.to_string()),
     ];
@@ -50,6 +51,7 @@ mod tests {
     world.insert_resource(Round {
       blooms: 2,
       score: 180,
+      streak: 7,
       ..default()
     });
 
@@ -67,13 +69,14 @@ mod tests {
     let status = world.resource::<Status>();
 
     assert_eq!(
-      ["blooms", "dead", "moist", "score", "water", "x"]
+      ["blooms", "dead", "moist", "score", "streak", "water", "x"]
         .map(|key| status.get(key)),
       [
         Some("2"),
         Some("1"),
         Some("72"),
         Some("180"),
+        Some("7"),
         Some("42"),
         Some("0"),
       ],

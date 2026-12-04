@@ -2,6 +2,7 @@ use super::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Resource)]
 pub(crate) struct Progress {
+  pub(crate) dodged: u32,
   pub(crate) lives: u8,
   pub(crate) score: u32,
   pub(crate) wave: u8,
@@ -29,6 +30,7 @@ impl Progress {
 impl Default for Progress {
   fn default() -> Self {
     Self {
+      dodged: 0,
       lives: Self::LIVES,
       score: 0,
       wave: 1,

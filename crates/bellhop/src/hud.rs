@@ -17,6 +17,7 @@ impl Hud {
       ("delivered", tally.delivered.to_string()),
       ("floor", lift.floor.to_string()),
       ("goal", lift.goal.to_string()),
+      ("rescued", tally.rescued.to_string()),
       ("riding", riding.to_string()),
       ("score", tally.score.to_string()),
       ("stormed", tally.stormed.to_string()),
@@ -45,6 +46,7 @@ mod tests {
 
     world.insert_resource(Tally {
       delivered: 2,
+      rescued: 3,
       score: 30,
       stormed: 1,
     });
@@ -70,6 +72,7 @@ mod tests {
         "delivered",
         "floor",
         "goal",
+        "rescued",
         "riding",
         "score",
         "stormed",
@@ -80,6 +83,7 @@ mod tests {
         Some("2"),
         Some("4"),
         Some("5"),
+        Some("3"),
         Some("1"),
         Some("30"),
         Some("1"),

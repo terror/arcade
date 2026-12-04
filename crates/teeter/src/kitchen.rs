@@ -76,11 +76,14 @@ impl Kitchen {
       + (Self::LOFT.powi(2) + 2.0 * gravity * drop).sqrt())
       / gravity;
 
-    commands.spawn(Dish::bundle(
-      kind,
-      &skin,
-      origin,
-      Vec2::new((target - origin.x) / flight, Self::LOFT),
+    commands.spawn((
+      Dish::bundle(
+        kind,
+        &skin,
+        origin,
+        Vec2::new((target - origin.x) / flight, Self::LOFT),
+      ),
+      Spot("dish"),
     ));
 
     commands.spawn(Sound::Jump);
@@ -166,6 +169,15 @@ mod tests {
           (dish.0, transform.translation, body.velocity.round())
         })
         .collect::<Vec<(Kind, Vec3, Vec2)>>();
+
+      assert_eq!(
+        world
+          .query_filtered::<&Spot, With<Dish>>()
+          .iter(&world)
+          .map(|spot| spot.0)
+          .collect::<Vec<&str>>(),
+        vec!["dish"; dishes.len()],
+      );
 
       let kitchen = world.resource::<Kitchen>();
 

@@ -38,6 +38,13 @@ impl Piece {
     }
   }
 
+  pub(crate) fn foot(&self) -> Option<I16Vec2> {
+    self
+      .cells()
+      .map(|(cell, _)| cell)
+      .min_by_key(|cell| (cell.y, (cell.x - self.origin.x).abs()))
+  }
+
   pub(crate) fn mono(ink: Ink) -> Self {
     Self {
       origin: Self::SPAWN,
@@ -117,6 +124,11 @@ mod tests {
         vec![(4, 14), (3, 14), (2, 14)],
         vec![(2, 13), (2, 12), (2, 11)],
       ],
+    );
+
+    assert_eq!(
+      [piece.foot(), piece.rotated().foot()],
+      [Some(I16Vec2::new(3, 13)), Some(I16Vec2::new(3, 14))],
     );
   }
 }

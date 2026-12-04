@@ -47,6 +47,9 @@ impl Plugin for Toggle {
       .add_systems(
         Update,
         (
+          Aim::follow.run_if(
+            resource_changed::<Hopper>.or_eager(resource_changed::<Lattice>),
+          ),
           Gauge::draw.run_if(resource_changed::<Clock>),
           Hopper::draw.run_if(resource_changed::<Hopper>),
           Hopper::steer.run_if(in_state(Phase::Playing)),
@@ -87,6 +90,16 @@ mod tests {
     ];
 
     for (drops, (cup, flips, score, streak, strikes)) in (1..).zip(expected) {
+      assert_eq!(
+        Some(
+          world
+            .resource::<Lattice>()
+            .route(world.resource::<Hopper>().chute)
+            .0
+        ),
+        cup,
+      );
+
       world.resource_mut::<Hopper>().armed = true;
 
       world.run_system_once(Hopper::tick).unwrap();

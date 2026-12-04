@@ -8,6 +8,7 @@ impl Hud {
     progress: Res<Progress>,
     mut status: ResMut<Status>,
   ) {
+    status.set("dodged", progress.dodged);
     status.set("drones", drones.iter().count());
     status.set("lives", progress.lives);
     status.set("score", progress.score);
@@ -24,6 +25,7 @@ mod tests {
     let mut world = World::new();
 
     world.insert_resource(Progress {
+      dodged: 4,
       lives: 1,
       score: 30,
       wave: 2,
@@ -38,8 +40,8 @@ mod tests {
     let status = world.resource::<Status>();
 
     assert_eq!(
-      ["drones", "lives", "score", "wave"].map(|key| status.get(key)),
-      [Some("1"), Some("1"), Some("30"), Some("2")],
+      ["dodged", "drones", "lives", "score", "wave"].map(|key| status.get(key)),
+      [Some("4"), Some("1"), Some("1"), Some("30"), Some("2")],
     );
   }
 }

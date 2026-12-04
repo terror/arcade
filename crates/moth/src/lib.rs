@@ -7,8 +7,8 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Cue, Game, Goal, Grid, Ink, Label,
-    Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound, Status,
-    approach,
+    Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake, Sound, Spot,
+    Status, approach,
   },
 };
 
@@ -36,21 +36,27 @@ pub const GAME: Game = Game {
   lessons: &[
     Lesson {
       cue: Cue::Hold,
-      goal: Goal::Used,
-      spot: "",
-      text: "HOLD SPACE TO ORBIT",
+      goal: Goal::Changed("held"),
+      spot: "moth",
+      text: "HOLD TO GRIP THE LIGHT",
     },
     Lesson {
       cue: Cue::Release,
       goal: Goal::Gain("flights", 1),
-      spot: "",
-      text: "LET GO TO FLING",
+      spot: "aim",
+      text: "LET GO TO FLY TO THAT LIGHT",
     },
     Lesson {
       cue: Cue::Hold,
-      goal: Goal::Gain("flights", 2),
-      spot: "",
-      text: "HOLD AGAIN TO CATCH A LIGHT",
+      goal: Goal::Gain("hops", 1),
+      spot: "catch",
+      text: "HOLD AGAIN TO CATCH IT",
+    },
+    Lesson {
+      cue: Cue::Release,
+      goal: Goal::Gain("hops", 1),
+      spot: "aim",
+      text: "LEAVE BEFORE IT BURNS OUT",
     },
   ],
   name: "Moth",

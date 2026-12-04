@@ -58,7 +58,8 @@ impl Plugin for Floe {
           Fish::dress,
           Hud::sync,
           Ice::draw.run_if(resource_changed::<Ice>),
-          (Penguin::dash, Penguin::pose).run_if(in_state(Phase::Playing)),
+          (Penguin::dash, Penguin::pose, Penguin::scout)
+            .run_if(in_state(Phase::Playing)),
         ),
       );
   }

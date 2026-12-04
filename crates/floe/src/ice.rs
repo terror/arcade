@@ -8,6 +8,8 @@ pub(crate) struct Ice {
 }
 
 impl Ice {
+  const STEP: f32 = 6.0;
+
   pub(crate) fn count(&self, tile: Tile) -> usize {
     self.tiles.values().filter(|other| **other == tile).count()
   }
@@ -91,6 +93,23 @@ impl Ice {
         })
         .collect::<Vec<I16Vec2>>(),
     )
+  }
+
+  pub(crate) fn water(
+    &self,
+    from: Vec2,
+    direction: Vec2,
+    reach: f32,
+  ) -> Option<Vec2> {
+    (1..=16_u8)
+      .map(|step| f32::from(step) * Self::STEP)
+      .take_while(|distance| *distance <= reach)
+      .map(|distance| from + direction * distance)
+      .find(|point| {
+        Sea::GRID
+          .cell(*point)
+          .is_none_or(|cell| !self.tiles.contains_key(&cell))
+      })
   }
 }
 
@@ -219,5 +238,25 @@ mod tests {
       ],
       [Some(cells[1]), Some(cells[2]), None],
     );
+  }
+
+  #[test]
+  fn water() {
+    #[track_caller]
+    fn case(x: f32, reach: f32, expected: Option<f32>) {
+      let mut ice = Ice::default();
+
+      ice.tiles.remove(&Sea::START);
+
+      assert_eq!(
+        ice.water(Vec2::new(x, 0.0), Vec2::X, reach),
+        expected.map(|x| Vec2::new(x, 0.0)),
+      );
+    }
+
+    case(20.0, 48.0, None);
+    case(100.0, 24.0, None);
+    case(100.0, 48.0, Some(130.0));
+    case(-30.0, 48.0, Some(-6.0));
   }
 }

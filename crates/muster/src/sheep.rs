@@ -71,12 +71,28 @@ impl Sheep {
     )
   }
 
-  pub(crate) fn dress(skin: Res<Skin>, mut sheep: Query<(&Sheep, &mut Gait)>) {
-    for (sheep, mut gait) in &mut sheep {
+  pub(crate) fn dress(
+    skin: Res<Skin>,
+    mut commands: Commands,
+    mut sheep: Query<(Entity, &Sheep, &mut Gait, Option<&Spot>)>,
+  ) {
+    for (entity, sheep, mut gait, spot) in &mut sheep {
       let frames = skin.frames(sheep.kind, sheep.mood);
 
       if gait.frames != frames {
         gait.frames = frames;
+      }
+
+      let name = sheep.spot();
+
+      if spot.map(|spot| spot.0) == name {
+        continue;
+      }
+
+      if let Some(name) = name {
+        commands.entity(entity).insert(Spot(name));
+      } else {
+        commands.entity(entity).remove::<Spot>();
       }
     }
   }
@@ -144,6 +160,14 @@ impl Sheep {
 
       Burst::spawn(&mut commands, position, Ink::Gold, Self::SPARKS);
       commands.spawn(Sound::Coin);
+    }
+  }
+
+  pub(crate) fn spot(self) -> Option<&'static str> {
+    match (self.kind, self.mood) {
+      (Kind::Ewe, Mood::Sulking) => Some("sulker"),
+      (Kind::Goat, Mood::Grazing) => Some("goat"),
+      _ => None,
     }
   }
 
@@ -318,20 +342,33 @@ mod tests {
     let skin = Skin::new(&mut images).unwrap();
 
     let expected = [
-      skin.frames(Kind::Ewe, Mood::Sulking),
-      skin.frames(Kind::Goat, Mood::Grazing),
+      (skin.frames(Kind::Ewe, Mood::Sulking), Some("sulker")),
+      (skin.frames(Kind::Goat, Mood::Grazing), Some("goat")),
+      (skin.frames(Kind::Goat, Mood::Penned(0)), None),
     ];
 
     world.insert_resource(skin);
 
-    let flock = [(Kind::Ewe, Mood::Sulking), (Kind::Goat, Mood::Grazing)].map(
-      |(kind, mood)| world.spawn((sheep(kind, mood), Gait::default())).id(),
-    );
+    let flock = [
+      (Kind::Ewe, Mood::Sulking),
+      (Kind::Goat, Mood::Grazing),
+      (Kind::Goat, Mood::Penned(0)),
+    ]
+    .map(|(kind, mood)| {
+      world
+        .spawn((sheep(kind, mood), Gait::default(), Spot("foo")))
+        .id()
+    });
 
     world.run_system_once(Sheep::dress).unwrap();
 
     assert_eq!(
-      flock.map(|sheep| world.get::<Gait>(sheep).unwrap().frames.clone()),
+      flock.map(|sheep| {
+        (
+          world.get::<Gait>(sheep).unwrap().frames.clone(),
+          world.get::<Spot>(sheep).map(|spot| spot.0),
+        )
+      }),
       expected,
     );
   }

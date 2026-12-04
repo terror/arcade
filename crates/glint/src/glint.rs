@@ -44,6 +44,7 @@ impl Plugin for Glint {
           (
             Cursor::draw.run_if(resource_changed::<Cursor>),
             Mirrors::draw.run_if(resource_changed::<Mirrors>),
+            Hint::seek,
             Hud::sync.run_if(
               resource_changed::<Cursor>
                 .or_eager(resource_changed::<Mirrors>)
@@ -77,6 +78,7 @@ mod tests {
 
     world.insert_resource(Tally {
       bloomed: 4,
+      kindled: 1,
       lit: 2,
       score: 50,
       wilted: 3,
@@ -139,6 +141,7 @@ mod tests {
 
     let tally = |bloomed, lit, score, wilted| Tally {
       bloomed,
+      kindled: 0,
       lit,
       score,
       wilted,

@@ -119,6 +119,10 @@ impl Memo {
       None
     }
   }
+
+  pub(crate) fn swapped(&self) -> bool {
+    self.flash > 0.0 && matches!(self.landed, Some(Order::Swap(..)))
+  }
 }
 
 #[cfg(test)]
@@ -370,5 +374,28 @@ mod tests {
       },
       Some(Paper::REST),
     );
+  }
+
+  #[test]
+  fn swapped() {
+    #[track_caller]
+    fn case(flash: f32, landed: Option<Order>, expected: bool) {
+      assert_eq!(
+        Memo {
+          flash,
+          landed,
+          ..default()
+        }
+        .swapped(),
+        expected,
+      );
+    }
+
+    let swap = Some(Order::Swap(Direction::Left, Direction::Up));
+
+    case(1.0, swap, true);
+    case(0.0, swap, false);
+    case(1.0, Some(Order::Fragile), false);
+    case(1.0, None, false);
   }
 }

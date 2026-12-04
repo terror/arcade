@@ -253,6 +253,7 @@ mod tests {
 
     let tally = |bloomed, lit, score, wilted| Tally {
       bloomed,
+      kindled: 0,
       lit,
       score,
       wilted,

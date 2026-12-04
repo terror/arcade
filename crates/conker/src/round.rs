@@ -3,6 +3,7 @@ use super::*;
 #[derive(Clone, Copy, Debug, PartialEq, Resource)]
 pub(crate) struct Round {
   pub(crate) combo: u32,
+  pub(crate) cracked: u32,
   pub(crate) guard: f32,
   pub(crate) hearts: u8,
   pub(crate) score: u32,
@@ -43,6 +44,7 @@ impl Round {
     let stage = self.stage();
 
     self.combo += 1;
+    self.cracked += u32::from(kind == Kind::Husk);
     self.score += kind.points() * self.combo.min(Self::STREAK);
     self.squashed += 1;
 
@@ -60,6 +62,7 @@ impl Default for Round {
   fn default() -> Self {
     Self {
       combo: 0,
+      cracked: 0,
       guard: 0.0,
       hearts: Self::HEARTS,
       score: 0,
@@ -111,7 +114,7 @@ mod tests {
       kind: Kind,
       combo: u32,
       squashed: u32,
-      expected: (bool, u32, u32, u32),
+      expected: (bool, u32, u32, u32, u32),
     ) {
       let mut round = Round {
         combo,
@@ -121,12 +124,21 @@ mod tests {
 
       let grew = round.squash(kind);
 
-      assert_eq!((grew, round.combo, round.score, round.squashed), expected,);
+      assert_eq!(
+        (
+          grew,
+          round.combo,
+          round.cracked,
+          round.score,
+          round.squashed,
+        ),
+        expected,
+      );
     }
 
-    case(Kind::Wasp, 0, 0, (false, 1, 10, 1));
-    case(Kind::Husk, 1, 9, (true, 2, 60, 10));
-    case(Kind::Wasp, 20, 89, (false, 21, 90, 90));
+    case(Kind::Wasp, 0, 0, (false, 1, 0, 10, 1));
+    case(Kind::Husk, 1, 9, (true, 2, 1, 60, 10));
+    case(Kind::Wasp, 20, 89, (false, 21, 0, 90, 90));
   }
 
   #[test]

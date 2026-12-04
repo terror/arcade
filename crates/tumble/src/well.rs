@@ -26,32 +26,48 @@ impl Well {
         .map_or(String::new(), |piece| piece.origin.x.to_string()),
     );
 
+    status.set("shifts", hand.shifts);
+    status.set("turns", hand.turns);
+
     for tile in &tiles {
       commands.entity(tile).despawn();
     }
 
-    let falling = hand
-      .piece
-      .iter()
-      .flat_map(Piece::cells)
-      .map(|(cell, ink)| (Board::GRID.center(cell), ink));
+    let foot = hand.piece.as_ref().and_then(Piece::foot);
 
-    let preview =
-      hand.next.tiles.iter().map(|(offset, ink)| {
-        (Board::PREVIEW + *offset * Board::GRID.size, *ink)
+    let partner = hand.piece.as_ref().and_then(|piece| well.partner(piece));
+
+    let falling =
+      hand.piece.iter().flat_map(Piece::cells).map(|(cell, ink)| {
+        (
+          Board::GRID.center(cell),
+          ink,
+          (foot == Some(cell)).then_some("trio"),
+        )
       });
 
-    let settled = well
-      .0
-      .iter()
-      .map(|(cell, ink)| (Board::GRID.center(*cell), *ink));
+    let preview = hand.next.tiles.iter().map(|(offset, ink)| {
+      (Board::PREVIEW + *offset * Board::GRID.size, *ink, None)
+    });
 
-    for (position, ink) in falling.chain(preview).chain(settled) {
-      commands.spawn((
+    let settled = well.0.iter().map(|(cell, ink)| {
+      (
+        Board::GRID.center(*cell),
+        *ink,
+        (partner == Some(*cell)).then_some("match"),
+      )
+    });
+
+    for (position, ink, spot) in falling.chain(preview).chain(settled) {
+      let mut tile = commands.spawn((
         Tile,
         Sprite::from_image(skin.tile(ink)),
         Transform::from_translation(position.as_vec2().extend(2.0)),
       ));
+
+      if let Some(spot) = spot {
+        tile.insert(Spot(spot));
+      }
     }
   }
 
@@ -97,6 +113,23 @@ impl Well {
     }
 
     groups
+  }
+
+  fn partner(&self, piece: &Piece) -> Option<I16Vec2> {
+    (0..Board::GRID.columns)
+      .filter_map(|column| {
+        (0..Board::GRID.rows)
+          .rev()
+          .map(|row| I16Vec2::new(column, row))
+          .find(|cell| self.0.contains_key(cell))
+      })
+      .filter(|cell| {
+        piece
+          .tiles
+          .iter()
+          .any(|(_, ink)| self.0.get(cell) == Some(ink))
+      })
+      .min_by_key(|cell| (cell.x - piece.origin.x).abs())
   }
 
   pub(crate) fn resolve(
@@ -207,6 +240,8 @@ mod tests {
     world.insert_resource(Hand {
       next: Piece::mono(Ink::Gold),
       piece,
+      shifts: 1,
+      turns: 2,
     });
 
     world.insert_resource(Rng::new(1));
@@ -222,7 +257,7 @@ mod tests {
 
   #[test]
   fn draw() {
-    let mut world = world(well(&["c"]), Some(Piece::mono(Ink::Aqua)), 0);
+    let mut world = world(well(&["a"]), Some(Piece::mono(Ink::Aqua)), 0);
 
     world.spawn(Tile);
 
@@ -231,8 +266,24 @@ mod tests {
     let status = world.resource::<Status>();
 
     assert_eq!(
-      (status.get("tiles"), status.get("column")),
-      (Some("1"), Some("3")),
+      ["tiles", "column", "shifts", "turns"].map(|key| status.get(key)),
+      [Some("1"), Some("3"), Some("1"), Some("2")],
+    );
+
+    let mut spots = world
+      .query_filtered::<(&Spot, &Transform), With<Tile>>()
+      .iter(&world)
+      .map(|(spot, transform)| (spot.0, transform.translation.xy()))
+      .collect::<Vec<(&str, Vec2)>>();
+
+    spots.sort_by(|a, b| a.0.cmp(b.0));
+
+    assert_eq!(
+      spots,
+      [
+        ("match", Vec2::new(-42.0, -90.0)),
+        ("trio", Vec2::new(-6.0, 66.0)),
+      ],
     );
 
     let mut tiles = world
@@ -291,6 +342,22 @@ mod tests {
     case(&["cc", "cc"], &[4]);
     case(&["c.aaaa", "cccg.."], &[4, 4]);
     case(&["cgcc", "ccgc"], &[]);
+  }
+
+  #[test]
+  fn partner() {
+    #[track_caller]
+    fn case(rows: &[&str], expected: Option<(i16, i16)>) {
+      assert_eq!(
+        well(rows).partner(&Piece::mono(Ink::Aqua)),
+        expected.map(|(column, row)| I16Vec2::new(column, row)),
+      );
+    }
+
+    case(&["c..g"], None);
+    case(&["c", "a"], None);
+    case(&["a....", "ac..a"], Some((4, 0)));
+    case(&["a.....a"], Some((0, 0)));
   }
 
   #[test]

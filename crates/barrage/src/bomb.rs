@@ -16,17 +16,17 @@ impl Bomb {
   pub(crate) fn fall(
     ship: Single<&Transform, (With<Ship>, Without<Bomb>)>,
     time: Res<Time>,
-    mut bombs: Query<(Entity, &mut Transform), With<Bomb>>,
+    mut bombs: Query<(Entity, &mut Transform, Has<Spot>), With<Bomb>>,
     mut commands: Commands,
     mut progress: ResMut<Progress>,
   ) {
-    let reach = (Ship::SIZE + Self::SIZE) / 2.0;
+    let reach = Self::reach();
 
     let speed = (Self::SPEED + Self::HASTE * progress.stage()).min(Self::LIMIT);
 
     let mut hit = false;
 
-    for (_, mut transform) in &mut bombs {
+    for (_, mut transform, _) in &mut bombs {
       transform.translation.y -= speed * time.delta_secs();
 
       hit |= (transform.translation - ship.translation)
@@ -41,11 +41,21 @@ impl Bomb {
       commands.spawn(Sound::Hurt);
     }
 
-    for (bomb, transform) in &bombs {
-      if hit || transform.translation.y < -Screen::EDGE {
+    for (bomb, transform, aimed) in &bombs {
+      let gone = transform.translation.y < -Screen::EDGE;
+
+      if hit || gone {
         commands.entity(bomb).despawn();
       }
+
+      if aimed && gone && !hit {
+        progress.dodged += 1;
+      }
     }
+  }
+
+  pub(crate) fn reach() -> Vec2 {
+    (Ship::SIZE + Self::SIZE) / 2.0
   }
 }
 
@@ -58,8 +68,9 @@ mod tests {
     #[track_caller]
     fn case(
       wave: u8,
+      aimed: bool,
       bombs: &[(f32, f32)],
-      expected: (Vec<f32>, u8, Vec<Sound>),
+      expected: (Vec<f32>, u8, u32, Vec<Sound>),
     ) {
       let mut world = World::new();
 
@@ -71,7 +82,11 @@ mod tests {
       world.spawn((Ship, Transform::from_xyz(0.0, -90.0, 2.0)));
 
       for (x, y) in bombs {
-        world.spawn((Bomb, Transform::from_xyz(*x, *y, 0.0)));
+        let mut bomb = world.spawn((Bomb, Transform::from_xyz(*x, *y, 0.0)));
+
+        if aimed {
+          bomb.insert(Spot("foo"));
+        }
       }
 
       world.run_system_once(Bomb::fall).unwrap();
@@ -84,6 +99,7 @@ mod tests {
             .map(|transform| transform.translation.y)
             .collect::<Vec<f32>>(),
           world.resource::<Progress>().lives,
+          world.resource::<Progress>().dodged,
           world
             .query::<&Sound>()
             .iter(&world)
@@ -94,14 +110,22 @@ mod tests {
       );
     }
 
-    case(1, &[(0.0, 0.0)], (vec![-9.0], 3, Vec::new()));
-    case(3, &[(0.0, 0.0)], (vec![-10.6], 3, Vec::new()));
-    case(1, &[(20.0, -95.0)], (vec![], 3, Vec::new()));
+    case(1, false, &[(0.0, 0.0)], (vec![-9.0], 3, 0, Vec::new()));
+    case(3, false, &[(0.0, 0.0)], (vec![-10.6], 3, 0, Vec::new()));
+    case(1, false, &[(20.0, -95.0)], (vec![], 3, 0, Vec::new()));
+    case(1, true, &[(20.0, -95.0)], (vec![], 3, 1, Vec::new()));
     case(
       1,
+      false,
       &[(7.0, -75.0), (50.0, 0.0)],
-      (vec![], 2, vec![Sound::Hurt]),
+      (vec![], 2, 0, vec![Sound::Hurt]),
     );
-    case(1, &[(9.0, -75.0)], (vec![-84.0], 3, Vec::new()));
+    case(
+      1,
+      true,
+      &[(7.0, -75.0), (50.0, -95.0)],
+      (vec![], 2, 0, vec![Sound::Hurt]),
+    );
+    case(1, false, &[(9.0, -75.0)], (vec![-84.0], 3, 0, Vec::new()));
   }
 }

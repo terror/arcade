@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Body, Burst, Canvas, Controls, Cue, Game, Goal,
     Ink, Label, Lesson, Lifetime, Motion, Outcome, Phase, Readout, Result, Rng,
-    Screen, Shake, Sound, Status,
+    Screen, Shake, Sound, Spot, Status,
   },
 };
 
@@ -36,20 +36,26 @@ pub const GAME: Game = Game {
     Lesson {
       cue: Cue::SIDES,
       goal: Goal::Changed("x"),
-      spot: "",
+      spot: "cloud",
       text: "DRIFT THE CLOUD",
     },
     Lesson {
-      cue: Cue::Watch,
-      goal: Goal::Wait(4.0),
-      spot: "",
-      text: "HOLD STILL TO RAIN",
+      cue: Cue::SIDES,
+      goal: Goal::Gain("streak", 10),
+      spot: "pot",
+      text: "STOP OVER A POT TO RAIN",
     },
     Lesson {
-      cue: Cue::Watch,
-      goal: Goal::Wait(3.0),
-      spot: "",
+      cue: Cue::SIDES,
+      goal: Goal::Gain("water", 30),
+      spot: "pond",
       text: "REFILL OVER THE POND",
+    },
+    Lesson {
+      cue: Cue::SIDES,
+      goal: Goal::Gain("streak", 10),
+      spot: "cactus",
+      text: "WATER FLOWERS, NOT THE CACTUS",
     },
   ],
   name: "Nimbus",

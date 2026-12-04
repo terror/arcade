@@ -17,6 +17,7 @@ impl Shears {
   pub(crate) fn bundle(skin: &Skin) -> impl Bundle {
     (
       Self::default(),
+      Spot("shears"),
       Sprite::from_image(skin.reticle.clone()),
       Transform::from_translation(Self::home()),
       children![(

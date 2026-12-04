@@ -15,6 +15,7 @@ impl Hud {
 
     for (key, value) in [
       ("lean", gauge.x.to_string()),
+      ("saves", tower.saves.to_string()),
       ("score", score.0.to_string()),
       ("stack", tower.dishes.len().to_string()),
       ("x", gauge.y.to_string()),
@@ -33,13 +34,14 @@ mod tests {
   #[test]
   fn sync() {
     #[track_caller]
-    fn case(lean: f32, x: f32, expected: [Option<&str>; 4]) {
+    fn case(lean: f32, x: f32, expected: [Option<&str>; 5]) {
       let mut world = World::new();
 
       world.insert_resource(Score(40));
 
       world.insert_resource(Tower {
         lean: lean.to_radians(),
+        saves: 2,
         ..default()
       });
 
@@ -52,18 +54,26 @@ mod tests {
       let status = world.resource::<Status>();
 
       assert_eq!(
-        ["lean", "score", "stack", "x"].map(|key| status.get(key)),
+        ["lean", "saves", "score", "stack", "x"].map(|key| status.get(key)),
         expected
       );
     }
 
-    case(3.0, 0.0, [Some("3"), Some("40"), Some("3"), Some("0")]);
+    case(
+      3.0,
+      0.0,
+      [Some("3"), Some("2"), Some("40"), Some("3"), Some("0")],
+    );
     case(
       -12.4,
       -7.6,
-      [Some("-12"), Some("40"), Some("3"), Some("-8")],
+      [Some("-12"), Some("2"), Some("40"), Some("3"), Some("-8")],
     );
-    case(-0.2, -0.2, [Some("0"), Some("40"), Some("3"), Some("0")]);
+    case(
+      -0.2,
+      -0.2,
+      [Some("0"), Some("2"), Some("40"), Some("3"), Some("0")],
+    );
   }
 
   #[test]

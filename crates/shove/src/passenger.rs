@@ -40,7 +40,7 @@ impl Passenger {
 
         commands
           .entity(entity)
-          .remove::<Passenger>()
+          .remove::<(Passenger, Spot)>()
           .insert(Lifetime::new(Self::PLUNGE));
       }
     }
@@ -62,6 +62,7 @@ impl Passenger {
           speed: Board::SLIDE,
           target,
         },
+        Spot("critter"),
         Transform::from_translation(target.extend(Self::LAYER)),
       ));
     }
@@ -99,6 +100,7 @@ mod tests {
             speed: 0.0,
             target: Vec2::ZERO,
           },
+          Spot("foo"),
         ))
         .id()
     });
@@ -113,6 +115,14 @@ mod tests {
 
     passengers.sort_by_key(|(id, _)| *id);
 
+    let mut spots = world
+      .query::<&Spot>()
+      .iter(&world)
+      .map(|spot| spot.0)
+      .collect::<Vec<&str>>();
+
+    spots.sort_unstable();
+
     assert_eq!(
       (
         passengers,
@@ -120,6 +130,7 @@ mod tests {
         world.get::<Glide>(sunk).unwrap().target,
         world.get::<Transient>(sunk).is_some(),
         world.query::<&Lifetime>().iter(&world).count(),
+        spots,
       ),
       (
         vec![(1, Vec2::new(40.0, 0.0)), (3, Vec2::new(-40.0, 0.0))],
@@ -127,6 +138,7 @@ mod tests {
         Vec2::new(94.0, 0.0),
         true,
         11,
+        vec!["critter", "foo"],
       ),
     );
   }

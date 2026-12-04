@@ -129,6 +129,7 @@ impl Hotel {
 
     commands.spawn((
       Car,
+      Spot("car"),
       Sprite::from_image(skin.car(false, false)),
       Transform::from_xyz(0.0, lift.center(), Car::LAYER),
     ));
@@ -181,21 +182,22 @@ mod tests {
       .unwrap()
       .unwrap();
 
-    let car = world
-      .query_filtered::<&Transform, With<Car>>()
+    let (car, spot) = world
+      .query_filtered::<(&Transform, &Spot), With<Car>>()
       .single(&world)
-      .unwrap()
-      .translation;
+      .map(|(transform, spot)| (transform.translation, spot.0))
+      .unwrap();
 
     assert_eq!(
       (
         car,
+        spot,
         world.query::<&Cable>().iter(&world).count(),
         world.query::<&Readout>().iter(&world).count(),
         world.query::<&Label>().iter(&world).count(),
         world.contains_resource::<Skin>(),
       ),
-      (Vec3::new(0.0, -81.0, 2.0), 1, 3, 4, true),
+      (Vec3::new(0.0, -81.0, 2.0), "car", 1, 3, 4, true),
     );
   }
 }

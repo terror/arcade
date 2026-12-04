@@ -16,6 +16,7 @@ impl Snail {
     (
       Self,
       Animation::new(skin.snail.to_vec(), Self::PERIOD),
+      Spot("snail"),
       Sprite::from_image(frame.clone()),
       Transform::from_xyz(Self::START, (1 - Screen::BAND).into(), 2.0),
     )

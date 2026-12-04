@@ -83,6 +83,7 @@ impl Plugin for Murmur {
         Update,
         (
           Gauge::sync,
+          Hawk::loom.run_if(in_state(Phase::Playing)),
           Hud::sync,
           Self::face,
           Scatter::burst.run_if(in_state(Phase::Playing)),

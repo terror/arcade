@@ -9,7 +9,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Cue, Direction, Game, Glide, Goal,
     Ink, Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Shake,
-    Sound, Status,
+    Sound, Spot, Status,
   },
   std::collections::HashMap,
 };
@@ -41,14 +41,26 @@ pub const GAME: Game = Game {
     Lesson {
       cue: Cue::STEER,
       goal: Goal::Gain("sorted", 1),
-      spot: "",
-      text: "FLING IT TO ITS SHAPE'S SIGN",
+      spot: "chute",
+      text: "FLING PARCELS TO THEIR SHAPE",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Gain("memos", 1),
-      spot: "",
-      text: "MEMOS SWAP THE SIGNS",
+      goal: Goal::Gain("streak", 3),
+      spot: "errors",
+      text: "KEEP SORTING WITHOUT ERRORS",
+    },
+    Lesson {
+      cue: Cue::STEER,
+      goal: Goal::Gain("sorted", 2),
+      spot: "memo",
+      text: "MEMO! CHECK THE SIGNS AGAIN",
+    },
+    Lesson {
+      cue: Cue::Tap,
+      goal: Goal::Gain("stamps", 1),
+      spot: "cracked",
+      text: "STAMP CRACKED BOXES FIRST",
     },
   ],
   name: "Parcel",

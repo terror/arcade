@@ -82,6 +82,19 @@ impl Lattice {
       .map_or((Self::guard(cell.x), false), Paddle::pass)
   }
 
+  pub(crate) fn route(&self, chute: i16) -> Cup {
+    let lane = (0..self.rows).fold(chute * 2 + 1, |lane, row| {
+      lane
+        + self
+          .paddles
+          .get(&I16Vec2::new(lane, row))
+          .map_or(Self::guard(lane), |paddle| paddle.lean)
+          .shift()
+    });
+
+    Cup(u8::try_from(lane / 2).unwrap_or_default())
+  }
+
   pub(crate) fn slots() -> impl Iterator<Item = I16Vec2> {
     (0..Self::ROWS).flat_map(|row| {
       (1 - row % 2..=Self::LANES)

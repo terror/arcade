@@ -21,6 +21,7 @@ impl Hud {
     let entries = [
       ("combo", round.combo.to_string()),
       ("cord", round.length().to_string()),
+      ("cracked", round.cracked.to_string()),
       ("hearts", round.hearts.to_string()),
       ("husks", alive(Kind::Husk)),
       ("score", round.score.to_string()),
@@ -50,6 +51,7 @@ mod tests {
 
     world.insert_resource(Round {
       combo: 2,
+      cracked: 3,
       guard: 0.0,
       hearts: 1,
       score: 40,
@@ -75,12 +77,14 @@ mod tests {
 
     assert_eq!(
       [
-        "combo", "cord", "hearts", "husks", "score", "speed", "wasps", "x"
+        "combo", "cord", "cracked", "hearts", "husks", "score", "speed",
+        "wasps", "x",
       ]
       .map(|key| status.get(key)),
       [
         Some("2"),
         Some("30"),
+        Some("3"),
         Some("1"),
         Some("1"),
         Some("40"),

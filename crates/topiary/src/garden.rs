@@ -129,6 +129,14 @@ mod tests {
       .unwrap()
       .unwrap();
 
+    let mut spots = world
+      .query::<&Spot>()
+      .iter(&world)
+      .map(|spot| spot.0)
+      .collect::<Vec<&str>>();
+
+    spots.sort_unstable();
+
     assert_eq!(
       (
         world.query::<&Blades>().iter(&world).count(),
@@ -138,8 +146,9 @@ mod tests {
         world.query::<&Shears>().iter(&world).count(),
         world.query::<&Snail>().iter(&world).count(),
         world.contains_resource::<Skin>(),
+        spots,
       ),
-      (1, 1, 1, 4, 1, 1, true),
+      (1, 1, 1, 4, 1, 1, true, vec!["shears", "snail"]),
     );
   }
 }

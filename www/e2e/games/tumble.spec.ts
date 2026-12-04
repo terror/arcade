@@ -34,12 +34,17 @@ test.describe('on first use', () => {
   test('coaches every step', async ({ cabinet }) => {
     await cabinet.start();
     await cabinet.watch('coach').toBe('ask');
-    await cabinet.watch('paused').toBe(null);
 
     await cabinet.holding('ArrowLeft', () => cabinet.watch('lesson').toBe('2'));
     await cabinet.watch('coach').toBe('ask');
 
-    await cabinet.holding('ArrowUp', () => cabinet.watch('lesson').toBe('3'));
+    await cabinet.press('ArrowUp');
+    await cabinet.watch('lesson').toBe('3');
+    await cabinet.count('turns').toBe(1);
+    await cabinet.watch('coach').toBe('ask');
+
+    await cabinet.holding('ArrowDown', () => cabinet.count('tiles').toBe(3));
+    await cabinet.watch('lesson').toBe('4');
     await cabinet.watch('coach').toBe('ask');
 
     await cabinet.holding('ArrowDown', () => cabinet.watch('lesson').toBe(''));

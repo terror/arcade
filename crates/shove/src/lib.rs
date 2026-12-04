@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Controls, Cue, Direction, Game, Glide, Goal,
     Grid, Ink, Label, Lesson, Lifetime, Outcome, Phase, Readout, Result, Rng,
-    Screen, Shake, Sound, Status,
+    Screen, Shake, Sound, Spot, Status,
   },
   std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -41,16 +41,28 @@ pub const GAME: Game = Game {
   description: "Walk into the critters crowding your raft and shove them overboard, whole line and all. Hold your ground, or the next splash is you.",
   lessons: &[
     Lesson {
-      cue: Cue::STEER,
+      cue: Cue::Keys(&[Direction::Right]),
       goal: Goal::Changed("frog"),
-      spot: "",
-      text: "HOP AROUND THE RAFT",
+      spot: "critter",
+      text: "HOP TOWARD THE CRAB",
+    },
+    Lesson {
+      cue: Cue::Keys(&[Direction::Right]),
+      goal: Goal::Gain("shoved", 1),
+      spot: "critter",
+      text: "WALK INTO IT TO SHOVE",
     },
     Lesson {
       cue: Cue::Watch,
       goal: Goal::Gain("splashed", 1),
-      spot: "",
-      text: "WALK INTO A CRITTER TO SHOVE",
+      spot: "critter",
+      text: "SHOVE IT OVERBOARD",
+    },
+    Lesson {
+      cue: Cue::STEER,
+      goal: Goal::Changed("brink"),
+      spot: "brink",
+      text: "STEP BACK FROM THE EDGE",
     },
   ],
   name: "Shove",

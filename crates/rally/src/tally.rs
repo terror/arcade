@@ -11,6 +11,8 @@ impl Tally {
   ) {
     status.set("player", score.left);
     status.set("cpu", score.right);
+    status.set("edges", score.edges);
+    status.set("returns", score.returns);
     status.set("score", score.left);
 
     for (tally, mut label) in &mut tallies {
@@ -27,7 +29,12 @@ mod tests {
   fn sync() {
     let mut world = World::new();
 
-    world.insert_resource(Score { left: 1, right: 2 });
+    world.insert_resource(Score {
+      edges: 3,
+      left: 1,
+      returns: 4,
+      right: 2,
+    });
     world.init_resource::<Status>();
 
     let tally = world
@@ -41,10 +48,9 @@ mod tests {
     assert_eq!(
       (
         world.get::<Label>(tally).unwrap().text.as_str(),
-        status.get("player"),
-        status.get("cpu"),
+        ["player", "cpu", "edges", "returns"].map(|key| status.get(key)),
       ),
-      ("2", Some("1"), Some("2")),
+      ("2", [Some("1"), Some("2"), Some("3"), Some("4")]),
     );
   }
 }

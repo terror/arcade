@@ -8,7 +8,7 @@ use {
   engine::{
     Animation, Art, Bitmap, Burst, Canvas, Controls, Cue, Direction, Game,
     Goal, Ink, Label, Lesson, Outcome, Phase, Readout, Result, Rng, Screen,
-    Shake, Sound, Status,
+    Shake, Sound, Spot, Status,
   },
   std::collections::HashMap,
 };
@@ -36,16 +36,28 @@ pub const GAME: Game = Game {
   description: "Four shuttles cross the loom, each on a beat of its own. Catch them in the ring to weave your scarf before the threads tangle.",
   lessons: &[
     Lesson {
-      cue: Cue::STEER,
+      cue: Cue::Keys(&[Direction::Left]),
       goal: Goal::Gain("rows", 1),
-      spot: "",
-      text: "PRESS EACH SHUTTLE'S ARROW",
+      spot: "left",
+      text: "CATCH IT IN THE RING",
     },
     Lesson {
       cue: Cue::Watch,
-      goal: Goal::Gain("rows", 3),
-      spot: "",
-      text: "ONLY PRESS ON THE RING",
+      goal: Goal::Gain("streak", 3),
+      spot: "left",
+      text: "PRESS ONLY IN THE RING",
+    },
+    Lesson {
+      cue: Cue::Keys(&[Direction::Right]),
+      goal: Goal::Gain("rows", 1),
+      spot: "right",
+      text: "PRESS THE SIDE IT COMES FROM",
+    },
+    Lesson {
+      cue: Cue::Tap,
+      goal: Goal::Used,
+      spot: "knot",
+      text: "TIE THE GOLD KNOT",
     },
   ],
   name: "Loom",

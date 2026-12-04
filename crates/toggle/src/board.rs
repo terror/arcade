@@ -140,6 +140,8 @@ impl Board {
       ));
     }
 
+    commands.spawn((Aim, Spot("aim")));
+
     commands.spawn((
       Gauge,
       Sprite::from_color(Ink::Lime, Gauge::SIZE),
@@ -236,9 +238,14 @@ mod tests {
         world.query::<&Preview>().iter(&world).count(),
         world.query::<&Readout>().iter(&world).count(),
         world.query::<&Slot>().iter(&world).count(),
+        world
+          .query_filtered::<&Spot, With<Aim>>()
+          .single(&world)
+          .unwrap()
+          .0,
         world.contains_resource::<Skin>(),
       ),
-      (6, 1, 1, 6, 4, 4, 27, true),
+      (6, 1, 1, 6, 4, 4, 27, "aim", true),
     );
   }
 

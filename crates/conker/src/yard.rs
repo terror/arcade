@@ -82,6 +82,7 @@ impl Yard {
 
     commands.spawn((
       Kid::default(),
+      Spot("kid"),
       Sprite::from_image(skin.kid[0].clone()),
       Animation::new(skin.kid.to_vec(), 0.18),
       Transform::from_xyz(0.0, 0.0, 3.0),
@@ -120,11 +121,32 @@ impl Yard {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, bevy::ecs::system::RunSystemOnce};
 
   #[test]
   fn cover() {
     let cover = Yard::cover().unwrap();
     assert_eq!((cover.width(), cover.height()), (320, 240));
+  }
+
+  #[test]
+  fn setup() {
+    let mut world = World::new();
+
+    world.init_resource::<Assets<Image>>();
+
+    world
+      .run_system_once::<_, Result<(), BevyError>, _>(Yard::setup)
+      .unwrap()
+      .unwrap();
+
+    assert_eq!(
+      world
+        .query_filtered::<&Spot, With<Kid>>()
+        .iter(&world)
+        .map(|spot| spot.0)
+        .collect::<Vec<&str>>(),
+      ["kid"],
+    );
   }
 }

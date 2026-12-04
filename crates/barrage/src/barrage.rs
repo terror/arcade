@@ -68,6 +68,7 @@ mod tests {
     world.init_resource::<Skin>();
 
     world.insert_resource(Progress {
+      dodged: 4,
       lives: 0,
       score: 30,
       wave: 2,

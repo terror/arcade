@@ -16,10 +16,12 @@ impl Cursor {
 
   pub(crate) fn steer(
     controls: Res<Controls>,
+    plants: Query<(&Plot, &Plant)>,
     time: Res<Time<Virtual>>,
     mut commands: Commands,
     mut cursor: ResMut<Cursor>,
     mut mirrors: ResMut<Mirrors>,
+    mut tally: ResMut<Tally>,
   ) {
     if time.is_paused() {
       return;
@@ -31,7 +33,23 @@ impl Cursor {
       commands.spawn(Sound::Blip);
     }
 
-    if controls.tap && mirrors.flip(cell) {
+    if !controls.tap {
+      return;
+    }
+
+    let dark = plants
+      .iter()
+      .filter(|(plot, plant)| {
+        plant.kind.sunny() && !mirrors.beam().lights(plot.0)
+      })
+      .map(|(plot, _)| plot.0)
+      .collect::<Vec<I16Vec2>>();
+
+    if mirrors.flip(cell) {
+      if dark.iter().any(|cell| mirrors.beam().lights(*cell)) {
+        tally.kindled += 1;
+      }
+
       Burst::spawn(
         &mut commands,
         House::GRID.center(cell).as_vec2(),
@@ -78,7 +96,7 @@ mod tests {
     fn case(
       controls: Controls,
       paused: bool,
-      expected: ((i16, i16), usize),
+      expected: ((i16, i16), usize, u32),
       cues: &[Sound],
     ) {
       let mut world = World::new();
@@ -93,6 +111,9 @@ mod tests {
       world.insert_resource(time);
       world.init_resource::<Cursor>();
       world.init_resource::<Mirrors>();
+      world.init_resource::<Tally>();
+
+      world.spawn((Plant::new(Kind::Seedling, 12.0), Plot(I16Vec2::new(3, 2))));
 
       world.run_system_once(Cursor::steer).unwrap();
 
@@ -111,6 +132,7 @@ mod tests {
         (
           (cursor.x, cursor.y),
           world.resource::<Mirrors>().beam().cells.len(),
+          world.resource::<Tally>().kindled,
         ),
         expected,
       );
@@ -121,9 +143,9 @@ mod tests {
       ..default()
     };
 
-    case(Controls::default(), false, ((0, 4), 19), &[]);
-    case(tap(), false, ((0, 4), 13), &[Sound::Zap]);
-    case(tap(), true, ((0, 4), 19), &[]);
+    case(Controls::default(), false, ((0, 4), 19, 0), &[]);
+    case(tap(), false, ((0, 4), 13, 1), &[Sound::Zap]);
+    case(tap(), true, ((0, 4), 19, 0), &[]);
 
     case(
       Controls {
@@ -131,7 +153,7 @@ mod tests {
         ..tap()
       },
       false,
-      ((1, 4), 19),
+      ((1, 4), 19, 0),
       &[Sound::Blip],
     );
 
@@ -141,7 +163,7 @@ mod tests {
         ..default()
       },
       false,
-      ((0, 7), 19),
+      ((0, 7), 19, 0),
       &[Sound::Blip],
     );
   }

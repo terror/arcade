@@ -135,6 +135,10 @@ impl Yard {
       Transform::from_xyz(Wick::REACH, Self::FUSE.into(), 3.0),
     ));
 
+    for name in ["next", "starter"] {
+      commands.spawn((Spot(name), Transform::default()));
+    }
+
     for (title, key, width, ink, x) in Self::READOUTS {
       commands.spawn((
         Readout::bundle(title, key, width, ink),
@@ -195,9 +199,10 @@ mod tests {
         world.query::<&Readout>().iter(&world).count(),
         world.query::<&Spark>().iter(&world).count(),
         world.query::<&Spectator>().iter(&world).count(),
+        world.query::<&Spot>().iter(&world).count(),
         world.contains_resource::<Skin>(),
       ),
-      (1, 1, 4, 1, 16, true),
+      (1, 1, 4, 1, 16, 2, true),
     );
   }
 }

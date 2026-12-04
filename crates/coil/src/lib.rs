@@ -6,7 +6,7 @@ use {
   bevy::{math::I16Vec2, prelude::*},
   engine::{
     Art, Bitmap, Controls, Cue, Direction, Game, Goal, Grid, Ink, Label,
-    Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Sound, Status,
+    Lesson, Outcome, Phase, Readout, Result, Rng, Screen, Sound, Spot, Status,
   },
   std::{collections::VecDeque, f32::consts::FRAC_PI_2, time::Duration},
 };
@@ -27,16 +27,22 @@ pub const GAME: Game = Game {
   description: "Eat, grow, and keep out of your own way. Every berry makes you longer and faster.",
   lessons: &[
     Lesson {
-      cue: Cue::STEER,
+      cue: Cue::CLIMB,
       goal: Goal::Changed("heading"),
-      spot: "",
-      text: "STEER THE SNAKE",
+      spot: "head",
+      text: "TURN THE SNAKE",
     },
     Lesson {
-      cue: Cue::Watch,
+      cue: Cue::STEER,
+      goal: Goal::Changed("heading"),
+      spot: "wall",
+      text: "TURN AWAY FROM THE WALL",
+    },
+    Lesson {
+      cue: Cue::STEER,
       goal: Goal::Gain("score", 1),
-      spot: "",
-      text: "EAT A BERRY TO GROW",
+      spot: "berry",
+      text: "EAT THE BERRY",
     },
   ],
   name: "Coil",

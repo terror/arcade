@@ -17,6 +17,7 @@ impl Hud {
       .as_ivec2();
 
     let values = [
+      ("bonus", round.bonus().to_string()),
       ("cracked", ice.count(Tile::Cracked).to_string()),
       ("fish", round.fish.to_string()),
       ("holes", ice.holes().to_string()),
@@ -67,9 +68,12 @@ mod tests {
     let status = world.resource::<Status>();
 
     assert_eq!(
-      ["cracked", "fish", "holes", "score", "speed", "thaw", "x"]
-        .map(|key| status.get(key)),
       [
+        "bonus", "cracked", "fish", "holes", "score", "speed", "thaw", "x",
+      ]
+      .map(|key| status.get(key)),
+      [
+        Some("10"),
         Some("1"),
         Some("2"),
         Some("1"),

@@ -127,6 +127,10 @@ impl Lift {
         seat
       };
 
+      if !guest.happy() {
+        tally.rescued += 1;
+      }
+
       guest.board(seat);
 
       lift.busy = ((Guest::seat(seat) - transform.translation.x)
@@ -357,6 +361,7 @@ mod tests {
 
     let tally = |delivered, score| Tally {
       delivered,
+      rescued: 0,
       score,
       stormed: 0,
     };
@@ -493,6 +498,41 @@ mod tests {
         &[],
       ),
     );
+  }
+
+  #[test]
+  fn serve_rescues() {
+    #[track_caller]
+    fn case(mood: f32, expected: u32) {
+      let mut world = World::new();
+
+      world.insert_resource(parked(4));
+      world.init_resource::<Tally>();
+
+      world.spawn((
+        Guest {
+          goal: 1,
+          kind: Kind::Imp,
+          mood,
+          place: Place::Landing(4),
+          ticket: 0,
+        },
+        Transform::from_xyz(-36.0, 0.0, 3.0),
+      ));
+
+      world.run_system_once(Lift::serve).unwrap();
+
+      assert_eq!(
+        *world.resource::<Tally>(),
+        Tally {
+          rescued: expected,
+          ..default()
+        },
+      );
+    }
+
+    case(12.0, 0);
+    case(11.0, 1);
   }
 
   #[test]

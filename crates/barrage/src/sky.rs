@@ -61,6 +61,7 @@ impl Sky {
 
     commands.spawn((
       Ship,
+      Spot("ship"),
       Sprite::from_image(skin.ship.clone()),
       Transform::from_xyz(0.0, Ship::Y.into(), 2.0),
     ));
@@ -86,11 +87,35 @@ impl Sky {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {
+    super::*, bevy::ecs::system::RunSystemOnce, std::collections::BTreeMap,
+  };
 
   #[test]
   fn cover() {
     let cover = Sky::cover().unwrap();
     assert_eq!((cover.width(), cover.height()), (320, 240));
+  }
+
+  #[test]
+  fn setup() {
+    let mut world = World::new();
+
+    world.init_resource::<Assets<Image>>();
+
+    world
+      .run_system_once::<_, Result<(), BevyError>, _>(Sky::setup)
+      .unwrap()
+      .unwrap();
+
+    let spots = world.query::<&Spot>().iter(&world).fold(
+      BTreeMap::<&str, usize>::new(),
+      |mut spots, spot| {
+        *spots.entry(spot.0).or_default() += 1;
+        spots
+      },
+    );
+
+    assert_eq!(spots, BTreeMap::from([("drone", 32), ("ship", 1)]));
   }
 }

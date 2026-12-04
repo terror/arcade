@@ -45,6 +45,7 @@ impl Plugin for Bellhop {
         Update,
         (
           Lift::steer.run_if(in_state(Phase::Playing)),
+          Guest::point,
           Hud::sync,
           Lift::draw,
           Meter::sync,
@@ -286,6 +287,7 @@ mod tests {
 
     world.insert_resource(Tally {
       delivered: 2,
+      rescued: 1,
       score: 30,
       stormed: 3,
     });

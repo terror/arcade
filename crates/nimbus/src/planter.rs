@@ -38,6 +38,13 @@ impl Planter {
     }
   }
 
+  pub(crate) fn spot(self) -> Option<&'static str> {
+    self.alive.then_some(match self.kind {
+      Kind::Cactus => "cactus",
+      Kind::Flower => "pot",
+    })
+  }
+
   pub(crate) fn stage(self) -> usize {
     Self::STAGES
       .into_iter()
@@ -119,6 +126,25 @@ mod tests {
         ..default()
       },
       50.0,
+    );
+  }
+
+  #[test]
+  fn spot() {
+    #[track_caller]
+    fn case(planter: Planter, expected: Option<&str>) {
+      assert_eq!(planter.spot(), expected);
+    }
+
+    case(Planter::default(), Some("pot"));
+    case(Planter::cactus(), Some("cactus"));
+
+    case(
+      Planter {
+        alive: false,
+        ..default()
+      },
+      None,
     );
   }
 

@@ -11,11 +11,11 @@ impl Frog {
   pub(crate) const LAYER: f32 = 4.0;
 
   pub(crate) fn draw(
-    frog: Single<(&mut Glide, &mut Visibility), With<Frog>>,
+    frog: Single<(Entity, &mut Glide, &mut Visibility), With<Frog>>,
     raft: Res<Raft>,
     mut commands: Commands,
   ) {
-    let (mut glide, mut visibility) = frog.into_inner();
+    let (entity, mut glide, mut visibility) = frog.into_inner();
 
     glide.target = Board::spot(raft.frog);
 
@@ -24,6 +24,12 @@ impl Frog {
     } else {
       visibility.set_if_neq(Visibility::Hidden);
       Burst::spawn(&mut commands, glide.target, Ink::Bone, Self::DROPS);
+    }
+
+    if raft.afloat() && raft.brink() {
+      commands.entity(entity).insert(Spot("brink"));
+    } else {
+      commands.entity(entity).remove::<Spot>();
     }
   }
 
@@ -76,7 +82,7 @@ mod tests {
   #[test]
   fn draw() {
     #[track_caller]
-    fn case(column: i16, expected: (Vec2, Visibility, usize)) {
+    fn case(column: i16, expected: (Vec2, Visibility, usize, Option<&str>)) {
       let mut world = World::new();
 
       world.insert_resource(Raft {
@@ -91,6 +97,7 @@ mod tests {
             speed: 0.0,
             target: Vec2::ZERO,
           },
+          Spot("foo"),
           Visibility::Hidden,
         ))
         .id();
@@ -102,13 +109,23 @@ mod tests {
           world.get::<Glide>(frog).unwrap().target,
           *world.get::<Visibility>(frog).unwrap(),
           world.query::<&Lifetime>().iter(&world).count(),
+          world.get::<Spot>(frog).map(|spot| spot.0),
         ),
         expected,
       );
     }
 
-    case(3, (Vec2::new(-20.0, 0.0), Visibility::Inherited, 0));
-    case(-1, (Vec2::new(-94.0, 0.0), Visibility::Hidden, 16));
+    case(3, (Vec2::new(-20.0, 0.0), Visibility::Inherited, 0, None));
+    case(
+      8,
+      (
+        Vec2::new(80.0, 0.0),
+        Visibility::Inherited,
+        0,
+        Some("brink"),
+      ),
+    );
+    case(-1, (Vec2::new(-94.0, 0.0), Visibility::Hidden, 16, None));
   }
 
   #[test]

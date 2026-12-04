@@ -22,8 +22,36 @@ impl Tank {
 
   const SIP: f32 = 0.5;
 
+  const SPOT: &str = "pond";
+
+  pub(crate) fn beckon(
+    spots: Query<(Entity, &Spot)>,
+    tank: Res<Tank>,
+    mut commands: Commands,
+  ) {
+    let anchor = spots
+      .iter()
+      .find(|(_, spot)| spot.0 == Self::SPOT)
+      .map(|(entity, _)| entity);
+
+    match (tank.low(), anchor) {
+      (true, None) => {
+        commands.spawn((
+          Spot(Self::SPOT),
+          Transform::from_xyz(Sill::POND, Sill::SURFACE, 0.0),
+        ));
+      }
+      (false, Some(anchor)) => commands.entity(anchor).despawn(),
+      _ => {}
+    }
+  }
+
   pub(crate) fn drinking(&self, x: f32) -> bool {
     self.still && x < Sill::SHORE && self.water < Self::CAPACITY
+  }
+
+  pub(crate) fn low(&self) -> bool {
+    matches!(Mood::of(self.water), Mood::Worried | Mood::Wrung)
   }
 
   pub(crate) fn pour(
@@ -100,6 +128,36 @@ impl Default for Tank {
 #[cfg(test)]
 mod tests {
   use {super::*, bevy::ecs::system::RunSystemOnce, std::time::Duration};
+
+  #[test]
+  fn beckon() {
+    #[track_caller]
+    fn case(water: f32, expected: &[Vec3]) {
+      let mut world = World::new();
+
+      world.insert_resource(Tank { water, ..default() });
+
+      world.spawn((Spot("foo"), Transform::default()));
+
+      for water in [water, 34.0, water] {
+        world.resource_mut::<Tank>().water = water;
+        world.run_system_once(Tank::beckon).unwrap();
+      }
+
+      assert_eq!(
+        world
+          .query::<(&Spot, &Transform)>()
+          .iter(&world)
+          .filter(|(spot, _)| spot.0 == "pond")
+          .map(|(_, transform)| transform.translation)
+          .collect::<Vec<Vec3>>(),
+        expected,
+      );
+    }
+
+    case(35.0, &[]);
+    case(34.0, &[Vec3::new(-142.0, -70.0, 0.0)]);
+  }
 
   #[test]
   fn pour() {

@@ -81,7 +81,7 @@ impl Guest {
     commands
       .entity(entity)
       .despawn_children()
-      .remove::<Guest>()
+      .remove::<(Guest, Spot)>()
       .insert((
         Glide {
           speed,
@@ -147,6 +147,19 @@ impl Guest {
     self.mood >= self.kind.patience() / 2.0
   }
 
+  pub(crate) fn point(
+    guests: Query<(Entity, &Guest, Option<&Spot>)>,
+    mut commands: Commands,
+  ) {
+    for (entity, guest, spot) in &guests {
+      let name = guest.spot();
+
+      if spot.is_none_or(|spot| spot.0 != name) {
+        commands.entity(entity).insert(Spot(name));
+      }
+    }
+  }
+
   pub(crate) fn seat(seat: u8) -> f32 {
     Self::SEAT * (1.0 - f32::from(seat))
   }
@@ -178,6 +191,16 @@ impl Guest {
         ),
       ],
     ));
+  }
+
+  pub(crate) fn spot(self) -> &'static str {
+    if self.place.riding() {
+      "rider"
+    } else if self.happy() {
+      "guest"
+    } else {
+      "fretting"
+    }
   }
 
   pub(crate) fn tip(self) -> u32 {
@@ -307,13 +330,14 @@ mod tests {
     fn case(
       mood: f32,
       place: Place,
-      expected: (Option<f32>, u8, Option<f32>, usize, &[Sound]),
+      expected: (Option<f32>, bool, u8, Option<f32>, usize, &[Sound]),
     ) {
       let mut world = world();
 
       let entity = world
         .spawn((
           guest(Kind::Imp, mood, place, 0),
+          Spot("foo"),
           Sprite::default(),
           Transform::from_xyz(-36.0, 9.0, 3.0),
           children![Meter],
@@ -331,6 +355,7 @@ mod tests {
       assert_eq!(
         (
           world.get::<Guest>(entity).map(|guest| guest.mood),
+          world.get::<Spot>(entity).is_some(),
           world.resource::<Tally>().stormed,
           world.get::<Glide>(entity).map(|glide| glide.target.x),
           world.query::<&Meter>().iter(&world).count(),
@@ -340,19 +365,39 @@ mod tests {
       );
     }
 
-    case(1.0, Place::Landing(2), (Some(0.9), 0, None, 1, &[]));
+    case(1.0, Place::Landing(2), (Some(0.9), true, 0, None, 1, &[]));
 
     case(
       0.05,
       Place::Landing(2),
-      (None, 1, Some(-150.0), 0, &[Sound::Hurt]),
+      (None, false, 1, Some(-150.0), 0, &[Sound::Hurt]),
     );
 
     case(
       0.05,
       Place::Car(0),
-      (None, 1, Some(-36.0), 0, &[Sound::Hurt]),
+      (None, false, 1, Some(-36.0), 0, &[Sound::Hurt]),
     );
+  }
+
+  #[test]
+  fn point() {
+    #[track_caller]
+    fn case(mood: f32, place: Place, expected: &str) {
+      let mut world = World::new();
+
+      let entity = world
+        .spawn((guest(Kind::Imp, mood, place, 0), Spot("foo")))
+        .id();
+
+      world.run_system_once(Guest::point).unwrap();
+
+      assert_eq!(world.get::<Spot>(entity).unwrap().0, expected);
+    }
+
+    case(12.0, Place::Landing(2), "guest");
+    case(11.0, Place::Landing(2), "fretting");
+    case(11.0, Place::Car(0), "rider");
   }
 
   #[test]

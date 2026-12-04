@@ -169,6 +169,7 @@ mod tests {
       world.insert_resource(Round {
         chain: Some(3),
         quota,
+        turns: 1,
         ..default()
       });
 
@@ -192,16 +193,18 @@ mod tests {
       );
     }
 
-    let round = |number, quota| Round {
+    let round = |aimed, number, quota, turns| Round {
+      aimed,
       chain: Some(3),
       number,
       quota,
       score: 0,
+      turns,
     };
 
-    case(2, 3, (round(1, 3), 3, 6.0, Some((3, 3))));
-    case(3, 3, (round(2, 4), 0, 5.8, Some((3, 5))));
-    case(3, 4, (round(1, 4), 0, 6.0, Some((3, 3))));
+    case(2, 3, (round(0, 1, 3, 1), 3, 6.0, Some((3, 3))));
+    case(3, 3, (round(1, 2, 4, 0), 0, 5.8, Some((3, 5))));
+    case(3, 4, (round(0, 1, 4, 1), 0, 6.0, Some((3, 3))));
   }
 
   #[test]

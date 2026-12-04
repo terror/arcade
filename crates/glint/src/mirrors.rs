@@ -24,6 +24,10 @@ impl Mirrors {
     &self.beam
   }
 
+  pub(crate) fn cells(&self) -> impl Iterator<Item = I16Vec2> {
+    self.tilts.keys().copied()
+  }
+
   pub(crate) fn draw(
     mirrors: Res<Mirrors>,
     mut canvas: Single<&mut Canvas>,
@@ -43,6 +47,16 @@ impl Mirrors {
     self.beam = Beam::trace(&self.tilts);
 
     true
+  }
+
+  pub(crate) fn glimpse(&self, cell: I16Vec2) -> Option<Beam> {
+    let mut tilts = self.tilts.clone();
+
+    let tilt = tilts.get_mut(&cell)?;
+
+    *tilt = tilt.flipped();
+
+    Some(Beam::trace(&tilts))
   }
 
   pub(crate) fn new(tilts: HashMap<I16Vec2, Tilt>) -> Self {

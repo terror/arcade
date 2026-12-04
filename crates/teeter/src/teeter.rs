@@ -47,7 +47,7 @@ impl Plugin for Teeter {
           .after(Motion)
           .run_if(in_state(Phase::Playing)),
       )
-      .add_systems(Update, (Hud::sync, Tower::draw));
+      .add_systems(Update, (Crown::follow, Hud::sync, Tower::draw));
   }
 }
 
@@ -120,6 +120,7 @@ mod tests {
     world.insert_resource(Tower {
       dishes: Vec::new(),
       lean: 1.2,
+      saves: 4,
       spill: Some(Timer::default()),
       spin: 2.0,
     });

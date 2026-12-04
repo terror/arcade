@@ -4,6 +4,7 @@ use super::*;
 pub(crate) struct Round {
   pub(crate) blooms: u32,
   pub(crate) score: u32,
+  pub(crate) streak: u32,
   pub(crate) swap: f32,
   pub(crate) time: f32,
 }
@@ -25,6 +26,7 @@ impl Default for Round {
     Self {
       blooms: 0,
       score: 0,
+      streak: 0,
       swap: Self::SWAP,
       time: 0.0,
     }

@@ -10,6 +10,8 @@ impl Hud {
   ) {
     let I16Vec2 { x, y } = cursor.0;
 
+    status.set("aimed", round.aimed);
+
     status.set(
       "chain",
       round
@@ -21,6 +23,7 @@ impl Hud {
     status.set("quota", round.quota);
     status.set("round", round.number);
     status.set("score", round.score);
+    status.set("turns", round.turns);
   }
 }
 
@@ -35,10 +38,12 @@ mod tests {
       let mut world = World::new();
 
       world.insert_resource(Round {
+        aimed: 2,
         chain,
         number: 4,
         quota: 5,
         score: 60,
+        turns: 3,
       });
 
       world.init_resource::<Cursor>();
@@ -49,14 +54,18 @@ mod tests {
       let status = world.resource::<Status>();
 
       assert_eq!(
-        ["chain", "cursor", "quota", "round", "score"]
-          .map(|key| status.get(key)),
         [
+          "aimed", "chain", "cursor", "quota", "round", "score", "turns"
+        ]
+        .map(|key| status.get(key)),
+        [
+          Some("2"),
           Some(expected),
           Some("3,3"),
           Some("5"),
           Some("4"),
-          Some("60")
+          Some("60"),
+          Some("3"),
         ],
       );
     }

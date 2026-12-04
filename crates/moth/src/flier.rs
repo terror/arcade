@@ -6,12 +6,15 @@ pub(crate) struct Flier {
   pub(crate) angle: f32,
   pub(crate) grip: Grip,
   pub(crate) latch: Option<Entity>,
+  pub(crate) origin: Option<Entity>,
   pub(crate) radius: f32,
   pub(crate) spin: f32,
   pub(crate) velocity: Vec2,
 }
 
 impl Flier {
+  pub(crate) const AIM: f32 = 24.0;
+
   const CORE: f32 = 8.0;
 
   pub(crate) const FLAP: f32 = 0.12;
@@ -22,6 +25,8 @@ impl Flier {
 
   const JOLT: f32 = 5.0;
 
+  const LEAD: f32 = 1.0;
+
   const LIMIT: f32 = 148.0;
 
   pub(crate) const ORBIT: f32 = 28.0;
@@ -30,9 +35,16 @@ impl Flier {
 
   const SPEED: f32 = 120.0;
 
+  pub(crate) fn ahead(self, position: Vec2) -> Vec2 {
+    position
+      + self.velocity * Self::LEAD
+      + Vec2::NEG_Y * Self::GRAVITY * Self::LEAD.powi(2) / 2.0
+  }
+
   fn attach(&mut self, lantern: Entity, offset: Vec2) {
     self.angle = offset.to_angle();
     self.latch = Some(lantern);
+    self.origin = Some(lantern);
     self.radius = offset.length();
 
     self.spin = if offset.perp_dot(self.velocity) < 0.0 {
@@ -118,16 +130,13 @@ impl Flier {
       return;
     }
 
-    let position = transform.translation.xy();
-
-    let nearest = lanterns
-      .iter()
-      .filter(|(_, lantern, _)| lantern.lit())
-      .map(|(lantern, _, center)| (lantern, position - center.translation.xy()))
-      .filter(|(_, offset)| offset.length() <= Lantern::REACH)
-      .min_by(|a, b| a.1.length().total_cmp(&b.1.length()));
+    let nearest = Self::nearest(lanterns.iter(), transform.translation.xy());
 
     if let Some((lantern, offset)) = nearest {
+      if flier.origin != Some(lantern) {
+        climb.hops += 1;
+      }
+
       flier.attach(lantern, offset);
       commands.spawn(Sound::Blip);
     }
@@ -163,6 +172,17 @@ impl Flier {
     next.set(Phase::Over);
   }
 
+  pub(crate) fn nearest<'a>(
+    lanterns: impl Iterator<Item = (Entity, &'a Lantern, &'a Transform)>,
+    position: Vec2,
+  ) -> Option<(Entity, Vec2)> {
+    lanterns
+      .filter(|(_, lantern, _)| lantern.lit())
+      .map(|(lantern, _, center)| (lantern, position - center.translation.xy()))
+      .filter(|(_, offset)| offset.length() <= Lantern::REACH)
+      .min_by(|a, b| a.1.length().total_cmp(&b.1.length()))
+  }
+
   fn orbit(&mut self, center: Vec2, delta: f32) -> Vec2 {
     self.radius =
       approach(self.radius, Self::ORBIT, Self::PULL * delta, Lantern::REACH);
@@ -179,6 +199,7 @@ impl Flier {
   pub(crate) fn perch(home: Entity) -> Self {
     Self {
       latch: Some(home),
+      origin: Some(home),
       radius: Self::ORBIT,
       spin: 1.0,
       velocity: Vec2::Y * Self::SPEED,
@@ -453,10 +474,10 @@ mod tests {
   #[test]
   fn grip_spin() {
     #[track_caller]
-    fn case(velocity: Vec2, expected: (f32, f32, f32)) {
+    fn case(velocity: Vec2, origin: bool, expected: (f32, f32, f32, u32)) {
       let mut world = world();
 
-      lamp(&mut world, Kind::Lamp, 3.0, -30.0);
+      let home = lamp(&mut world, Kind::Lamp, 3.0, -30.0);
 
       world.insert_resource(Controls {
         held: true,
@@ -466,6 +487,7 @@ mod tests {
       let flier = world
         .spawn(Flier {
           grip: Grip::Open,
+          origin: origin.then_some(home),
           velocity,
           ..default()
         })
@@ -475,11 +497,20 @@ mod tests {
 
       let state = world.get::<Flier>(flier).unwrap();
 
-      assert_eq!((state.angle, state.radius, state.spin), expected);
+      assert_eq!(
+        (
+          state.angle,
+          state.origin,
+          state.radius,
+          state.spin,
+          world.resource::<Climb>().hops,
+        ),
+        (expected.0, Some(home), expected.1, expected.2, expected.3),
+      );
     }
 
-    case(Vec2::Y, (0.0, 30.0, 1.0));
-    case(Vec2::NEG_Y, (0.0, 30.0, -1.0));
+    case(Vec2::Y, false, (0.0, 30.0, 1.0, 1));
+    case(Vec2::NEG_Y, true, (0.0, 30.0, -1.0, 0));
   }
 
   #[test]

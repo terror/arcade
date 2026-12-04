@@ -2,6 +2,7 @@ use super::*;
 
 #[derive(Resource)]
 pub(crate) struct Scatter {
+  pub(crate) bursts: u32,
   pub(crate) cooldown: Timer,
   pub(crate) loose: Timer,
 }
@@ -36,6 +37,7 @@ impl Scatter {
       return;
     };
 
+    scatter.bursts += 1;
     scatter.cooldown.reset();
     scatter.loose.reset();
 
@@ -72,7 +74,11 @@ impl Default for Scatter {
     let mut loose = Clock::once(Self::LOOSE);
     loose.tick(loose.duration());
 
-    Self { cooldown, loose }
+    Self {
+      bursts: 0,
+      cooldown,
+      loose,
+    }
   }
 }
 
@@ -88,7 +94,7 @@ mod tests {
       paused: bool,
       ready: bool,
       flock: &[f32],
-      expected: (Vec<Vec2>, bool, usize),
+      expected: (Vec<Vec2>, bool, usize, u32),
       cues: &[Sound],
     ) {
       let mut world = World::new();
@@ -137,6 +143,7 @@ mod tests {
             .collect::<Vec<Vec2>>(),
           world.resource::<Scatter>().loose.is_finished(),
           world.query::<&Lifetime>().iter(&world).count(),
+          world.resource::<Scatter>().bursts,
         ),
         expected,
       );
@@ -151,7 +158,7 @@ mod tests {
       false,
       true,
       &[-10.0, 10.0],
-      (outward, false, 8),
+      (outward, false, 8, 1),
       &[Sound::Jump],
     );
     case(
@@ -159,16 +166,16 @@ mod tests {
       false,
       true,
       &[3.0],
-      (vec![Vec2::new(170.0, 0.0)], false, 8),
+      (vec![Vec2::new(170.0, 0.0)], false, 8, 1),
       &[Sound::Jump],
     );
-    case(true, false, true, &[], (vec![], true, 0), &[]);
+    case(true, false, true, &[], (vec![], true, 0, 0), &[]);
     case(
       false,
       false,
       true,
       &[-10.0, 10.0],
-      (still.clone(), true, 0),
+      (still.clone(), true, 0, 0),
       &[],
     );
     case(
@@ -176,10 +183,10 @@ mod tests {
       true,
       true,
       &[-10.0, 10.0],
-      (still.clone(), true, 0),
+      (still.clone(), true, 0, 0),
       &[],
     );
-    case(true, false, false, &[-10.0, 10.0], (still, true, 0), &[]);
+    case(true, false, false, &[-10.0, 10.0], (still, true, 0, 0), &[]);
   }
 
   #[test]

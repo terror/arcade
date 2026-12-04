@@ -19,6 +19,58 @@ impl Lantern {
 
   pub(crate) const REACH: f32 = 40.0;
 
+  pub(crate) fn beckon(
+    flier: Single<(&Flier, &Transform)>,
+    lanterns: Query<(Entity, &Lantern, &Transform, Option<&Spot>)>,
+    mut commands: Commands,
+  ) {
+    let (flier, transform) = *flier;
+
+    let position = transform.translation.xy();
+
+    let lit = || {
+      lanterns
+        .iter()
+        .map(|(entity, lantern, center, _)| (entity, lantern, center))
+        .filter(|(_, lantern, _)| lantern.lit())
+    };
+
+    let target = if flier.latch.is_none() {
+      Flier::nearest(lit(), position)
+        .map(|(entity, _)| (entity, "catch"))
+        .filter(|(entity, _)| Some(*entity) != flier.origin)
+    } else if flier.grip == Grip::Held {
+      let ahead = flier.ahead(position);
+
+      lit()
+        .filter(|(entity, ..)| Some(*entity) != flier.latch)
+        .map(|(entity, _, center)| {
+          (entity, center.translation.xy().distance(ahead))
+        })
+        .filter(|(_, gap)| *gap <= Flier::AIM)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(entity, _)| (entity, "aim"))
+    } else {
+      None
+    };
+
+    for (entity, lantern, _, spot) in &lanterns {
+      let name = target
+        .filter(|(target, _)| *target == entity && lantern.kind == Kind::Lamp)
+        .map(|(_, name)| name);
+
+      if spot.map(|spot| spot.0) == name {
+        continue;
+      }
+
+      if let Some(name) = name {
+        commands.entity(entity).insert(Spot(name));
+      } else {
+        commands.entity(entity).remove::<Spot>();
+      }
+    }
+  }
+
   pub(crate) fn burn(&mut self, delta: f32) {
     if self.kind == Kind::Lamp {
       self.fuel = (self.fuel - delta).max(0.0);
@@ -99,6 +151,70 @@ mod tests {
 
   fn lantern(drift: f32, fuel: f32, kind: Kind) -> Lantern {
     Lantern { drift, fuel, kind }
+  }
+
+  #[test]
+  fn beckon() {
+    #[track_caller]
+    fn case(
+      kinds: [Kind; 2],
+      grip: Grip,
+      latched: bool,
+      origin: bool,
+      expected: [Option<&str>; 2],
+    ) {
+      let mut world = World::new();
+
+      let lanterns =
+        [(kinds[0], 0.0, 0.0), (kinds[1], 30.0, 80.0)].map(|(kind, x, y)| {
+          world
+            .spawn((
+              lantern(0.0, 3.0, kind),
+              Spot("foo"),
+              Transform::from_xyz(x, y, 1.0),
+            ))
+            .id()
+        });
+
+      world.spawn((
+        Flier {
+          grip,
+          latch: latched.then_some(lanterns[0]),
+          origin: origin.then_some(lanterns[0]),
+          velocity: Vec2::Y * 120.0,
+          ..default()
+        },
+        Transform::from_xyz(28.0, 0.0, 3.0),
+      ));
+
+      world.run_system_once(Lantern::beckon).unwrap();
+
+      assert_eq!(
+        lanterns.map(|entity| world.get::<Spot>(entity).map(|spot| spot.0)),
+        expected,
+      );
+    }
+
+    let lamps = [Kind::Lamp; 2];
+
+    case(lamps, Grip::Held, true, true, [None, Some("aim")]);
+    case(lamps, Grip::Open, true, true, [None, None]);
+    case(
+      [Kind::Lamp, Kind::Zapper],
+      Grip::Held,
+      true,
+      true,
+      [None; 2],
+    );
+    case(lamps, Grip::Open, false, false, [Some("catch"), None]);
+    case(lamps, Grip::Open, false, true, [None, None]);
+    case(
+      [Kind::Zapper, Kind::Lamp],
+      Grip::Open,
+      false,
+      false,
+      [None; 2],
+    );
   }
 
   #[test]

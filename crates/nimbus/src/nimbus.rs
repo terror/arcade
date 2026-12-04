@@ -46,7 +46,10 @@ impl Plugin for Nimbus {
           .after(Motion)
           .run_if(in_state(Phase::Playing)),
       )
-      .add_systems(Update, (Cloud::face, Garden::draw, Hud::sync));
+      .add_systems(
+        Update,
+        (Cloud::face, Garden::draw, Hud::sync, Tank::beckon),
+      );
   }
 }
 
@@ -231,6 +234,7 @@ mod tests {
     world.insert_resource(Round {
       blooms: 1,
       score: 100,
+      streak: 9,
       swap: 80.0,
       time: 50.0,
     });
