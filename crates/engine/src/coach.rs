@@ -5,6 +5,8 @@ pub(crate) struct Coach {
   armed: bool,
   baseline: Option<String>,
   clock: f32,
+  echo: Option<Direction>,
+  latched: bool,
   progress: Option<(u32, u32)>,
   reach: f32,
   retry: bool,
@@ -45,6 +47,8 @@ impl Coach {
   fn ask(&mut self, time: &mut Time<Virtual>) {
     self.armed = false;
     self.clock = 0.0;
+    self.echo = None;
+    self.latched = false;
     self.stage = Stage::Ask;
 
     time.pause();
@@ -268,6 +272,17 @@ impl Coach {
       return;
     };
 
+    if coach.stage != Stage::Idle && coach.tries > Self::TRIES {
+      save.set("lesson", index + 1);
+
+      *coach = Coach {
+        stage: Stage::Wait,
+        ..default()
+      };
+
+      return;
+    }
+
     match coach.stage {
       Stage::Ask => {
         if controls.pause {
@@ -288,7 +303,18 @@ impl Coach {
 
         let armed = coach.armed || !used || clock >= Self::GRACE;
 
-        if used && armed && clock >= Self::BEAT {
+        let echo = if armed && used {
+          lesson.cue.echo(&controls).or(coach.echo)
+        } else {
+          coach.echo
+        };
+
+        let latched =
+          lesson.cue.latches() && (coach.latched || (armed && used));
+
+        if armed && (used || latched) && clock >= Self::BEAT {
+          lesson.cue.replay(&mut controls, echo);
+
           time.unpause();
 
           coach.attempt(lesson, &status);
@@ -303,6 +329,8 @@ impl Coach {
 
           coach.armed = armed;
           coach.clock = clock;
+          coach.echo = echo;
+          coach.latched = latched;
         }
       }
       Stage::Idle | Stage::Praise => {}
@@ -319,16 +347,10 @@ impl Coach {
           }
 
           coach.bypass_change_detection().clock = clock;
-        } else if coach.tries < Self::TRIES {
-          coach.tries += 1;
-          coach.ask(&mut time);
         } else {
-          save.set("lesson", index + 1);
-
-          *coach = Coach {
-            stage: Stage::Wait,
-            ..default()
-          };
+          coach.clock = 0.0;
+          coach.stage = Stage::Wait;
+          coach.tries += 1;
         }
       }
       Stage::Wait => {
@@ -359,6 +381,7 @@ impl Coach {
       } else {
         Stage::Idle
       },
+      tries: coach.tries,
       ..default()
     };
   }
@@ -434,7 +457,7 @@ impl Coach {
     mut coach: ResMut<Coach>,
     mut next: ResMut<NextState<Phase>>,
   ) {
-    if matches!(coach.stage, Stage::Ask | Stage::Praise | Stage::Try)
+    if coach.stage != Stage::Idle
       && matches!(
         *next,
         NextState::Pending(Phase::Over)
@@ -442,6 +465,7 @@ impl Coach {
       )
     {
       coach.retry = true;
+      coach.tries += 1;
 
       next.set(Phase::Playing);
     }
@@ -449,6 +473,7 @@ impl Coach {
 
   pub(crate) fn seek(
     game: Res<Game>,
+    images: Res<Assets<Image>>,
     readouts: Query<(&Readout, &GlobalTransform)>,
     save: Res<Save>,
     spots: Query<(&Spot, &GlobalTransform, Option<&Sprite>)>,
@@ -468,7 +493,11 @@ impl Coach {
         (
           transform.translation().truncate(),
           sprite
-            .and_then(|sprite| sprite.custom_size)
+            .and_then(|sprite| {
+              sprite
+                .custom_size
+                .or_else(|| images.get(&sprite.image).map(Image::size_f32))
+            })
             .map_or(Self::REACH, |size| size.y / 2.0),
         )
       })
@@ -483,7 +512,10 @@ impl Coach {
     let (target, reach) =
       found.map_or((None, 0.0), |(target, reach)| (Some(target), reach));
 
-    let coach = if coach.target.is_some() == target.is_some() {
+    let side =
+      |target: Option<Vec2>| target.map(|target| target.y > Self::HORIZON);
+
+    let coach = if side(coach.target) == side(target) {
       coach.bypass_change_detection()
     } else {
       coach.into_inner()
@@ -705,6 +737,7 @@ mod tests {
 
     world.resource_mut::<Coach>().clock = Coach::PATIENCE;
 
+    case(&mut world, default(), (Stage::Wait, 0, false, true));
     case(&mut world, default(), (Stage::Ask, 0, true, true));
     case(&mut world, default(), (Stage::Ask, 0, true, true));
     case(&mut world, tap(), (Stage::Try, 0, false, false));
@@ -737,6 +770,7 @@ mod tests {
     });
 
     world.run_system_once(Coach::guide).unwrap();
+    world.run_system_once(Coach::guide).unwrap();
 
     assert_eq!(
       (
@@ -749,6 +783,52 @@ mod tests {
           ..default()
         },
         1,
+      ),
+    );
+  }
+
+  #[test]
+  fn guide_replays_early_presses() {
+    let mut world = world();
+
+    world
+      .resource_mut::<Time<Real>>()
+      .advance_by(Duration::from_millis(200));
+
+    world.insert_resource(Coach {
+      armed: true,
+      stage: Stage::Ask,
+      ..default()
+    });
+
+    world.insert_resource(Controls {
+      tap: true,
+      ..default()
+    });
+
+    world.run_system_once(Coach::guide).unwrap();
+
+    assert_eq!(
+      (
+        world.resource::<Coach>().stage,
+        world.resource::<Controls>(),
+      ),
+      (Stage::Ask, &Controls::default()),
+    );
+
+    world.run_system_once(Coach::guide).unwrap();
+
+    assert_eq!(
+      (
+        world.resource::<Coach>().stage,
+        world.resource::<Controls>(),
+      ),
+      (
+        Stage::Try,
+        &Controls {
+          tap: true,
+          ..default()
+        },
       ),
     );
   }
@@ -803,6 +883,7 @@ mod tests {
         &Coach {
           retry: true,
           stage: expected,
+          tries: 1,
           ..default()
         },
       );
@@ -907,7 +988,7 @@ mod tests {
   #[test]
   fn rescue() {
     #[track_caller]
-    fn case(stage: Stage, expected: (Phase, bool)) {
+    fn case(stage: Stage, expected: (Phase, bool, u8)) {
       let mut app = App::new();
 
       app
@@ -929,13 +1010,14 @@ mod tests {
         (
           *app.world().resource::<State<Phase>>().get(),
           app.world().resource::<Coach>().retry,
+          app.world().resource::<Coach>().tries,
         ),
         expected,
       );
     }
 
-    case(Stage::Try, (Phase::Playing, true));
-    case(Stage::Wait, (Phase::Over, false));
+    case(Stage::Wait, (Phase::Playing, true, 1));
+    case(Stage::Idle, (Phase::Over, false, 0));
   }
 
   #[test]
@@ -950,6 +1032,15 @@ mod tests {
         GlobalTransform::from_xyz(3.0, 4.0, 0.0),
         Spot("bob"),
         Sprite::from_color(Ink::Gold, Vec2::new(10.0, 20.0)),
+      ));
+
+      let sprite =
+        Bitmap::new(4, 6).sprite(&mut world.resource_mut::<Assets<Image>>());
+
+      world.spawn((
+        GlobalTransform::from_xyz(-70.0, 0.0, 0.0),
+        Spot("foo"),
+        sprite,
       ));
 
       world.spawn((GlobalTransform::from_xyz(9.0, 9.0, 0.0), Spot("bob")));

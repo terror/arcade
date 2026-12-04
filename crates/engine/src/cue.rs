@@ -26,6 +26,38 @@ impl Cue {
     }
   }
 
+  pub(crate) fn echo(self, controls: &Controls) -> Option<Direction> {
+    let Self::Keys(directions) = self else {
+      return None;
+    };
+
+    [controls.turn, controls.step]
+      .into_iter()
+      .flatten()
+      .find(|direction| directions.contains(direction))
+      .or_else(|| {
+        directions
+          .iter()
+          .copied()
+          .find(|direction| Cap::Key(*direction).pressed(controls))
+      })
+  }
+
+  pub(crate) fn latches(self) -> bool {
+    matches!(self, Self::Keys(_) | Self::Tap)
+  }
+
+  pub(crate) fn replay(self, controls: &mut Controls, echo: Option<Direction>) {
+    match self {
+      Self::Keys(_) => {
+        controls.step = controls.step.or(echo);
+        controls.turn = controls.turn.or(echo);
+      }
+      Self::Tap => controls.tap = true,
+      Self::Hold | Self::Release | Self::Watch => {}
+    }
+  }
+
   pub(crate) fn used(self, controls: &Controls) -> bool {
     match self {
       Self::Hold => controls.held,
@@ -55,6 +87,81 @@ mod tests {
         vec![Cap::Key(Direction::Left), Cap::Key(Direction::Right)],
         Vec::new(),
       ],
+    );
+  }
+
+  #[test]
+  fn echo() {
+    #[track_caller]
+    fn case(controls: Controls, expected: [Option<Direction>; 2]) {
+      assert_eq!(
+        [Cue::SIDES, Cue::Tap].map(|cue| cue.echo(&controls)),
+        expected,
+      );
+    }
+
+    case(Controls::default(), [None, None]);
+
+    case(
+      Controls {
+        axis: Vec2::new(1.0, 1.0),
+        ..default()
+      },
+      [Some(Direction::Right), None],
+    );
+
+    case(
+      Controls {
+        axis: Vec2::new(1.0, 0.0),
+        turn: Some(Direction::Left),
+        ..default()
+      },
+      [Some(Direction::Left), None],
+    );
+
+    case(
+      Controls {
+        step: Some(Direction::Up),
+        ..default()
+      },
+      [None, None],
+    );
+  }
+
+  #[test]
+  fn replay() {
+    #[track_caller]
+    fn case(cue: Cue, expected: (bool, Controls)) {
+      let mut controls = Controls::default();
+
+      cue.replay(&mut controls, Some(Direction::Left));
+
+      assert_eq!((cue.latches(), controls), expected);
+    }
+
+    case(Cue::Hold, (false, Controls::default()));
+
+    case(
+      Cue::SIDES,
+      (
+        true,
+        Controls {
+          step: Some(Direction::Left),
+          turn: Some(Direction::Left),
+          ..default()
+        },
+      ),
+    );
+
+    case(
+      Cue::Tap,
+      (
+        true,
+        Controls {
+          tap: true,
+          ..default()
+        },
+      ),
     );
   }
 
