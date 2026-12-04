@@ -42,8 +42,8 @@ impl Coach {
 
   const TRIES: u8 = 2;
 
-  fn ask(&mut self, time: &mut Time<Virtual>) {
-    self.armed = false;
+  fn ask(&mut self, armed: bool, time: &mut Time<Virtual>) {
+    self.armed = armed;
     self.clock = 0.0;
     self.echo = None;
     self.latched = false;
@@ -356,7 +356,7 @@ impl Coach {
           if lesson.cue == Cue::Watch {
             coach.attempt(lesson, &status);
           } else {
-            coach.ask(&mut time);
+            coach.ask(!lesson.cue.used(&controls), &mut time);
           }
         }
       }
@@ -736,7 +736,6 @@ mod tests {
     world.resource_mut::<Coach>().clock = Coach::PATIENCE;
 
     case(&mut world, default(), (Stage::Wait, 0, false, true));
-    case(&mut world, default(), (Stage::Ask, 0, true, true));
     case(&mut world, default(), (Stage::Ask, 0, true, true));
     case(&mut world, tap(), (Stage::Try, 0, false, false));
 
